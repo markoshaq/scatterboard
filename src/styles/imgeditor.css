@@ -16,7 +16,7 @@
 	border-radius: 999px;
 	padding: 3px;
 	z-index: 46;
-	box-shadow: 0 6px 22px var(--shadow-3);
+	box-shadow: 0 4px 16px var(--shadow-2);
 }
 
 .im-chip {
@@ -46,7 +46,7 @@
 	margin: 12vh 16px 8vh;
 	background: var(--card);
 	border-radius: 12px;
-	box-shadow: 0 12px 40px var(--shadow-3);
+	box-shadow: 0 4px 16px var(--shadow-2);
 	padding: 12px;
 }
 

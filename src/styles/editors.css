@@ -17,7 +17,7 @@
 	margin: 48px 0 48px 56px;
 	background: var(--card);
 	border-radius: 12px;
-	box-shadow: 0 12px 40px var(--shadow-3);
+	box-shadow: 0 4px 16px var(--shadow-2);
 	padding: 26px 42px 60px;
 }
 
@@ -113,7 +113,7 @@
 	border: 1px solid var(--edge);
 	border-radius: 10px;
 	padding: 6px 4px;
-	box-shadow: 0 6px 22px var(--shadow-3);
+	box-shadow: 0 4px 16px var(--shadow-2);
 }
 
 .ed-tool {
@@ -200,7 +200,7 @@
 .ed-sk-card {
 	background: var(--card);
 	border-radius: 12px;
-	box-shadow: 0 12px 40px var(--shadow-3);
+	box-shadow: 0 4px 16px var(--shadow-2);
 	padding: 14px;
 	margin-top: 9vh;
 }
@@ -250,7 +250,7 @@
 	border: 1px solid var(--edge);
 	border-radius: 10px;
 	padding: 5px 7px;
-	box-shadow: 0 6px 22px var(--shadow-3);
+	box-shadow: 0 4px 16px var(--shadow-2);
 	z-index: 45;
 }
 

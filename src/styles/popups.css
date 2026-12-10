@@ -11,7 +11,7 @@
 	background: var(--card);
 	border-radius: 10px;
 	box-shadow:
-		0 8px 28px var(--shadow-2),
+		0 4px 16px var(--shadow-2),
 		0 0 0 1px var(--edge);
 	padding: 8px;
 	font-size: calc(12.5px * var(--ui));

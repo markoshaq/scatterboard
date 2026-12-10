@@ -13,7 +13,7 @@
 .short-box {
 	background: var(--card);
 	border-radius: 12px;
-	box-shadow: 0 12px 40px var(--shadow-3);
+	box-shadow: 0 4px 16px var(--shadow-2);
 	width: 400px;
 	max-height: 80vh;
 	display: flex;

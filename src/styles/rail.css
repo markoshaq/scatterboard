@@ -78,7 +78,7 @@ body.ghost-drag * {
 	padding: 7px 11px;
 	font-size: calc(12.5px * var(--ui));
 	color: var(--ink-1);
-	box-shadow: 0 6px 18px var(--shadow-2);
+	box-shadow: 0 4px 16px var(--shadow-2);
 }
 
 .rail-ghost svg {

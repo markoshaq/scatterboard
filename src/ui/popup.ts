@@ -274,7 +274,11 @@ export function openToolPopup(
 		const w = node.offsetWidth;
 		const h = node.offsetHeight;
 		const r = anchor instanceof HTMLElement ? anchor.getBoundingClientRect() : rect;
-		node.style.left = `${Math.max(8, Math.min(r.right + 8, vw - w - 8))}px`;
+		// Level popups open beside the anchor; below popups (topbar menus)
+		// drop straight down with their right edge on the anchor's, so the
+		// menu reads as hanging from the button that opened it.
+		const left = below ? r.right - w : r.right + 8;
+		node.style.left = `${Math.max(8, Math.min(left, vw - w - 8))}px`;
 		const top = below ? r.bottom + 6 : r.top;
 		node.style.top = `${Math.max(8, Math.min(top, vh - h - 8))}px`;
 	};

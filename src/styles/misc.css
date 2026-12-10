@@ -293,7 +293,6 @@
 	background: var(--chrome);
 	border: 1px solid var(--edge);
 	border-radius: 10px;
-	box-shadow: 0 1px 3px var(--shadow-1);
 	overflow: hidden;
 	cursor: crosshair;
 	touch-action: none;
@@ -326,7 +325,7 @@
 	max-width: 100%;
 	background: var(--card);
 	border-radius: 12px;
-	box-shadow: 0 8px 28px var(--shadow-2);
+	box-shadow: 0 4px 16px var(--shadow-2);
 	padding: 16px;
 	display: flex;
 	flex-direction: column;
