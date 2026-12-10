@@ -395,7 +395,9 @@ calls; fully offline.
   embed card selected re-points that card); Cmd+V in shortcuts.ts is
   intentionally inert. Cmd+Opt+V (paste styles) does not fire it.
 - Debounced autosave via `App.scheduleSave`; hash routing `#/b/<id>`.
-- No right-click menus anywhere; the rail is the only menu surface.
+- Right-click an element opens its rail tools + More items as a menu
+  at the pointer (`RailTools.contextMenu`); the rail stays the
+  primary surface and bare canvas suppresses the browser menu.
 - Perf invariants, guarded by test/perf.test.ts:
   - `CardView.update()` is O(card), never O(doc): member lists and
     board counts come from `CardCtx.members`/`cardCount` (BoardIndex),
@@ -427,8 +429,8 @@ calls; fully offline.
   comparable visual-board tools; never copy a third party's assets or
   text.
 - Compact idiomatic TS; no comments unless the code is non-obvious.
-- Budget: under 150KB JS gzip per chunk (currently ~95KB initial;
-  largest ~87KB). `npm run sizecheck` gates it after `vite build`;
+- Budget: under 150KB JS gzip per chunk (currently ~129KB for the
+  app chunk). `npm run sizecheck` gates it after `vite build`;
   editors, export writers, seed and non-en locales are lazy chunks.
 - Dark mode: CSS vars on `body` flipped by `body.dark`; canvas colors
   from `theme.ts canvasColors()`; user card colours darken via

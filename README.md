@@ -307,8 +307,6 @@ whole app works offline after one visit.
 
 - [AGENTS.md](AGENTS.md): current source layout and conventions
 - [DESIGN.md](DESIGN.md): the trade-offs behind the main pieces
-- [ARCHITECTURE.md](docs/ARCHITECTURE.md): the original design proposal,
-  kept for context
 - [CHANGELOG.md](CHANGELOG.md): release history
 - [CONTRIBUTING.md](CONTRIBUTING.md): ground rules and PR checklist
 - [SECURITY.md](SECURITY.md): reporting vulnerabilities
