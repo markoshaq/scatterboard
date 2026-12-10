@@ -1,17 +1,17 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from "vitest";
+import { hitLines, linePath, lineRect, midpoint, resolveLine } from "../src/canvas/lines";
+import type { Rect } from "../src/canvas/viewport";
+import { saneContent } from "../src/state/sane";
 import {
 	createBoard,
 	createLine,
 	createNote,
-	emptyDoc,
-	lineDoc,
-	saneContent,
 	type Doc,
 	type Element,
+	emptyDoc,
+	lineDoc,
 } from "../src/state/schema";
-import { hitLines, linePath, lineRect, midpoint, resolveLine } from "../src/canvas/lines";
-import type { Rect } from "../src/canvas/viewport";
 
 function doc(): Doc {
 	const d = emptyDoc();

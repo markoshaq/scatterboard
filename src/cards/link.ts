@@ -1,12 +1,13 @@
-import type { Element, EmbedKind, TypeContent } from "../state/schema";
-import { embedDoc, isSafeUrl } from "../state/schema";
-import { t } from "../strings";
-import { EMBED_ALLOW, embedSrc, hostOf, providerOf, urlTitle } from "../net/embeds";
-import { ICONS } from "../ui/icons";
 import { parseUrlText } from "../ingest/files";
+import { EMBED_ALLOW, embedSrc, hostOf, providerOf, urlTitle } from "../net/embeds";
+import { isSafeUrl } from "../state/sane";
+import type { Element, EmbedKind, TypeContent } from "../state/schema";
+import { embedDoc } from "../state/schema";
+import { t } from "../strings";
+import { ICONS } from "../ui/icons";
+import { cardBg } from "../ui/theme";
 import type { CardCtx } from "./factory";
 import type { CardView } from "./note";
-import { cardBg } from "../ui/theme";
 
 interface Linkish {
 	url: string;

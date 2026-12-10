@@ -1,9 +1,6 @@
 import type { App } from "../app";
-import { migrateDoc, saneContent, UNSORTED } from "../state/schema";
-import { scrubContent } from "../ui/sanitize";
-import { choice, toast } from "../ui/toast";
-import { t } from "../strings";
 import {
+	type BackupPayload,
 	dirPermission,
 	forgetSyncDir,
 	loadSyncDir,
@@ -14,8 +11,12 @@ import {
 	saveSyncDirHandle,
 	syncDirSupported,
 	writeBackup,
-	type BackupPayload,
 } from "../persist/syncdir";
+import { saneContent } from "../state/sane";
+import { migrateDoc, UNSORTED } from "../state/schema";
+import { t } from "../strings";
+import { scrubContent } from "../ui/sanitize";
+import { choice, toast } from "../ui/toast";
 
 type SyncState = "off" | "on" | "denied" | "fail";
 

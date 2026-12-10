@@ -1,8 +1,8 @@
 import type { Action } from "../state/actions";
+import { CONTENT_KEY, isSafeUrl, saneContent } from "../state/sane";
 import type { Board, Doc, Element, ID, Label, LineEnd } from "../state/schema";
-import { createBoardCard, nextZ, uid, UNSORTED } from "../state/schema";
+import { createBoardCard, NOTE_MAX_W, NOTE_MIN_W, nextZ, UNSORTED, uid } from "../state/schema";
 import { sanitizeHtml } from "../ui/sanitize";
-import { CONTENT_KEY, isSafeUrl, NOTE_MAX_W, NOTE_MIN_W, saneContent } from "../state/schema";
 
 // Full-board JSON export/import. The format carries the board subtree
 // (board records, their elements and labels) under version 1.

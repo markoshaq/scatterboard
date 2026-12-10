@@ -1,15 +1,15 @@
 import type { Action, BoardPatch, ElementPatch, LabelPatch, TemplatePatch } from "../state/actions";
+import { saneContent } from "../state/sane";
 import {
 	createBoard,
-	nextZ,
-	saneContent,
-	uid,
-	UNSORTED,
 	type Doc,
 	type Element,
 	type ElementType,
 	type ID,
+	nextZ,
 	type TypeContent,
+	UNSORTED,
+	uid,
 } from "../state/schema";
 import { t } from "../strings";
 import {
@@ -111,10 +111,7 @@ export function vAction(d: Doc, raw: unknown, depth: number): Action {
 			const board = createBoard({
 				...(b.id !== undefined ? { id: vId(b.id, "board.id") } : {}),
 				title: b.title === undefined ? t("untitled") : vStr(b.title, "board.title"),
-				parentId:
-					b.parentId === undefined || b.parentId === null
-						? null
-						: vParentId(d, b.parentId),
+				parentId: b.parentId === undefined || b.parentId === null ? null : vParentId(d, b.parentId),
 				...(b.grid !== undefined ? { grid: vBool(b.grid, "board.grid") } : {}),
 				...(b.icon !== undefined ? { icon: vStr(b.icon, "board.icon", 256) } : {}),
 				...(b.color !== undefined ? { color: vStr(b.color, "board.color", 64) } : {}),

@@ -1,16 +1,17 @@
+import type { ElementPatch } from "../state/actions";
+import { isSafeUrl, saneContent } from "../state/sane";
 import {
-	isSafeUrl,
-	NOTE_MAX_W,
-	NOTE_MIN_W,
-	UNSORTED,
 	type Doc,
+	type Element,
 	type ID,
 	type LineEnd,
+	NOTE_MAX_W,
+	NOTE_MIN_W,
 	type Stroke,
+	type TypeContent,
+	UNSORTED,
 } from "../state/schema";
 import { sanitizeHtml, scrubContent } from "../ui/sanitize";
-import type { ElementPatch } from "../state/actions";
-import { saneContent, type Element, type TypeContent } from "../state/schema";
 
 // One agent command payload may not exceed this per string.
 const MAX_STR = 100 * 1024;

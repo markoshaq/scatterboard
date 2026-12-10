@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { doneWithRecur, nextOccurrence } from "../src/state/recur";
-import { saneContent, type TodoItem } from "../src/state/schema";
+import { saneContent } from "../src/state/sane";
+import type { TodoItem } from "../src/state/schema";
 
 describe("recurring to-dos", () => {
 	it("advances daily, weekly, monthly, and yearly", () => {
