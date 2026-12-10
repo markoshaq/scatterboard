@@ -21,7 +21,7 @@ import { toast } from "../ui/toast";
 import { fmtStamp, relTime, t } from "../strings";
 import { cardAriaLabel } from "../cards/factory";
 import { typeIcon } from "../ui/icons";
-import { dragGhost, DROP_EXCLUDE } from "../ui/util";
+import { dragGhost, DROP_EXCLUDE, selectWrap } from "../ui/util";
 import { openPanel, panelEmpty, panelRow, dayGroupLabel, type PanelHandle } from "../ui/panel";
 import { openSearchPanel, searchBoard, searchDoc, type SearchHit } from "../ui/search";
 import { collectDue, openDuePanel, type DuePanel } from "../ui/duepanel";
@@ -663,9 +663,7 @@ export class Panels {
 			}
 			const sort = document.createElement("select");
 			sort.name = "unsorted-sort";
-			sort.className = "sp-sort";
 			sort.title = t("sortLabel");
-			sort.setAttribute("aria-label", t("sortLabel"));
 			for (const [v, label] of [
 				["added", t("sortAdded")],
 				["oldest", t("sortOldest")],
@@ -685,7 +683,7 @@ export class Panels {
 				this.lastPanelSig = "";
 				this.renderPanel();
 			});
-			body.appendChild(sort);
+			body.appendChild(selectWrap(sort, t("sortLabel")));
 			const mode = this.a.prefs.unsortedSort ?? "added";
 			// The extra column carries the stamp the active sort keys on
 			// (added/oldest -> when filed, modified -> modifiedAt, else the

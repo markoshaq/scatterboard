@@ -1,6 +1,7 @@
 import { t } from "../strings";
 import { ICONS } from "../ui/icons";
 import { haspopup, openToolPopup, type ToolPopup } from "../ui/popup";
+import { selectWrap } from "../ui/util";
 
 interface ExportMenuApi {
 	hasMedia(): boolean;
@@ -68,10 +69,7 @@ export function openExportMenu(anchor: HTMLElement, api: ExportMenuApi): ToolPop
 	const scopeLab = document.createElement("span");
 	scopeLab.className = "ex-scope-label";
 	scopeLab.textContent = t("exScope");
-	const selWrap = document.createElement("div");
-	selWrap.className = "set-select ex-scope-sel";
 	const sel = document.createElement("select");
-	sel.setAttribute("aria-label", t("exScope"));
 	for (const [subs, label] of [
 		[false, t("exScopeThis")],
 		[true, t("exScopeSubs")],
@@ -83,11 +81,7 @@ export function openExportMenu(anchor: HTMLElement, api: ExportMenuApi): ToolPop
 	}
 	sel.value = String(api.scope());
 	sel.addEventListener("change", () => api.onScope(sel.value === "true"));
-	const chev = document.createElement("span");
-	chev.className = "set-chev";
-	chev.innerHTML = ICONS.chevDown;
-	selWrap.append(sel, chev);
-	scope.append(scopeLab, selWrap);
+	scope.append(scopeLab, selectWrap(sel, t("exScope")));
 	node.appendChild(scope);
 	return pop;
 }

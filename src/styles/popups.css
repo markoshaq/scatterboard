@@ -14,7 +14,7 @@
 		0 8px 28px var(--shadow-2),
 		0 0 0 1px var(--edge);
 	padding: 8px;
-	font-size: calc(12px * var(--ui));
+	font-size: calc(12.5px * var(--ui));
 	color: var(--ink-1);
 }
 
@@ -78,8 +78,8 @@
 /* Section heads: weight and contrast carry the hierarchy; the head
    stays a step under the 12.5px rows. */
 .ts-head {
-	font-size: calc(12px * var(--ui));
-	font-weight: 600;
+	font-size: calc(12.5px * var(--ui));
+	font-weight: 650;
 	color: var(--ink-2);
 	padding: 12px 8px 4px;
 }
@@ -117,7 +117,7 @@
 
 .ex-scope-label {
 	display: block;
-	font-size: calc(11px * var(--ui));
+	font-size: calc(11.5px * var(--ui));
 	color: var(--ink-6);
 	margin-bottom: 4px;
 }
@@ -248,15 +248,15 @@
 	width: 100%;
 	font: inherit;
 	font-size: calc(12.5px * var(--ui));
-	padding: 6px 8px;
+	padding: 6px 9px;
 	border: 1px solid var(--edge-strong);
-	border-radius: 6px;
+	border-radius: 7px;
 }
 
 .rp-group {
-	font-size: calc(11px * var(--ui));
-	font-weight: 600;
-	color: var(--ink-2);
+	font-size: calc(10.5px * var(--ui));
+	font-weight: 650;
+	color: var(--ink-6);
 	text-transform: uppercase;
 	letter-spacing: 0.05em;
 	padding: 6px 4px 2px;

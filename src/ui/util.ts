@@ -1,4 +1,19 @@
+import { ICONS } from "./icons";
+
 const DRAG_SLOP = 4;
+
+// Shared dropdown chrome: wraps a <select> in the soft surface + chevron
+// used by every select in the app (settings, panels, popups).
+export function selectWrap(sel: HTMLSelectElement, label?: string): HTMLElement {
+	if (label) sel.setAttribute("aria-label", label);
+	const wrap = document.createElement("div");
+	wrap.className = "set-select";
+	const chev = document.createElement("span");
+	chev.className = "set-chev";
+	chev.innerHTML = ICONS.chevDown;
+	wrap.append(sel, chev);
+	return wrap;
+}
 
 // Shared pointer-drag with a floating ghost chip. onUp receives the release
 // event whether or not the pointer moved; moved tells a click from a drag.

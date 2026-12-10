@@ -9,8 +9,8 @@
 	box-shadow:
 		0 8px 28px var(--shadow-2),
 		0 0 0 1px var(--edge);
-	padding: 10px;
-	font-size: calc(12px * var(--ui));
+	padding: 8px;
+	font-size: calc(12.5px * var(--ui));
 	color: var(--ink-1);
 }
 
@@ -39,7 +39,7 @@
 .dp-title {
 	flex: 1;
 	text-align: center;
-	font-weight: 600;
+	font-weight: 650;
 }
 
 .dp-grid {
@@ -50,7 +50,7 @@
 
 .dp-dow {
 	text-align: center;
-	font-size: calc(10px * var(--ui));
+	font-size: calc(10.5px * var(--ui));
 	color: var(--ink-6);
 	padding: 3px 0;
 }
@@ -59,7 +59,7 @@
 	border: 0;
 	background: none;
 	font: inherit;
-	font-size: calc(12px * var(--ui));
+	font-size: calc(12.5px * var(--ui));
 	height: 28px;
 	border-radius: 6px;
 	color: var(--ink-1);
@@ -102,18 +102,15 @@
 	gap: 6px;
 }
 
-.due-pop select {
-	font: inherit;
-	color: var(--ink-1);
-	border: 1px solid var(--edge-strong);
-	border-radius: 6px;
-	padding: 4px 6px;
-	background: var(--card);
-	width: 100%;
+/* Time and recur selects use the shared dropdown chrome. */
+.due-pop .set-select {
+	margin: 0;
 }
 
-.dp-time select {
+.dp-time .set-select,
+.dp-recur .set-select {
 	flex: 1;
+	min-width: 0;
 }
 
 .dp-recur {
@@ -125,14 +122,6 @@
 
 .dp-recur span {
 	flex: none;
-}
-
-.dp-recur select {
-	flex: 1;
-}
-
-.dp-recur select:disabled {
-	color: var(--faint);
 }
 
 .dp-clear {
@@ -164,6 +153,6 @@
 		max-height: calc(var(--vvh, 100dvh) * 0.6);
 		overflow: auto;
 		border-radius: 12px 12px 0 0;
-		padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+		padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
 	}
 }

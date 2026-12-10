@@ -16,14 +16,14 @@
 	border-radius: 999px;
 	padding: 3px;
 	z-index: 46;
-	box-shadow: 0 4px 16px var(--shadow-3);
+	box-shadow: 0 6px 22px var(--shadow-3);
 }
 
 .im-chip {
 	border: 0;
 	background: none;
 	font: inherit;
-	font-size: calc(12px * var(--ui));
+	font-size: calc(12.5px * var(--ui));
 	padding: 5px 14px;
 	border-radius: 999px;
 	color: var(--ink-2);
@@ -115,6 +115,7 @@
 	display: block;
 }
 
+/* Background-removal toggle: same checkbox language as Settings. */
 .im-switch {
 	display: flex;
 	align-items: center;
@@ -131,33 +132,4 @@
 
 .im-switch:hover {
 	background: var(--hover);
-}
-
-.im-sw {
-	position: relative;
-	flex: none;
-	width: 30px;
-	height: 18px;
-	border-radius: 999px;
-	background: var(--faint);
-}
-
-.im-sw::after {
-	content: "";
-	position: absolute;
-	top: 2px;
-	left: 2px;
-	width: 14px;
-	height: 14px;
-	border-radius: 50%;
-	background: var(--knob);
-	transition: left 0.15s;
-}
-
-.im-switch.on .im-sw {
-	background: var(--accent);
-}
-
-.im-switch.on .im-sw::after {
-	left: 14px;
 }

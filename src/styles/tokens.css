@@ -72,6 +72,9 @@ body {
 	--co-edge: #d9a62e;
 	--warn: #b08030;
 	--danger: #c2503c;
+	/* Status dots sit on card surfaces in both themes, so fixed shades. */
+	--ok: #4e9e51;
+	--pending: #d9a03f;
 	--toast-bg: #33332c;
 	--toast-hi: #44443a;
 	--toast-ink: #f4f4ee;

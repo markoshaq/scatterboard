@@ -33,7 +33,7 @@
 	gap: 2px;
 	color: var(--ink-2);
 	font: inherit;
-	font-size: calc(10px * var(--ui));
+	font-size: calc(10.5px * var(--ui));
 	cursor: pointer;
 	touch-action: none;
 }
@@ -76,7 +76,7 @@ body.ghost-drag * {
 	background: var(--card);
 	border-radius: 8px;
 	padding: 7px 11px;
-	font-size: calc(12px * var(--ui));
+	font-size: calc(12.5px * var(--ui));
 	color: var(--ink-1);
 	box-shadow: 0 6px 18px var(--shadow-2);
 }

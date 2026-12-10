@@ -54,18 +54,18 @@
 }
 
 .agent-dot.on {
-	background: #4e9e51;
+	background: var(--ok);
 }
 
 .agent-dot.wait {
-	background: #d9a03f;
+	background: var(--pending);
 }
 
 .agent-state {
 	flex: none;
 	min-width: 60px;
 	color: var(--ink-4);
-	font-size: calc(12px * var(--ui));
+	font-size: calc(12.5px * var(--ui));
 }
 
 .agent-btn {
@@ -74,9 +74,9 @@
 	background: var(--card);
 	color: var(--ink-1);
 	font: inherit;
-	font-size: calc(12px * var(--ui));
+	font-size: calc(12.5px * var(--ui));
 	padding: 3px 9px;
-	border-radius: 6px;
+	border-radius: 7px;
 	cursor: pointer;
 	white-space: nowrap;
 }
@@ -93,7 +93,7 @@
 	padding: 7px 9px;
 	width: calc(100% - 8px);
 	font: inherit;
-	font-size: calc(12px * var(--ui));
+	font-size: calc(12.5px * var(--ui));
 	text-align: left;
 	color: var(--ink-4);
 	background: var(--card-soft);
@@ -138,7 +138,7 @@
 	border: 0;
 	background: none;
 	font: inherit;
-	font-size: calc(12px * var(--ui));
+	font-size: calc(12.5px * var(--ui));
 	color: var(--ink-4);
 	padding: 5px 4px;
 	border-radius: 6px;
@@ -172,6 +172,11 @@
 
 .set-select select:hover {
 	box-shadow: inset 0 0 0 1px var(--edge);
+}
+
+.set-select select:disabled {
+	color: var(--faint);
+	cursor: default;
 }
 
 .set-chev {
@@ -243,7 +248,7 @@
 	flex: none;
 	min-width: 38px;
 	text-align: right;
-	font-size: calc(12px * var(--ui));
+	font-size: calc(12.5px * var(--ui));
 	color: var(--ink-4);
 	font-variant-numeric: tabular-nums;
 }
@@ -283,7 +288,7 @@
 }
 
 .stp-meter {
-	font-size: calc(12px * var(--ui));
+	font-size: calc(12.5px * var(--ui));
 	color: var(--ink);
 	padding: 4px 8px 8px;
 }
@@ -299,13 +304,13 @@
 }
 
 .about-ver {
-	font-size: calc(11px * var(--ui));
+	font-size: calc(11.5px * var(--ui));
 	font-weight: 400;
 	color: var(--ink-6);
 }
 
 .about-install {
-	font-size: calc(12px * var(--ui));
+	font-size: calc(12.5px * var(--ui));
 	color: var(--ink-6);
 	padding: 8px 8px 4px;
 	border-top: 1px solid var(--edge);
@@ -345,7 +350,7 @@
 	color: var(--ink-4);
 	cursor: pointer;
 	overflow: hidden;
-	font-size: 11px;
+	font-size: calc(11.5px * var(--ui));
 	font-weight: 650;
 }
 

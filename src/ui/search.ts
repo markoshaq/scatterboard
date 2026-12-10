@@ -4,6 +4,7 @@ import { t } from "../strings";
 import { typeIcon } from "./icons";
 import { mountBoardIcon } from "./boardicons";
 import { openPanel, panelEmpty, panelRow, type PanelHandle } from "./panel";
+import { selectWrap } from "./util";
 
 export interface SearchHit {
 	// Target board of the jump (the board a board-card points at for
@@ -204,9 +205,6 @@ export function openSearchPanel(opts: {
 	input.className = "sp-search";
 	input.placeholder = t("searchPh");
 	const scope = document.createElement("select");
-	scope.className = "sp-scope";
-	scope.title = t("searchScope");
-	scope.setAttribute("aria-label", t("searchScope"));
 	for (const [v, label] of [
 		["all", t("searchAll")],
 		["board", opts.boardTitle() || t("searchBoard")],
@@ -217,9 +215,6 @@ export function openSearchPanel(opts: {
 		scope.appendChild(o);
 	}
 	const sort = document.createElement("select");
-	sort.className = "sp-sort";
-	sort.title = t("sortLabel");
-	sort.setAttribute("aria-label", t("sortLabel"));
 	for (const [v, label] of [
 		["relevance", t("sortRelevance")],
 		["modified", t("sortModified")],
@@ -232,7 +227,12 @@ export function openSearchPanel(opts: {
 	}
 	const results = document.createElement("div");
 	results.className = "sp-results";
-	handle.body.append(input, scope, sort, results);
+	handle.body.append(
+		input,
+		selectWrap(scope, t("searchScope")),
+		selectWrap(sort, t("sortLabel")),
+		results,
+	);
 
 	// Cache the raw hits per query: a sort flip only re-orders, it does
 	// not re-run the scan.

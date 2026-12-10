@@ -14,7 +14,7 @@ import {
 	releaseToolPopup,
 	sheetGrab,
 } from "./popup";
-import { mobileShell } from "./util";
+import { mobileShell, selectWrap } from "./util";
 
 export interface DueValue {
 	dueAt?: number;
@@ -218,7 +218,7 @@ export function openDuePopup(opts: {
 			set(Number(sel.value));
 			commit();
 		});
-		return sel;
+		return selectWrap(sel);
 	}
 
 	function renderFoot() {
@@ -272,7 +272,7 @@ export function openDuePopup(opts: {
 				st.pm = ap.value === "pm";
 				commit();
 			});
-			row.appendChild(ap);
+			row.appendChild(selectWrap(ap));
 			foot.appendChild(row);
 		}
 
@@ -302,7 +302,7 @@ export function openDuePopup(opts: {
 			st.recur = f ? { f, n: 1 } : null;
 			if (st.day) commit();
 		});
-		rrow.append(rlbl, rsel);
+		rrow.append(rlbl, selectWrap(rsel));
 		foot.appendChild(rrow);
 
 		const clear = document.createElement("button");

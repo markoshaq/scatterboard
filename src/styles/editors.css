@@ -66,8 +66,8 @@
 	align-items: center;
 	gap: 5px;
 	font: inherit;
-	font-size: calc(12px * var(--ui));
-	color: var(--ink-2);
+	font-size: calc(12.5px * var(--ui));
+	color: var(--ink-1);
 	background: var(--card);
 	border: 1px solid var(--edge);
 	border-radius: 7px;
@@ -113,7 +113,7 @@
 	border: 1px solid var(--edge);
 	border-radius: 10px;
 	padding: 6px 4px;
-	box-shadow: 0 4px 18px var(--shadow-3);
+	box-shadow: 0 6px 22px var(--shadow-3);
 }
 
 .ed-tool {
@@ -318,7 +318,7 @@
 	justify-content: center;
 	border: 0;
 	background: none;
-	border-radius: 6px;
+	border-radius: 7px;
 	color: var(--ink-2);
 	cursor: pointer;
 }

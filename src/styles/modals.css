@@ -122,7 +122,7 @@
 /* edit rail + board colour well */
 
 .rail-item:disabled {
-	opacity: 0.38;
+	opacity: 0.35;
 	cursor: default;
 }
 
@@ -139,7 +139,7 @@
 }
 
 .rail-wellwrap > span {
-	font-size: calc(10px * var(--ui));
+	font-size: calc(10.5px * var(--ui));
 	color: var(--ink-2);
 }
 

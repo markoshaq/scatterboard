@@ -5,6 +5,7 @@ import { fmtDate } from "../locale";
 import { ICONS } from "./icons";
 import { haspopup, openToolPopup, type ToolPopup } from "./popup";
 import { isIos, inStandalone } from "./install";
+import { selectWrap } from "./util";
 
 interface SettingsApi {
 	// 'system' = no saved pref, follows prefers-color-scheme.
@@ -404,8 +405,6 @@ export function openSettings(anchor: HTMLElement, api: SettingsApi): ToolPopup {
 	);
 
 	group(t("setLanguage"));
-	const langWrap = document.createElement("div");
-	langWrap.className = "set-select";
 	const langSel = document.createElement("select");
 	const opt = (value: string, label: string) => {
 		const o = document.createElement("option");
@@ -419,11 +418,7 @@ export function openSettings(anchor: HTMLElement, api: SettingsApi): ToolPopup {
 	langSel.addEventListener("change", () =>
 		api.onLang(langSel.value === "" ? null : (langSel.value as Lang)),
 	);
-	const langChev = document.createElement("span");
-	langChev.className = "set-chev";
-	langChev.innerHTML = ICONS.chevDown;
-	langWrap.append(langSel, langChev);
-	node.appendChild(langWrap);
+	node.appendChild(selectWrap(langSel));
 
 	group(t("setScale"));
 	const scaleRow = document.createElement("div");

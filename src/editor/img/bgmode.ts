@@ -1,4 +1,5 @@
 import { t } from "../../strings";
+import { ICONS } from "../../ui/icons";
 import { removeBackground } from "../imgops";
 import { bakeAndPatch, fitScale, mkAct, mkBar, mkSep } from "./shared";
 import type { ImgModeCtx } from "./types";
@@ -30,11 +31,12 @@ export function mountBg(m: ImgModeCtx): () => void {
 	const sw = document.createElement("button");
 	sw.type = "button";
 	sw.className = "im-switch";
-	const track = document.createElement("span");
-	track.className = "im-sw";
+	const box = document.createElement("span");
+	box.className = "set-box";
+	box.innerHTML = ICONS.check;
 	const lab = document.createElement("span");
 	lab.textContent = t("imRemoveBg");
-	sw.append(track, lab);
+	sw.append(box, lab);
 	sw.addEventListener("click", () => {
 		if (!m.bmp) return;
 		if (!cutout) {
@@ -44,7 +46,7 @@ export function mountBg(m: ImgModeCtx): () => void {
 			outCv.getContext("2d")!.drawImage(cutout, 0, 0);
 		}
 		on = !on;
-		sw.classList.toggle("on", on);
+		box.classList.toggle("on", on);
 		sw.setAttribute("aria-pressed", String(on));
 		img.style.display = on ? "none" : "";
 		outCv.style.display = on ? "" : "none";
