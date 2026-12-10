@@ -1,12 +1,12 @@
+import { strokePathEl } from "../draw/strokes";
+import { imageBlobUrl } from "../persist/blobs";
 import type { Element, Stroke } from "../state/schema";
 import { imageDoc } from "../state/schema";
 import { t } from "../strings";
-import { imageBlobUrl } from "../persist/blobs";
 import { ICONS } from "../ui/icons";
-import { strokePathEl } from "../draw/strokes";
+import { cardBg } from "../ui/theme";
 import type { CardCtx } from "./factory";
 import type { CardView } from "./note";
-import { cardBg } from "../ui/theme";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 

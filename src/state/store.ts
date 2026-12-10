@@ -1,10 +1,10 @@
 import {
+	type Action,
 	applyAction,
+	type Change,
 	coalesceKey,
 	emptyChange,
 	mergePatch,
-	type Action,
-	type Change,
 } from "./actions";
 import type { Doc } from "./schema";
 

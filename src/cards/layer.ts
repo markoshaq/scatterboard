@@ -1,14 +1,13 @@
-import type { Doc, Element as El, ID } from "../state/schema";
-import { defaultWidth, UNSORTED } from "../state/schema";
 import { rectsIntersect } from "../canvas/hit";
 import { lineRect, resolveLine } from "../canvas/lines";
-import type { Rect } from "../canvas/viewport";
-import type { Viewport } from "../canvas/viewport";
-import { createCard, type CardCtx } from "./factory";
-import type { CardEvents, CardView } from "./note";
-import { ColumnCard } from "./column";
+import type { Rect, Viewport } from "../canvas/viewport";
+import type { Doc, Element as El, ID } from "../state/schema";
+import { defaultWidth, UNSORTED } from "../state/schema";
 import { BoardIndex } from "./boardindex";
+import { ColumnCard } from "./column";
+import { type CardCtx, createCard } from "./factory";
 import { COL_GAP, COL_PAD, colBodyTop, fallbackHeight, memberChipPad } from "./measure";
+import type { CardEvents, CardView } from "./note";
 
 // Mount/unmount margin around the viewport in board units: generous so
 // fast pans never flash an empty edge.

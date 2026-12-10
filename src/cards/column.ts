@@ -1,13 +1,13 @@
-import type { Element, ID } from "../state/schema";
-import { columnMembers, columnTitle, DEFAULT_LINE_WEIGHT, lineDoc } from "../state/schema";
-import { memberCount, t } from "../strings";
-import type { CardView } from "./note";
-import type { CardCtx } from "./factory";
-import { cardBg, canvasColors } from "../ui/theme";
-import { COL_CHIPS, memberChipPad } from "./measure";
 import { clipSeg, pointInRect } from "../canvas/hit";
 import { LINE_W, type SceneLine } from "../canvas/renderer";
 import type { Rect } from "../canvas/viewport";
+import type { Element, ID } from "../state/schema";
+import { columnMembers, columnTitle, DEFAULT_LINE_WEIGHT, lineDoc } from "../state/schema";
+import { memberCount, t } from "../strings";
+import { canvasColors, cardBg } from "../ui/theme";
+import type { CardCtx } from "./factory";
+import { COL_CHIPS, memberChipPad } from "./measure";
+import type { CardView } from "./note";
 
 export class ColumnCard implements CardView {
 	id: ID;

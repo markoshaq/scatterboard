@@ -1,19 +1,19 @@
 import type { Doc, Element, ID } from "../state/schema";
 import { embedDoc } from "../state/schema";
-import { t, type StringKey } from "../strings";
-import { NoteCard, type CardEvents, type CardView } from "./note";
-import { ColumnCard } from "./column";
+import { type StringKey, t } from "../strings";
 import { BoardCard } from "./board";
-import { TodoCard } from "./todo";
-import { HeadingCard } from "./heading";
-import { SwatchCard } from "./swatch";
+import { ColumnCard } from "./column";
 import { CommentCard } from "./comment";
-import { LinkCard } from "./link";
-import { ImageCard } from "./image";
-import { FileCard } from "./file";
 import { DocumentCard } from "./document";
+import { FileCard } from "./file";
+import { HeadingCard } from "./heading";
+import { ImageCard } from "./image";
+import { LinkCard } from "./link";
+import { type CardEvents, type CardView, NoteCard } from "./note";
 import { SketchCard } from "./sketch";
+import { SwatchCard } from "./swatch";
 import { TableCard } from "./table";
+import { TodoCard } from "./todo";
 
 export interface CardCtx {
 	doc: Doc;

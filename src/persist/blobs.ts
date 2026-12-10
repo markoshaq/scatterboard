@@ -1,6 +1,6 @@
 import type { Doc, ID } from "../state/schema";
 import { blobRefOf, iconBlobRef } from "../state/schema";
-import { getBox, isSealedBlob, type CryptoBox } from "./crypto";
+import { type CryptoBox, getBox, isSealedBlob } from "./crypto";
 
 // Binary assets live in IndexedDB, outside the doc JSON. blobRefs are
 // plain element content; the store is best-effort: a missing blob renders

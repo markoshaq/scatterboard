@@ -1,7 +1,7 @@
 import type { DrawPad } from "../../draw/pad";
 import type { Element, ImageDoc } from "../../state/schema";
-import type { EditorScrim } from "../shell";
 import type { ImgMode } from "../imgmode";
+import type { EditorScrim } from "../shell";
 
 export interface ImgEditorCtx {
 	doc(): ImageDoc | null;

@@ -1,5 +1,9 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from "vitest";
+import { Viewport } from "../src/canvas/viewport";
+import { ColumnCard } from "../src/cards/column";
+import { CardsLayer } from "../src/cards/layer";
+import type { CardEvents } from "../src/cards/note";
 import {
 	createBoard,
 	createColumn,
@@ -7,13 +11,9 @@ import {
 	createNote,
 	createSwatch,
 	createTable,
-	emptyDoc,
 	type Doc,
+	emptyDoc,
 } from "../src/state/schema";
-import { CardsLayer } from "../src/cards/layer";
-import { ColumnCard } from "../src/cards/column";
-import { Viewport } from "../src/canvas/viewport";
-import type { CardEvents } from "../src/cards/note";
 
 function doc(): Doc {
 	const d = emptyDoc();

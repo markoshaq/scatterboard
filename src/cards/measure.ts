@@ -4,17 +4,17 @@ import {
 	commentDoc,
 	defaultWidth,
 	documentDoc,
+	type Element as El,
 	embedDoc,
 	fileDoc,
 	headingDoc,
+	type ID,
 	imageDoc,
 	linkDoc,
 	noteText,
 	strokesBBoxCached,
 	tableDoc,
 	todoDoc,
-	type Element as El,
-	type ID,
 } from "../state/schema";
 
 // Column member geometry mirrors .card.column/.col-body in style.css:

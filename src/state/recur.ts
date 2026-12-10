@@ -1,4 +1,4 @@
-import { uid, type RecurRule, type TodoItem } from "./schema";
+import { type RecurRule, type TodoItem, uid } from "./schema";
 
 function stepOnce(ts: number, rule: RecurRule): number {
 	const d = new Date(ts);

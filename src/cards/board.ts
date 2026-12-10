@@ -1,10 +1,10 @@
 import type { Element, ID } from "../state/schema";
 import { boardCardCount, boardRefOf } from "../state/schema";
 import { cardsCount, t } from "../strings";
-import type { CardView } from "./note";
-import type { CardCtx } from "./factory";
-import { cardBg, defaultTile } from "../ui/theme";
 import { mountBoardIcon } from "../ui/boardicons";
+import { cardBg, defaultTile } from "../ui/theme";
+import type { CardCtx } from "./factory";
+import type { CardView } from "./note";
 
 export class BoardCard implements CardView {
 	id: ID;

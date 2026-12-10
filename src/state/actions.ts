@@ -1,5 +1,4 @@
 import {
-	UNSORTED,
 	type Board,
 	type Doc,
 	type Element,
@@ -7,6 +6,7 @@ import {
 	type Label,
 	type Template,
 	type TrashEntry,
+	UNSORTED,
 } from "./schema";
 
 type PatchOf<T, K extends keyof T> = { [P in K]?: T[P] | undefined };

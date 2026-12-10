@@ -1,6 +1,6 @@
+import { strokePathEl } from "../draw/strokes";
 import type { Element, ID, Stroke } from "../state/schema";
 import { annotationDoc, strokesBBoxCached } from "../state/schema";
-import { strokePathEl } from "../draw/strokes";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 

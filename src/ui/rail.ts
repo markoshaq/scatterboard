@@ -2,8 +2,8 @@ import type { Element, ElementType, EmbedKind } from "../state/schema";
 import { documentDoc } from "../state/schema";
 import { t } from "../strings";
 import { ICONS } from "./icons";
-import { dragGhost, DROP_EXCLUDE, mobileShell } from "./util";
 import { bindVvh, haspopup, openToolPopup, type ToolPopup } from "./popup";
+import { DROP_EXCLUDE, dragGhost, mobileShell } from "./util";
 
 export type ToolId =
 	| "color"

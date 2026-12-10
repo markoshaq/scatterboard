@@ -1,5 +1,5 @@
-import type { TableCell } from "../state/schema";
 import { localeTag } from "../locale";
+import type { TableCell } from "../state/schema";
 
 // Tiny formula evaluator: =NAME(args) where args are numbers, A1-style
 // cell refs, or A1:B3 ranges. SUM/MIN/MAX/COUNT/AVERAGE fold over the

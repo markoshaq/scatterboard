@@ -1,7 +1,5 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from "vitest";
-import type { Stroke } from "../src/state/schema";
-import { strokesBBox } from "../src/state/schema";
 import {
 	cloneStrokes,
 	hitStroke,
@@ -11,6 +9,8 @@ import {
 	strokesToSvgFile,
 	translateStroke,
 } from "../src/draw/strokes";
+import type { Stroke } from "../src/state/schema";
+import { strokesBBox } from "../src/state/schema";
 
 const pen = (pts: [number, number][], extra: Partial<Stroke> = {}): Stroke => ({
 	color: "#123456",

@@ -1,6 +1,6 @@
 import type { Doc } from "../state/schema";
 import { blobRefsInDoc } from "./blobs";
-import { isEnvelope, type CryptoBox } from "./crypto";
+import { type CryptoBox, isEnvelope } from "./crypto";
 import { pack, unpack } from "./envelope";
 import { kvDel, kvGet, kvKeys, kvPut } from "./kv";
 import type { PersistedWorkspace, Prefs } from "./storage";

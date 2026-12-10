@@ -1,11 +1,9 @@
 import type { Action } from "./actions";
 import { remapElements } from "./clone";
 import {
+	type Board,
 	createBoard,
 	createBoardCard,
-	uid,
-	UNSORTED,
-	type Board,
 	type Doc,
 	type Element,
 	type ElementType,
@@ -13,6 +11,8 @@ import {
 	type Label,
 	type Template,
 	type TypeContent,
+	UNSORTED,
+	uid,
 } from "./schema";
 
 // Built-in preset templates: original seed layouts offered in the

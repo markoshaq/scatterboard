@@ -1,6 +1,6 @@
-import { ICONS } from "../../ui/icons";
 import { t } from "../../strings";
-import { cropImage, oriented, type CropRect } from "../imgops";
+import { ICONS } from "../../ui/icons";
+import { type CropRect, cropImage, oriented } from "../imgops";
 import { bakeAndPatch, mkAct, mkBar, mkBtn, mkSep, stageMax } from "./shared";
 import type { ImgModeCtx } from "./types";
 

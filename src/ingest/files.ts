@@ -1,15 +1,15 @@
+import { csvToTableDoc, parseCsv } from "../cards/table/csv";
+import { neutralizeScriptType, putBlob } from "../persist/blobs";
 import type { Action } from "../state/actions";
 import {
 	createFile,
 	createImage,
 	createTable,
-	uid,
 	type Doc,
 	type Element,
 	type ID,
+	uid,
 } from "../state/schema";
-import { csvToTableDoc, parseCsv } from "../cards/table/csv";
-import { neutralizeScriptType, putBlob } from "../persist/blobs";
 import { t } from "../strings";
 import { toast } from "../ui/toast";
 

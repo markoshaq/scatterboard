@@ -1,15 +1,15 @@
+import { midpoint } from "../canvas/lines";
+import { LINE_W, type SceneLine } from "../canvas/renderer";
+import type { Rect } from "../canvas/viewport";
 import {
 	DEFAULT_LINE_WEIGHT,
-	GRID,
-	lineDoc,
 	type Element,
+	GRID,
 	type LineMarker,
+	lineDoc,
 	type Stroke,
 } from "../state/schema";
 import { canvasColors, cardBg } from "../ui/theme";
-import type { Rect } from "../canvas/viewport";
-import { LINE_W, type SceneLine } from "../canvas/renderer";
-import { midpoint } from "../canvas/lines";
 
 // Board raster export: dot-grid backdrop + canvas line pass + the DOM
 // card layer flattened through an svg foreignObject snapshot. When the

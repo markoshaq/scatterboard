@@ -1,10 +1,10 @@
-import { uid, type ImageDoc } from "../../state/schema";
 import { putBlob } from "../../persist/blobs";
-import { toast } from "../../ui/toast";
+import { type ImageDoc, uid } from "../../state/schema";
 import { t } from "../../strings";
+import { toast } from "../../ui/toast";
+import { mkToolbarBtn } from "../../ui/toolbar";
 import { mobileShell } from "../../ui/util";
 import { canvasBlob } from "../imgops";
-import { mkToolbarBtn } from "../../ui/toolbar";
 import type { ImgModeCtx } from "./types";
 
 export function stageMax(): { w: number; h: number } {

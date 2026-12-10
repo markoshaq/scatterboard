@@ -1,10 +1,10 @@
 import type { App } from "../app";
-import { boardRefOf, lineDoc, type Element, type ID } from "../state/schema";
-import type { Action } from "../state/actions";
 import { resolveLine } from "../canvas/lines";
+import type { Action } from "../state/actions";
+import { boardRefOf, type Element, type ID, lineDoc } from "../state/schema";
+import { t } from "../strings";
 import { closeToolPopup } from "../ui/popup";
 import { choice } from "../ui/toast";
-import { t } from "../strings";
 
 // Shared deletion policy: subtree cascades, dangling board-card
 // sweeps and line/comment detaches. deleteSelection, the boards-panel

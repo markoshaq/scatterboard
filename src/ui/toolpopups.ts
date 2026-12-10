@@ -2,7 +2,7 @@ import type { ID, Label, PresentOpts } from "../state/schema";
 import { t } from "../strings";
 import { ICONS } from "./icons";
 import { closeToolPopup, haspopup, openToolPopup, type ToolPopup } from "./popup";
-import { HIGHLIGHTS, TEXT_COLORS, type BlockStyle } from "./richtext";
+import { type BlockStyle, HIGHLIGHTS, TEXT_COLORS } from "./richtext";
 import { kbd } from "./shortcutpanel";
 
 const CARD_COLORS = [

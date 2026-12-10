@@ -1,7 +1,7 @@
 import { t } from "../strings";
 import { toast } from "../ui/toast";
-import { AgentError, type Dict } from "./validate";
 import type { AgentApi, AgentHost } from "./api";
+import { AgentError, type Dict } from "./validate";
 
 const DEFAULT_PORT = 7341;
 

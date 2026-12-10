@@ -1,6 +1,6 @@
 import { t } from "../strings";
-import { haspopup, openToolPopup, type ToolPopup } from "./popup";
 import { letterIcons, recommendedIcons, searchIcons } from "./boardicons";
+import { haspopup, openToolPopup, type ToolPopup } from "./popup";
 
 interface IconPickerApi {
 	title(): string;

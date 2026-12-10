@@ -1,7 +1,7 @@
+import { copyTextToClipboard } from "../persist/blobs";
 import type { Element } from "../state/schema";
 import { swatchDoc } from "../state/schema";
 import { t } from "../strings";
-import { copyTextToClipboard } from "../persist/blobs";
 import { toast } from "../ui/toast";
 import type { CardCtx } from "./factory";
 import type { CardView } from "./note";

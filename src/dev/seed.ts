@@ -1,3 +1,4 @@
+import { putBlob } from "../persist/blobs";
 import {
 	createAnnotation,
 	createBoard,
@@ -17,14 +18,13 @@ import {
 	createSwatch,
 	createTable,
 	createTodo,
-	emptyDoc,
-	lineDoc,
-	uid,
-	UNSORTED,
 	type Doc,
 	type Element,
+	emptyDoc,
+	lineDoc,
+	UNSORTED,
+	uid,
 } from "../state/schema";
-import { putBlob } from "../persist/blobs";
 import { t } from "../strings";
 
 function circlePts(cx: number, cy: number, r: number, n = 48, from = 0): [number, number][] {

@@ -1,8 +1,8 @@
 import type { Stroke } from "../state/schema";
 import { t } from "../strings";
-import { mkToolbarBtn } from "../ui/toolbar";
 import { ICONS } from "../ui/icons";
 import { openToolPopup } from "../ui/popup";
+import { mkToolbarBtn } from "../ui/toolbar";
 import {
 	cloneStrokes,
 	hitStroke,

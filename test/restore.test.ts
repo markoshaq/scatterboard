@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { Store } from "../src/state/store";
 import {
 	createBoard,
 	createColumn,
@@ -10,6 +9,7 @@ import {
 	linkDoc,
 	noteText,
 } from "../src/state/schema";
+import { Store } from "../src/state/store";
 import { restoreSnapshotBoardActions, restoreSnapshotCardActions } from "../src/ui/snapbrowse";
 
 describe("granular restore from snapshots", () => {

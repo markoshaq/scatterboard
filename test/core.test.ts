@@ -1,26 +1,26 @@
 import { describe, expect, it, vi } from "vitest";
-import { applyAction, emptyChange, type Action } from "../src/state/actions";
+import { evalFormula, isFormula, remapCells } from "../src/cards/formula";
+import { exportBoard, importActions, parseBoardExport } from "../src/export/boardio";
+import { type Action, applyAction, emptyChange } from "../src/state/actions";
+import { getClipboard, setClipboard } from "../src/state/clipboard";
+import { remapElements } from "../src/state/clone";
+import type { TableCell } from "../src/state/schema";
 import {
 	createBoard,
 	createColumn,
 	createComment,
 	createLabel,
 	createNote,
+	type Doc,
+	type Element,
 	emptyDoc,
 	migrateDoc,
 	noteText,
 	UNSORTED,
-	type Doc,
-	type Element,
 } from "../src/state/schema";
-import { remapElements } from "../src/state/clone";
 import { Store } from "../src/state/store";
-import { getClipboard, setClipboard } from "../src/state/clipboard";
 import { instantiateActions, snapshotTemplate } from "../src/state/templates";
 import { searchBoard } from "../src/ui/search";
-import { evalFormula, isFormula, remapCells } from "../src/cards/formula";
-import { exportBoard, importActions, parseBoardExport } from "../src/export/boardio";
-import type { TableCell } from "../src/state/schema";
 
 function doc(): Doc {
 	const d = emptyDoc();

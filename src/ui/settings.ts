@@ -1,10 +1,10 @@
-import type { Currency, Lang } from "../persist/storage";
-import { LANGS, t } from "../strings";
 import { fmtSize } from "../ingest/files";
 import { fmtDate } from "../locale";
+import type { Currency, Lang } from "../persist/storage";
+import { LANGS, t } from "../strings";
 import { ICONS } from "./icons";
+import { inStandalone, isIos } from "./install";
 import { haspopup, openToolPopup, type ToolPopup } from "./popup";
-import { isIos, inStandalone } from "./install";
 import { selectWrap } from "./util";
 
 interface SettingsApi {
@@ -20,23 +20,9 @@ interface SettingsApi {
 	onBrowserLang(v: boolean): void;
 	currency(): Currency | null;
 	onCurrency(c: Currency | null): void;
-	flag(
-		key:
-			| "noOverlap"
-			| "autoEdit"
-			| "unfurl"
-			| "agent"
-			| "spellcheck"
-			| "reminders",
-	): boolean;
+	flag(key: "noOverlap" | "autoEdit" | "unfurl" | "agent" | "spellcheck" | "reminders"): boolean;
 	onFlag(
-		key:
-			| "noOverlap"
-			| "autoEdit"
-			| "unfurl"
-			| "agent"
-			| "spellcheck"
-			| "reminders",
+		key: "noOverlap" | "autoEdit" | "unfurl" | "agent" | "spellcheck" | "reminders",
 		v: boolean,
 	): void;
 	// Whether the agent bridge socket is live right now.

@@ -1,5 +1,5 @@
-import { iconBlobRef } from "../state/schema";
 import { imageBlobUrl } from "../persist/blobs";
+import { iconBlobRef } from "../state/schema";
 import { S } from "./icons";
 
 // Board icon set: our own glyphs in the same stroke style as the rail

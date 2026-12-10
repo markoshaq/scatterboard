@@ -11,7 +11,7 @@ vi.mock("../src/persist/blobs", async (importActual) => {
 
 import { ingestFiles } from "../src/ingest/files";
 import { imageTypedBlob } from "../src/persist/blobs";
-import { createBoard, emptyDoc, type Element } from "../src/state/schema";
+import { createBoard, type Element, emptyDoc } from "../src/state/schema";
 import { Store } from "../src/state/store";
 
 async function ingestOne(file: File): Promise<Element | null> {

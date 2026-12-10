@@ -15,3 +15,6 @@ config.local.json
 
 # session handoff notes (AGENTS.md policy: never committed)
 HANDOFF.md
+
+# machine-local codebase-memory graph index (regenerable)
+.codebase-memory/

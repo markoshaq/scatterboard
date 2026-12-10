@@ -2,9 +2,9 @@ import type { Element } from "../state/schema";
 import { documentDoc, wordCount } from "../state/schema";
 import { t, wordsText } from "../strings";
 import { ICONS } from "../ui/icons";
+import { cardBg } from "../ui/theme";
 import type { CardCtx } from "./factory";
 import type { CardView } from "./note";
-import { cardBg } from "../ui/theme";
 
 function esc(s: string): string {
 	return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

@@ -1,7 +1,7 @@
 import type { Action } from "../state/actions";
 import type { Doc, Element, ID } from "../state/schema";
-import type { Dict } from "./validate";
 import type { AgentHost } from "./host";
+import type { Dict } from "./validate";
 
 // Shared context handed to command handlers so they can be grouped by
 // domain without each one importing the whole API closure.

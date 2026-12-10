@@ -1,6 +1,6 @@
+import { t } from "../strings";
 import { ICONS } from "./icons";
 import { cycleKeys, focusBack, focusInto, outro, popDismiss, pushDismiss } from "./popup";
-import { t } from "../strings";
 
 export interface PanelHandle {
 	node: HTMLElement;

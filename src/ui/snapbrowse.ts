@@ -1,12 +1,12 @@
+import { BoardIndex } from "../cards/boardindex";
+import { exportBoard, importActions, parseBoardExport } from "../export/boardio";
 import type { Action } from "../state/actions";
 import { remapElements } from "../state/clone";
 import type { Board, Doc, Element, ID } from "../state/schema";
-import { exportBoard, importActions, parseBoardExport } from "../export/boardio";
-import { BoardIndex } from "../cards/boardindex";
 import { cardsCount, t } from "../strings";
 import { mountBoardIcon } from "./boardicons";
 import { ICONS, typeIcon } from "./icons";
-import { openPanel, panelEmpty, panelRow, type PanelHandle } from "./panel";
+import { openPanel, type PanelHandle, panelEmpty, panelRow } from "./panel";
 
 export function restoreSnapshotBoardActions(
 	liveDoc: Doc,

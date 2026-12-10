@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { boardItems, toMarkdown, toPlain, toWordHtml } from "../src/export/linear";
+import { setFormatting } from "../src/locale";
 import {
 	createBoard,
 	createBoardCard,
@@ -9,12 +11,10 @@ import {
 	createNote,
 	createTable,
 	createTodo,
-	emptyDoc,
 	type Doc,
+	emptyDoc,
 	type TableCell,
 } from "../src/state/schema";
-import { boardItems, toMarkdown, toPlain, toWordHtml } from "../src/export/linear";
-import { setFormatting } from "../src/locale";
 
 function doc(): Doc {
 	const d = emptyDoc();

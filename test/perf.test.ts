@@ -1,8 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { createBoard, createColumn, createNote, emptyDoc, type Doc } from "../src/state/schema";
 import { BoardIndex } from "../src/cards/boardindex";
+import { createBoard, createColumn, createNote, type Doc, emptyDoc } from "../src/state/schema";
 
 function perfDoc(n: number): Doc {
 	const d = emptyDoc();

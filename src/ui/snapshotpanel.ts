@@ -1,8 +1,8 @@
-import { relTime, t } from "../strings";
 import { fmtDate } from "../locale";
-import { ICONS } from "./icons";
-import { openPanel, panelEmpty, panelRow, type PanelHandle } from "./panel";
 import type { SnapshotMeta } from "../persist/snapshots";
+import { relTime, t } from "../strings";
+import { ICONS } from "./icons";
+import { openPanel, type PanelHandle, panelEmpty, panelRow } from "./panel";
 
 interface SnapApi {
 	list(): Promise<SnapshotMeta[]>;

@@ -1,12 +1,12 @@
 import {
 	DEFAULT_LINE_WEIGHT,
-	GRID,
-	lineDoc,
 	type Element,
+	GRID,
 	type LineMarker,
 	type LineWeight,
+	lineDoc,
 } from "../state/schema";
-import { canvasColors, type CanvasColors } from "../ui/theme";
+import { type CanvasColors, canvasColors } from "../ui/theme";
 import type { Pt } from "./lines";
 import type { Rect, Viewport } from "./viewport";
 

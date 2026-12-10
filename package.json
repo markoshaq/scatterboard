@@ -30,7 +30,7 @@
     "test": "vitest run",
     "coverage": "vitest run --coverage",
     "prebuild": "npm run typecheck && npm test",
-    "lint": "biome lint src test vite.config.ts bridge/agent.mjs bridge/install.mjs bridge/setup.mjs",
+    "lint": "biome ci src test vite.config.ts bridge/agent.mjs bridge/install.mjs bridge/setup.mjs",
     "version": "node scripts/sync-bridge-version.mjs"
   },
   "devDependencies": {

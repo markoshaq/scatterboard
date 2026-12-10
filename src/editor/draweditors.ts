@@ -1,9 +1,9 @@
-import type { Element, SketchDoc, Stroke } from "../state/schema";
-import { sketchDoc, SKETCH_PAD_H, SKETCH_PAD_W } from "../state/schema";
-import { DrawPad } from "../draw/pad";
-import { openScrim } from "./shell";
-import type { EditorHandle } from "./doceditor";
 import type { Viewport } from "../canvas/viewport";
+import { DrawPad } from "../draw/pad";
+import type { Element, SketchDoc, Stroke } from "../state/schema";
+import { SKETCH_PAD_H, SKETCH_PAD_W, sketchDoc } from "../state/schema";
+import type { EditorHandle } from "./doceditor";
+import { openScrim } from "./shell";
 
 interface SketchEditorCtx {
 	patch(doc: SketchDoc): void;

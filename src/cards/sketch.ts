@@ -1,11 +1,11 @@
+import { strokePathEl } from "../draw/strokes";
 import type { Element, Stroke } from "../state/schema";
-import { sketchDoc, SKETCH_PAD_H, SKETCH_PAD_W } from "../state/schema";
+import { SKETCH_PAD_H, SKETCH_PAD_W, sketchDoc } from "../state/schema";
 import { t } from "../strings";
 import { ICONS } from "../ui/icons";
-import { strokePathEl } from "../draw/strokes";
+import { cardBg } from "../ui/theme";
 import type { CardCtx } from "./factory";
 import type { CardView } from "./note";
-import { cardBg } from "../ui/theme";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 

@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { App } from "../src/app";
 import { FolderSync } from "../src/app/syncdir";
 import { clearBlobs, getBlob, putBlob } from "../src/persist/blobs";
 import { isEnvelope, isSealedBlob, setBox, setupPassphrase } from "../src/persist/crypto";
@@ -11,11 +12,10 @@ import {
 	createFile,
 	createImage,
 	createNote,
-	emptyDoc,
 	type Doc,
 	type Element,
+	emptyDoc,
 } from "../src/state/schema";
-import type { App } from "../src/app";
 import { idbDatabases, makeFakeIdb } from "./helpers/fakeidb";
 
 vi.stubGlobal("indexedDB", makeFakeIdb());

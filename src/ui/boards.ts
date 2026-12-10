@@ -2,7 +2,7 @@ import type { ID } from "../state/schema";
 import { boardsCount, cardsCount, t } from "../strings";
 import { mountBoardIcon } from "./boardicons";
 import { ICONS } from "./icons";
-import { openPanel, panelEmpty, type PanelHandle } from "./panel";
+import { openPanel, type PanelHandle, panelEmpty } from "./panel";
 
 export interface BoardRow {
 	id: ID;

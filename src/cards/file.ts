@@ -1,11 +1,11 @@
+import { fmtSize } from "../ingest/files";
+import { blobUrl, downloadBlobRef } from "../persist/blobs";
 import type { Element } from "../state/schema";
 import { fileDoc } from "../state/schema";
-import { blobUrl, downloadBlobRef } from "../persist/blobs";
-import { fmtSize } from "../ingest/files";
 import { ICONS } from "../ui/icons";
+import { cardBg } from "../ui/theme";
 import type { CardCtx } from "./factory";
 import type { CardView } from "./note";
-import { cardBg } from "../ui/theme";
 
 // Generic file card: paper icon + name + size. Click when selected
 // downloads via the blob URL.

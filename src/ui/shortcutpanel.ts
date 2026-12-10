@@ -1,4 +1,4 @@
-import { t, type StringKey } from "../strings";
+import { type StringKey, t } from "../strings";
 import { ICONS } from "./icons";
 import { cycleKeys, focusBack, outro, popDismiss, pushDismiss } from "./popup";
 

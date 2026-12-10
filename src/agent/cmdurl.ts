@@ -1,6 +1,6 @@
 import { t } from "../strings";
 import { choice, toast } from "../ui/toast";
-import { parseCommand, URL_SAFE, type AgentApi, type AgentCommand, type AgentHost } from "./api";
+import { type AgentApi, type AgentCommand, type AgentHost, parseCommand, URL_SAFE } from "./api";
 import { fail } from "./validate";
 
 // Decoded ?do= payloads may not exceed this.

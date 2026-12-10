@@ -1,7 +1,7 @@
 import type { App } from "../app";
-import type { PersistedWorkspace } from "../persist/storage";
 import { clearBlobs } from "../persist/blobs";
 import { clearExtra } from "../persist/kv";
+import type { PersistedWorkspace } from "../persist/storage";
 import { initTabSync } from "../persist/tabs";
 import { t } from "../strings";
 import { choice, toast } from "../ui/toast";

@@ -1,16 +1,16 @@
+import { fmtCurrency, fmtDate, fmtNumber, localeTag } from "../locale";
 import type { CellType, Element, TableCell, TableDoc } from "../state/schema";
 import { tableDoc, UNSORTED } from "../state/schema";
 import { t } from "../strings";
-import { evalFormula, isFormula, remapCells } from "./formula";
 import { ensureBlockChildren, isBlankSurface, richKeydown } from "../ui/richtext";
-import type { CardCtx } from "./factory";
-import type { CardView } from "./note";
 import { cardBg } from "../ui/theme";
-import { fmtCurrency, fmtDate, fmtNumber, localeTag } from "../locale";
+import type { CardCtx } from "./factory";
+import { evalFormula, isFormula, remapCells } from "./formula";
 import { COL_PAD } from "./measure";
-import { TableGrips, type GripHost } from "./table/grips";
-import { TableFx, type FxHost } from "./table/fxpop";
+import type { CardView } from "./note";
 import { sortTableRows } from "./table/csv";
+import { type FxHost, TableFx } from "./table/fxpop";
+import { type GripHost, TableGrips } from "./table/grips";
 
 // .card.table padding is 10px per side; column resize clamps at 40px.
 const TB_PAD = 10;

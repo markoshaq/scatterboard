@@ -1,9 +1,9 @@
 import type { App } from "../app";
 import { t } from "../strings";
 import { popDismiss, pushDismiss } from "../ui/popup";
-import { createAgentApi, type AgentApi } from "./api";
+import { type AgentApi, createAgentApi } from "./api";
+import { type AgentClient, startClient } from "./client";
 import { runCommandUrl } from "./cmdurl";
-import { startClient, type AgentClient } from "./client";
 
 let client: AgentClient | null = null;
 let clientApi: AgentApi | null = null;

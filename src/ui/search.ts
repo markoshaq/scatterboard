@@ -1,9 +1,9 @@
 import type { Doc, ID } from "../state/schema";
 import { UNSORTED } from "../state/schema";
 import { t } from "../strings";
-import { typeIcon } from "./icons";
 import { mountBoardIcon } from "./boardicons";
-import { openPanel, panelEmpty, panelRow, type PanelHandle } from "./panel";
+import { typeIcon } from "./icons";
+import { openPanel, type PanelHandle, panelEmpty, panelRow } from "./panel";
 import { selectWrap } from "./util";
 
 export interface SearchHit {

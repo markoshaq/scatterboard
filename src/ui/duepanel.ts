@@ -1,9 +1,9 @@
 import type { Doc, ID } from "../state/schema";
 import { UNSORTED } from "../state/schema";
 import { relDue, t } from "../strings";
-import { ICONS, typeIcon } from "./icons";
-import { openPanel, panelEmpty, panelRow, type PanelHandle } from "./panel";
 import { mountBoardIcon } from "./boardicons";
+import { ICONS, typeIcon } from "./icons";
+import { openPanel, type PanelHandle, panelEmpty, panelRow } from "./panel";
 
 // One row per open to-do item with a due date, across every board.
 export interface DueItem {

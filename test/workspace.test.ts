@@ -3,12 +3,12 @@ import {
 	createBoard,
 	createNote,
 	createTodo,
+	type Doc,
 	emptyDoc,
 	UNSORTED,
-	type Doc,
 } from "../src/state/schema";
-import { searchBoard, searchDoc } from "../src/ui/search";
 import { collectDue, dueSoonCount } from "../src/ui/duepanel";
+import { searchBoard, searchDoc } from "../src/ui/search";
 
 function doc(): Doc {
 	const d = emptyDoc();

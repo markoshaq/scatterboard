@@ -1,13 +1,13 @@
+import { doneWithRecur } from "../state/recur";
 import type { Element, TodoDoc, TodoItem } from "../state/schema";
 import { NOTE_MAX_W, todoDoc, uid } from "../state/schema";
-import { doneWithRecur } from "../state/recur";
 import { relDue, t } from "../strings";
-import { openDuePopup, type DuePopupHandle, type DueValue } from "../ui/duepopup";
-import { openReactionsPopup } from "../ui/toolpopups";
+import { type DuePopupHandle, type DueValue, openDuePopup } from "../ui/duepopup";
 import { ICONS } from "../ui/icons";
+import { cardBg } from "../ui/theme";
+import { openReactionsPopup } from "../ui/toolpopups";
 import type { CardCtx } from "./factory";
 import type { CardView } from "./note";
-import { cardBg } from "../ui/theme";
 
 const CAL_ICON = `<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.1"><rect x="1.2" y="2" width="9.6" height="8.8" rx="1.6"/><path d="M1.2 4.6h9.6M3.8 1v2M8.2 1v2"/></svg>`;
 

@@ -1,15 +1,15 @@
+import { imageBlob } from "../persist/blobs";
 import type { Element, ImageDoc } from "../state/schema";
 import { imageDoc } from "../state/schema";
-import { openScrim } from "./shell";
-import type { EditorHandle } from "./doceditor";
 import { t } from "../strings";
-import { imageBlob } from "../persist/blobs";
-import type { ImgMode } from "./imgmode";
-import type { ImgEditorCtx, ImgModeCtx } from "./img/types";
+import type { EditorHandle } from "./doceditor";
+import { mountBg } from "./img/bgmode";
 import { mountDraw } from "./img/drawmode";
 import { mountEdit } from "./img/editmode";
-import { mountBg } from "./img/bgmode";
+import type { ImgEditorCtx, ImgModeCtx } from "./img/types";
+import type { ImgMode } from "./imgmode";
 import { decodeBitmap } from "./imgops";
+import { openScrim } from "./shell";
 
 export interface ImgEditorHandle extends EditorHandle {
 	setMode(m: ImgMode): void;

@@ -1,5 +1,5 @@
-import type { Doc, Element, ID } from "../state/schema";
 import type { Rect } from "../canvas/viewport";
+import type { Doc, Element, ID } from "../state/schema";
 
 interface ChipsEvents {
 	onChip(id: ID, kind: "label" | "reaction", chip: HTMLElement): void;

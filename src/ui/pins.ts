@@ -1,9 +1,9 @@
-import type { ID } from "../state/schema";
 import type { Rect } from "../canvas/viewport";
+import type { ID } from "../state/schema";
+import { t } from "../strings";
 import { ICONS } from "./icons";
 import { cardBg } from "./theme";
 import { tip } from "./tip";
-import { t } from "../strings";
 
 // Anchored comment pins: a badge at the anchor card's top-right corner.
 // Lives in the same transformed docEl space as cards, so pins follow drags.

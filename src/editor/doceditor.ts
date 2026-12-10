@@ -1,13 +1,9 @@
+import { downloadTextFile } from "../draw/strokes";
+import { slugFileName } from "../export/download";
 import type { Board, DocumentDoc, Element, ID } from "../state/schema";
 import { wordCount } from "../state/schema";
 import { t, wordsText } from "../strings";
 import { ICONS } from "../ui/icons";
-import {
-	openMenuPopup,
-	openLinkPopup,
-	openReactionsPopup,
-	openTextStylePopup,
-} from "../ui/toolpopups";
 import {
 	applyBlockStyle,
 	applyHighlight,
@@ -16,6 +12,7 @@ import {
 	blockStyleAt,
 	ensureBlockChildren,
 	execMark,
+	indentList,
 	inListContext,
 	isBlankSurface,
 	richKeydown,
@@ -25,12 +22,15 @@ import {
 	toggleInlineCode,
 	toggleList,
 } from "../ui/richtext";
-import { indentList } from "../ui/richtext";
-import { downloadTextFile } from "../draw/strokes";
-import { slugFileName } from "../export/download";
-import { htmlToMarkdown, htmlToWordDoc, plainTextOf } from "./export";
-import { openScrim, type EditorScrim } from "./shell";
 import { tip } from "../ui/tip";
+import {
+	openLinkPopup,
+	openMenuPopup,
+	openReactionsPopup,
+	openTextStylePopup,
+} from "../ui/toolpopups";
+import { htmlToMarkdown, htmlToWordDoc, plainTextOf } from "./export";
+import { type EditorScrim, openScrim } from "./shell";
 
 interface DocEditorCtx {
 	boards(): Board[];

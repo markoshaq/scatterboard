@@ -2,9 +2,9 @@ import type { CommentItem, Element } from "../state/schema";
 import { commentDoc, uid } from "../state/schema";
 import { relTime, t } from "../strings";
 import { openToolPopup, type ToolPopup } from "../ui/popup";
+import { cardBg } from "../ui/theme";
 import type { CardCtx } from "./factory";
 import type { CardView } from "./note";
-import { cardBg } from "../ui/theme";
 
 interface ThreadEvents {
 	onAdd(text: string): void;
