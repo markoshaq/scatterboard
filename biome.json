@@ -41,6 +41,6 @@
 		}
 	],
 	"files": {
-		"includes": ["src/**", "test/**", "index.html", "vite.config.ts", "bridge/*.mjs", "!public"]
+		"includes": ["src/**", "test/**", "index.html", "vite.config.ts", "bridge/*.mjs", "!public", "!src/**/*.svg"]
 	}
 }
