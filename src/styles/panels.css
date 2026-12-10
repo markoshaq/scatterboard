@@ -87,6 +87,13 @@
 	gap: 8px;
 	padding: 7px 8px;
 	border-radius: 6px;
+	/* Row classes are usually divs, but interactive rows are real
+	   buttons: strip the UA chrome here so both render identically. */
+	border: 0;
+	background: none;
+	font: inherit;
+	text-align: left;
+	width: 100%;
 }
 
 .sp-row:hover {
