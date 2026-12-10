@@ -41,7 +41,7 @@
 
 .agent-row-note {
 	font-size: calc(11.5px * var(--ui));
-	color: var(--ink-5);
+	color: var(--ink-4);
 	padding-left: 15px;
 }
 
@@ -83,10 +83,6 @@
 
 .agent-btn:hover {
 	background: var(--hover);
-}
-
-.agent-how {
-	padding-top: 0;
 }
 
 .agent-prompt {

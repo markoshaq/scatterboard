@@ -147,7 +147,7 @@ export function openAgentPopup(anchor: HTMLElement, api: AgentMenuApi): ToolPopu
 	agentStatusRow.className = "agent-row";
 	const agentSetup = document.createElement("div");
 	const agentHow = document.createElement("div");
-	agentHow.className = "ts-head agent-how";
+	agentHow.className = "pop-note";
 	agentHow.textContent = t("agentHow");
 	const agentPrompt = document.createElement("button");
 	agentPrompt.type = "button";
@@ -486,7 +486,7 @@ export function openSettings(anchor: HTMLElement, api: SettingsApi): ToolPopup {
 		(v) => api.onFlag("reminders", v),
 	);
 	const remHow = document.createElement("div");
-	remHow.className = "ts-head agent-how";
+	remHow.className = "pop-note";
 	remHow.textContent = t("remindersHow");
 	node.appendChild(remHow);
 
@@ -497,7 +497,7 @@ export function openSettings(anchor: HTMLElement, api: SettingsApi): ToolPopup {
 		(v) => api.onFlag("unfurl", v),
 	);
 	const unfurlHow = document.createElement("div");
-	unfurlHow.className = "ts-head agent-how";
+	unfurlHow.className = "pop-note";
 	unfurlHow.textContent = t("unfurlHow");
 	node.appendChild(unfurlHow);
 
@@ -505,7 +505,7 @@ export function openSettings(anchor: HTMLElement, api: SettingsApi): ToolPopup {
 	const syncBox = document.createElement("div");
 	node.appendChild(syncBox);
 	const syncHow = document.createElement("div");
-	syncHow.className = "ts-head agent-how";
+	syncHow.className = "pop-note";
 	node.appendChild(syncHow);
 	if (!api.syncDirSupported()) {
 		syncBox.appendChild(

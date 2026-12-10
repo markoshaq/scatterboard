@@ -17,7 +17,7 @@ export function waitForUnlock(root: HTMLElement, onReset: () => Promise<void>): 
 		title.textContent = t("unlockTitle");
 
 		const help = document.createElement("div");
-		help.className = "ts-head agent-how";
+		help.className = "pop-note";
 		help.textContent = t("unlockHelp");
 
 		const pass = document.createElement("input");

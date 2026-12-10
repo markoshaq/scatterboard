@@ -24,7 +24,7 @@ export function openEncryptPopup(anchor: HTMLElement | DOMRect, opts: EncryptPop
 
 	if (opts.mode === "enable") {
 		const warn = document.createElement("div");
-		warn.className = "ts-head agent-how";
+		warn.className = "pop-note";
 		warn.textContent = t("encWarn");
 		const expBtn = document.createElement("button");
 		expBtn.type = "button";

@@ -90,7 +90,7 @@ export class Present {
 			},
 			undoArrows: () => this.a.prefs.undoArrows !== false,
 			onToggleUndoArrows: () => {
-				this.a.prefs.undoArrows = this.a.prefs.undoArrows === false ? true : false;
+				this.a.prefs.undoArrows = this.a.prefs.undoArrows === false;
 				this.a.scheduleSave();
 				this.a.requestRender();
 			},

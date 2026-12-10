@@ -81,12 +81,6 @@
 
 /* text style popup */
 
-.ts-head {
-	font-size: calc(11px * var(--ui));
-	color: var(--ink-6);
-	padding: 8px 8px 3px;
-}
-
 .ts-swatches {
 	display: grid;
 	grid-template-columns: repeat(6, 22px);

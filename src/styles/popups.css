@@ -75,6 +75,32 @@
 	white-space: nowrap;
 }
 
+/* Section heads: weight and contrast carry the hierarchy; the head
+   stays a step under the 12.5px rows. */
+.ts-head {
+	font-size: calc(12px * var(--ui));
+	font-weight: 600;
+	color: var(--ink-2);
+	padding: 12px 8px 4px;
+}
+
+/* Heads after the first content get a hairline above them. */
+.tool-pop > * > .ts-head:not(:first-child) {
+	border-top: 1px solid var(--edge);
+}
+
+/* The first head in a popup body skips the extra top gap. */
+.tool-pop > * > .ts-head:first-child {
+	padding-top: 4px;
+}
+
+/* Quiet explanatory line under a control (settings hints). */
+.pop-note {
+	font-size: calc(11.5px * var(--ui));
+	color: var(--ink-4);
+	padding: 2px 8px 8px;
+}
+
 .pop-check {
 	width: 14px;
 	height: 14px;
@@ -249,9 +275,9 @@
 }
 
 .rp-group {
-	font-size: calc(10px * var(--ui));
-	font-weight: 650;
-	color: var(--ink-6);
+	font-size: calc(11px * var(--ui));
+	font-weight: 600;
+	color: var(--ink-2);
 	text-transform: uppercase;
 	letter-spacing: 0.05em;
 	padding: 6px 4px 2px;

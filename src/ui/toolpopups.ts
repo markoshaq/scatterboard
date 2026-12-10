@@ -692,6 +692,7 @@ export function openViewMenu(anchor: HTMLElement, api: ViewMenuApi): ToolPopup {
 		api.onFit();
 	});
 
+	head(t("setCanvas"));
 	toggleRow(t("viewGrid"), ICONS.dots, api.grid, api.onToggleGrid);
 	toggleRow(t("viewMinimap"), ICONS.minimap, api.minimap, api.onToggleMinimap);
 	toggleRow(t("setUndoArrows"), ICONS.undo, api.undoArrows, api.onToggleUndoArrows);
