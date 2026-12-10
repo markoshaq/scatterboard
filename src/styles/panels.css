@@ -2,10 +2,11 @@
 
 .side-panel {
 	position: fixed;
-	left: calc(76px + env(safe-area-inset-left, 0px));
+	/* 12px clear of the 76px rail so panel content never touches it. */
+	left: calc(88px + env(safe-area-inset-left, 0px));
 	top: calc(52px + env(safe-area-inset-top, 0px));
 	bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-	width: 292px;
+	width: 344px;
 	background: var(--panel);
 	border-radius: 10px;
 	overflow: hidden;
