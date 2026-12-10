@@ -24,7 +24,7 @@ import { lang as activeLang, t } from "../strings";
 import { setFormatting, fmtDate } from "../locale";
 import { choice, hint, toast } from "../ui/toast";
 import { openNewBoardPicker } from "../ui/newboard";
-import { openAboutPopup, openAgentPopup, openSettings, SCALE_STEPS } from "../ui/settings";
+import { openAboutPopup, openAgentPopup, openSettings, SCALE_KEY_STEP, SCALE_MAX, SCALE_MIN } from "../ui/settings";
 import { openEncryptPopup } from "../ui/encryptpop";
 import { openSnapshotsPanel } from "../ui/snapshotpanel";
 import {
@@ -81,8 +81,11 @@ export class Preferences {
 
 	stepUiScale(dir: number) {
 		const cur = this.a.prefs.uiScale ?? 1;
-		const i = SCALE_STEPS.indexOf(cur);
-		const next = SCALE_STEPS[Math.max(0, Math.min(SCALE_STEPS.length - 1, (i < 0 ? 1 : i) + dir))]!;
+		// Snap to the slider's 5% granularity, then step by 10%.
+		const next = Math.max(
+			SCALE_MIN,
+			Math.min(SCALE_MAX, Math.round((cur + dir * SCALE_KEY_STEP) * 20) / 20),
+		);
 		if (next === cur) return;
 		this.a.prefs.uiScale = next;
 		this.applyPrefs();

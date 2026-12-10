@@ -76,7 +76,10 @@ interface SettingsApi {
 	onRailReset(): void;
 }
 
-export const SCALE_STEPS = [0.85, 1, 1.15];
+export const SCALE_MIN = 0.75;
+export const SCALE_MAX = 1.25;
+export const SCALE_STEP = 0.05;
+export const SCALE_KEY_STEP = 0.1;
 const CURRENCIES: Currency[] = ["USD", "EUR", "GBP", "JPY"];
 
 // The agent bridge socket lives in the lazy agent chunk; it posts this
@@ -431,26 +434,27 @@ export function openSettings(anchor: HTMLElement, api: SettingsApi): ToolPopup {
 	node.appendChild(langWrap);
 
 	group(t("setScale"));
-	seg(
-		[
-			{
-				label: t("scaleSmaller"),
-				on: () => api.scale() === SCALE_STEPS[0],
-				pick: () => api.onScale(SCALE_STEPS[0]!),
-			},
-			{
-				label: t("scaleDefault"),
-				on: () => api.scale() === SCALE_STEPS[1],
-				pick: () => api.onScale(SCALE_STEPS[1]!),
-			},
-			{
-				label: t("scaleLarger"),
-				on: () => api.scale() === SCALE_STEPS[2],
-				pick: () => api.onScale(SCALE_STEPS[2]!),
-			},
-		],
-		t("setScale"),
-	);
+	const scaleRow = document.createElement("div");
+	scaleRow.className = "set-scale";
+	const scaleInput = document.createElement("input");
+	scaleInput.type = "range";
+	scaleInput.min = String(SCALE_MIN);
+	scaleInput.max = String(SCALE_MAX);
+	scaleInput.step = String(SCALE_STEP);
+	scaleInput.value = String(api.scale());
+	scaleInput.setAttribute("aria-label", t("setScale"));
+	const scaleVal = document.createElement("span");
+	scaleVal.className = "set-scale-val";
+	const syncScale = () => {
+		scaleVal.textContent = `${Math.round(parseFloat(scaleInput.value) * 100)}%`;
+	};
+	scaleInput.addEventListener("input", () => {
+		api.onScale(parseFloat(scaleInput.value));
+		syncScale();
+	});
+	syncScale();
+	scaleRow.append(scaleInput, scaleVal);
+	node.appendChild(scaleRow);
 
 	group(t("setFormat"));
 	toggle(t("setBrowserLang"), api.browserLang, api.onBrowserLang);

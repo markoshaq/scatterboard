@@ -201,6 +201,57 @@
 	box-shadow: 0 1px 3px var(--shadow-1);
 }
 
+/* UI scale slider: range input with a live percentage readout. */
+.set-scale {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 2px 4px 6px;
+	padding: 4px 8px;
+}
+
+.set-scale input[type="range"] {
+	flex: 1;
+	min-width: 0;
+	height: 4px;
+	appearance: none;
+	-webkit-appearance: none;
+	background: var(--card-soft);
+	border-radius: 2px;
+	cursor: pointer;
+}
+
+.set-scale input[type="range"]::-webkit-slider-thumb {
+	appearance: none;
+	-webkit-appearance: none;
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	background: var(--accent);
+	border: 2px solid var(--card);
+	box-shadow: 0 1px 3px var(--shadow-1);
+	cursor: pointer;
+}
+
+.set-scale input[type="range"]::-moz-range-thumb {
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	background: var(--accent);
+	border: 2px solid var(--card);
+	box-shadow: 0 1px 3px var(--shadow-1);
+	cursor: pointer;
+}
+
+.set-scale-val {
+	flex: none;
+	min-width: 38px;
+	text-align: right;
+	font-size: calc(12px * var(--ui));
+	color: var(--ink-4);
+	font-variant-numeric: tabular-nums;
+}
+
 /* Toggle checkbox: a square box so independent options do not read as
    the single-choice trailing check. */
 .set-box {
