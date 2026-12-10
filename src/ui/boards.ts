@@ -27,6 +27,7 @@ interface BoardsApi {
 	onToggleCollapse(id: ID): void;
 	onIcon(id: ID, anchor: HTMLElement): void;
 	onCopyLink(id: ID): void;
+	onImport(): void;
 }
 
 export interface BoardsPanel extends PanelHandle {
@@ -64,6 +65,23 @@ export function openBoardsPanel(api: BoardsApi): BoardsPanel {
 	const rows = document.createElement("div");
 	rows.className = "bpl-rows";
 	handle.body.appendChild(rows);
+
+	// Import row: a persistent footer action below the board tree.
+	const importRow = document.createElement("button");
+	importRow.type = "button";
+	importRow.className = "sp-row sp-hit bpl-import";
+	const importIc = document.createElement("span");
+	importIc.className = "sp-ricon";
+	importIc.innerHTML = ICONS.upload;
+	const importLab = document.createElement("span");
+	importLab.className = "sp-rtext";
+	importLab.textContent = t("exImportBoard");
+	importRow.append(importIc, importLab);
+	importRow.addEventListener("click", () => {
+		handle.close();
+		api.onImport();
+	});
+	handle.body.appendChild(importRow);
 
 	// A rename input or delete confirm owns the list until it resolves;
 	// refreshes from the app are skipped so the transient UI survives.

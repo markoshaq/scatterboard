@@ -82,6 +82,45 @@
 	display: flex;
 }
 
+/* Export menu scope selector: a setting strip, not an action row. */
+.ex-scope {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 8px;
+	margin-top: 4px;
+	border-top: 1px solid var(--edge);
+}
+
+.ex-scope-label {
+	font-size: calc(11px * var(--ui));
+	color: var(--ink-6);
+	flex-shrink: 0;
+}
+
+.ex-scope-btn {
+	border: 0;
+	background: none;
+	font: inherit;
+	font-size: calc(11.5px * var(--ui));
+	color: var(--ink-6);
+	padding: 3px 8px;
+	border-radius: 5px;
+	cursor: pointer;
+	white-space: nowrap;
+}
+
+.ex-scope-btn:hover {
+	background: var(--hover);
+	color: var(--ink-1);
+}
+
+.ex-scope-btn.on {
+	background: var(--hover-solid);
+	color: var(--ink-1);
+	font-weight: 550;
+}
+
 .pop-check svg {
 	width: 14px;
 	height: 14px;

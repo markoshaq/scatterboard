@@ -4,18 +4,17 @@ import { haspopup, openToolPopup, type ToolPopup } from "../ui/popup";
 
 interface ExportMenuApi {
 	hasMedia(): boolean;
-	subs(): boolean;
-	onToggleSubs(): void;
+	scope(): boolean;
+	onScope(subs: boolean): void;
 	onPng(): void;
-	onPdf(hi: boolean): void;
+	onPdf(): void;
 	onDoc(kind: "doc" | "md" | "txt"): void;
 	onFiles(): void;
 	onJson(): void;
-	onImport(): void;
 }
 
 // Topbar Export menu: sectioned popup matching the View menu's shape.
-// The sub-boards toggle stays open; action rows close it.
+// The scope selector stays open; action rows close it.
 export function openExportMenu(anchor: HTMLElement, api: ExportMenuApi): ToolPopup {
 	haspopup(anchor, "menu");
 	const node = document.createElement("div");
@@ -52,42 +51,50 @@ export function openExportMenu(anchor: HTMLElement, api: ExportMenuApi): ToolPop
 
 	head(t("exImgHead"));
 	row(t("exPng"), ICONS.image, api.onPng);
-	row(t("exPdfStd"), ICONS.file, () => api.onPdf(false));
-	row(t("exPdfHi"), ICONS.file, () => api.onPdf(true));
+	row(t("exPdf"), ICONS.file, api.onPdf);
 
-	head(t("exDocHead"));
+	head(t("exTextHead"));
 	row(t("exWord"), ICONS.document, () => api.onDoc("doc"));
 	row(t("exMd"), ICONS.txCode, () => api.onDoc("md"));
 	row(t("exTxt"), ICONS.title, () => api.onDoc("txt"));
-	const toggle = document.createElement("button");
-	toggle.type = "button";
-	toggle.className = "pop-row";
-	toggle.setAttribute("role", "menuitemcheckbox");
-	const tic = document.createElement("span");
-	tic.className = "pop-icon";
-	tic.innerHTML = ICONS.board;
-	const tl = document.createElement("span");
-	tl.className = "pop-label";
-	tl.textContent = t("exSubs");
-	const ck = document.createElement("span");
-	ck.className = "pop-check";
-	ck.innerHTML = ICONS.check;
-	const sync = () => {
-		const on = api.subs();
-		ck.style.visibility = on ? "visible" : "hidden";
-		toggle.setAttribute("aria-checked", String(on));
-	};
-	sync();
-	toggle.append(tic, tl, ck);
-	toggle.addEventListener("click", () => {
-		api.onToggleSubs();
-		sync();
-	});
-	node.appendChild(toggle);
 
-	head(t("exDataHead"));
+	head(t("exFilesHead"));
 	row(t("exFiles"), ICONS.download, api.onFiles, !api.hasMedia());
 	row(t("exJson"), ICONS.txCode, api.onJson);
-	row(t("exImport"), ICONS.upload, api.onImport);
+
+	// Scope selector: a setting, not an action. Stays open on click.
+	const scope = document.createElement("div");
+	scope.className = "ex-scope";
+	const scopeLab = document.createElement("span");
+	scopeLab.className = "ex-scope-label";
+	scopeLab.textContent = t("exScope");
+	const opts: [boolean, string][] = [
+		[false, t("exScopeThis")],
+		[true, t("exScopeSubs")],
+	];
+	const btns = opts.map(([subs, label]) => {
+		const b = document.createElement("button");
+		b.type = "button";
+		b.className = "ex-scope-btn";
+		b.textContent = label;
+		b.setAttribute("role", "radio");
+		b.addEventListener("click", () => {
+			api.onScope(subs);
+			sync();
+		});
+		scope.appendChild(b);
+		return [b, subs] as const;
+	});
+	const sync = () => {
+		const cur = api.scope();
+		for (const [b, subs] of btns) {
+			const on = subs === cur;
+			b.classList.toggle("on", on);
+			b.setAttribute("aria-checked", String(on));
+		}
+	};
+	sync();
+	scope.prepend(scopeLab);
+	node.appendChild(scope);
 	return pop;
 }

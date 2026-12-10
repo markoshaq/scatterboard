@@ -46,17 +46,16 @@ export class BoardExport {
 	openExportMenu(anchor: HTMLElement) {
 		if (!this.a.boardId) return;
 		openExportMenu(anchor, {
-			hasMedia: () => this.boardMedia().length > 0,
-			subs: () => this.exportSubs,
-			onToggleSubs: () => {
-				this.exportSubs = !this.exportSubs;
+			hasMedia: () => this.boardMedia(undefined, this.exportSubs).length > 0,
+			scope: () => this.exportSubs,
+			onScope: (subs) => {
+				this.exportSubs = subs;
 			},
 			onPng: () => void this.exportPng(),
-			onPdf: (hi) => void this.exportPdf(hi),
+			onPdf: () => void this.exportPdf(),
 			onDoc: (kind) => this.exportLinear(kind),
 			onFiles: () => void this.exportFilesZip(),
 			onJson: () => this.exportJson(),
-			onImport: () => this.importJson(),
 		});
 	}
 
@@ -64,12 +63,30 @@ export class BoardExport {
 		return slugFileName(this.a.board()?.title ?? "board");
 	}
 
-	// Image/file elements live on this board (not filed to unsorted, not
-	// nested in sub-boards). Column members count: they sit on the canvas.
-	boardMedia(boardId: ID | null = this.a.boardId): Element[] {
+	// Image/file elements on the given board (not filed to unsorted).
+	// Column members count: they sit on the canvas. With `subs`, media
+	// from every sub-board in the tree is included too.
+	boardMedia(boardId: ID | null = this.a.boardId, subs = false): Element[] {
+		const ids = subs && boardId ? this.subtreeBoards(boardId) : new Set(boardId ? [boardId] : []);
 		return Object.values(this.a.doc.elements).filter(
-			(e) => e.boardId === boardId && e.parentId !== UNSORTED && blobRefOf(e) !== null,
+			(e) => ids.has(e.boardId) && e.parentId !== UNSORTED && blobRefOf(e) !== null,
 		);
+	}
+
+	// All board ids in the subtree rooted at `rootId` (inclusive).
+	private subtreeBoards(rootId: ID): Set<ID> {
+		const ids = new Set<ID>([rootId]);
+		const queue = [rootId];
+		while (queue.length) {
+			const bid = queue.shift()!;
+			for (const b of Object.values(this.a.doc.boards)) {
+				if (b.parentId === bid && !ids.has(b.id)) {
+					ids.add(b.id);
+					queue.push(b.id);
+				}
+			}
+		}
+		return ids;
 	}
 
 	// Render the board (or, with `only`, just the picked cards) to an
@@ -277,13 +294,13 @@ export class BoardExport {
 		}
 	}
 
-	async exportPdf(hi: boolean) {
+	async exportPdf() {
 		const done = busy(t("exBusy"));
 		try {
-			const scale = hi ? 2 : 1;
+			const scale = 2;
 			const cv = await this.boardRaster(scale);
 			const { toBlob } = await import("../export/boardpng");
-			const blob = cv && (await toBlob(cv, "image/jpeg", hi ? 0.95 : 0.8));
+			const blob = cv && (await toBlob(cv, "image/jpeg", 0.95));
 			if (!cv || !blob) {
 				toast(t("exFail"), "err");
 				return;
@@ -320,9 +337,10 @@ export class BoardExport {
 	}
 
 	// The export menu wraps this in a download; the agent surface calls
-	// it directly. Missing/dead blobs are skipped.
-	async mediaZip(boardId: ID): Promise<Blob | null> {
-		const els = this.boardMedia(boardId);
+	// it directly. Missing/dead blobs are skipped. With `subs`, media
+	// from every sub-board in the tree is included too.
+	async mediaZip(boardId: ID, subs = false): Promise<Blob | null> {
+		const els = this.boardMedia(boardId, subs);
 		if (!els.length) return null;
 		const entries: ZipEntry[] = [];
 		const used = new Set<string>();
@@ -359,7 +377,7 @@ export class BoardExport {
 		if (!this.a.boardId) return;
 		const done = busy(t("exBusy"));
 		try {
-			const blob = await this.mediaZip(this.a.boardId);
+			const blob = await this.mediaZip(this.a.boardId, this.exportSubs);
 			if (!blob) {
 				toast(t("exFail"), "err");
 				return;

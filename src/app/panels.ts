@@ -214,6 +214,7 @@ export class Panels {
 				onCopyLink: (id) => {
 					void copyTextToClipboard(this.a.boardUrl(id)).then(() => toast(t("copied"), "ok"));
 				},
+				onImport: () => this.a.exporter.importJson(),
 			}),
 		);
 	}
