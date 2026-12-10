@@ -10,6 +10,7 @@ export interface ImgEditorCtx {
 	nav(mode: ImgMode): void;
 	exit(): void;
 	ink?: boolean | undefined;
+	onInkToggle?(ink: boolean): void;
 }
 
 // State shared by the three image-editor modes.

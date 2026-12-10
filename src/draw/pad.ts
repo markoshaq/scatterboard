@@ -72,6 +72,8 @@ interface DrawPadOpts {
 	// Ink effect (pref): capture per-point widths from pointer pressure,
 	// falling back to stroke speed when pressure stays flat.
 	ink?: boolean | undefined;
+	// Called when the toolbar ink toggle flips the pref.
+	onInkToggle: ((ink: boolean) => void) | undefined;
 	onSave(strokes: Stroke[]): void;
 	onCancel(): void;
 }
@@ -106,6 +108,7 @@ export class DrawPad {
 	private saveBtn!: HTMLButtonElement;
 	private cancelBtn!: HTMLButtonElement;
 	private swatchEl!: HTMLElement;
+	private inkBtn!: HTMLButtonElement;
 
 	constructor(opts: DrawPadOpts) {
 		this.opts = opts;
@@ -199,6 +202,12 @@ export class DrawPad {
 		return s;
 	}
 
+	private toggleInk() {
+		this.opts.ink = this.opts.ink !== true;
+		this.inkBtn.classList.toggle("on", this.opts.ink);
+		this.opts.onInkToggle?.(this.opts.ink);
+	}
+
 	private buildTools() {
 		const bar = this.tools;
 		for (const [tool, icon, label] of [
@@ -210,6 +219,12 @@ export class DrawPad {
 			this.toolBtns.set(tool, b);
 			bar.appendChild(b);
 		}
+		bar.appendChild(this.sep());
+
+		// Ink toggle: variable-width strokes from pressure or speed.
+		this.inkBtn = this.mkBtn(ICONS.ink, t("drawInk"), () => this.toggleInk());
+		this.inkBtn.classList.toggle("on", this.opts.ink === true);
+		bar.appendChild(this.inkBtn);
 		bar.appendChild(this.sep());
 
 		const color = document.createElement("button");

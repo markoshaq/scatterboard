@@ -20,6 +20,7 @@ export function mountDraw(m: ImgModeCtx): () => void {
 	const p = new DrawPad({
 		initial: m.ctx.doc()?.strokes ?? [],
 		ink: m.ctx.ink,
+		onInkToggle: m.ctx.onInkToggle,
 		onSave: (strokes: Stroke[]) => {
 			const c = m.ctx.doc();
 			if (c) m.ctx.patch({ ...c, strokes, natW: m.natW, natH: m.natH });

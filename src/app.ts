@@ -562,6 +562,10 @@ export class App {
 			if (seq !== this.editorSeq || stale()) return;
 			handle = openSketchEditor(el, {
 				ink: this.prefs.ink,
+				onInkToggle: (v) => {
+					this.prefs.ink = v;
+					this.scheduleSave();
+				},
 				patch: (doc) => {
 					const cur = this.doc.elements[el.id];
 					const cd = cur ? sketchDoc(cur) : null;
@@ -595,6 +599,10 @@ export class App {
 					}
 				},
 				ink: this.prefs.ink,
+				onInkToggle: (v) => {
+					this.prefs.ink = v;
+					this.scheduleSave();
+				},
 				nav: (m: ImgMode) => {
 					// Mode chips ride in the same history entry: replace, never
 					// push, so Esc/Back always lands on the board, not a mode.
@@ -650,6 +658,10 @@ export class App {
 		this.boardDraw = openBoardDraw({
 			vp: this.vp,
 			ink: this.prefs.ink,
+			onInkToggle: (v) => {
+				this.prefs.ink = v;
+				this.scheduleSave();
+			},
 			onSave: (strokes) => {
 				if (this.boardId && strokes.length) {
 					const el = createAnnotation(this.doc, this.boardId, strokes);

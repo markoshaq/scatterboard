@@ -620,8 +620,6 @@ interface ViewMenuApi {
 	onToggleMinimap(): void;
 	undoArrows(): boolean;
 	onToggleUndoArrows(): void;
-	ink(): boolean;
-	onToggleInk(): void;
 	guideAlpha(): number;
 	onGuideAlpha(v: number): void;
 	onPresent(): void;
@@ -697,7 +695,6 @@ export function openViewMenu(anchor: HTMLElement, api: ViewMenuApi): ToolPopup {
 	toggleRow(t("viewGrid"), ICONS.dots, api.grid, api.onToggleGrid);
 	toggleRow(t("viewMinimap"), ICONS.minimap, api.minimap, api.onToggleMinimap);
 	toggleRow(t("setUndoArrows"), ICONS.undo, api.undoArrows, api.onToggleUndoArrows);
-	toggleRow(t("setInk"), ICONS.pen, api.ink, api.onToggleInk);
 
 	// Alignment guides: a segmented row inside the menu, same pattern as
 	// settings but compact.

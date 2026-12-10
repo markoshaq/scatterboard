@@ -9,6 +9,7 @@ interface SketchEditorCtx {
 	patch(doc: SketchDoc): void;
 	exit(): void;
 	ink?: boolean | undefined;
+	onInkToggle?(ink: boolean): void;
 }
 
 // Sketch card editor at #/e/<id>: fixed 600x450 pad centered over the
@@ -31,6 +32,7 @@ export function openSketchEditor(el: Element, ctx: SketchEditorCtx): EditorHandl
 	const pad = new DrawPad({
 		initial: sketchDoc(el)?.strokes ?? [],
 		ink: ctx.ink,
+		onInkToggle: ctx.onInkToggle,
 		onSave: (strokes: Stroke[]) => {
 			ctx.patch({ strokes });
 			ctx.exit();
@@ -61,6 +63,7 @@ export function openSketchEditor(el: Element, ctx: SketchEditorCtx): EditorHandl
 interface BoardDrawCtx {
 	vp: Viewport;
 	ink?: boolean | undefined;
+	onInkToggle?(ink: boolean): void;
 	onSave(strokes: Stroke[]): void;
 	onCancel(): void;
 }
@@ -94,7 +97,12 @@ export function openBoardDraw(ctx: BoardDrawCtx): EditorHandle {
 	};
 	raf = requestAnimationFrame(follow);
 
-	const pad = new DrawPad({ ink: ctx.ink, onSave: ctx.onSave, onCancel: ctx.onCancel });
+	const pad = new DrawPad({
+		ink: ctx.ink,
+		onInkToggle: ctx.onInkToggle,
+		onSave: ctx.onSave,
+		onCancel: ctx.onCancel,
+	});
 	pad.mount({
 		surface: veil,
 		svgParent: svgWrap,

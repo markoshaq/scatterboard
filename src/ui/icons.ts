@@ -632,6 +632,12 @@ export const ICONS = {
 <rect width="10" height="7" x="12" y="13" rx="2" />
 `,
 	),
+	ink: S(
+		`
+<path d="M4 17c2-6 6-10 16-13-1 10-5 14-16 13z" fill="currentColor" stroke="none" opacity="0.85"/>
+<path d="M4 17c4-1 8-3 12-7" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+`,
+	),
 };
 
 export function typeIcon(type: string): string {
