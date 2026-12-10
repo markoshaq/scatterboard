@@ -16,11 +16,13 @@
 }
 
 .ed-scrim,
-.short-scrim {
+.short-scrim,
+.pal-scrim {
 	animation: scrim-in 0.18s ease-out;
 }
 
-.short-box {
+.short-box,
+.pal-box {
 	animation: box-in 0.2s ease-out;
 }
 

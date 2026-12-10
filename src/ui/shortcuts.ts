@@ -1,4 +1,5 @@
 import type { App } from "../app";
+import { togglePalette } from "./palette";
 import { dismissDepth } from "./popup";
 
 function inTextField(e: KeyboardEvent): boolean {
@@ -23,14 +24,27 @@ export function attachShortcuts(app: App) {
 		// Esc belongs to the topmost dismissable surface before it means
 		// deselect or exit-presentation.
 		if (e.key === "Escape" && dismissDepth()) return;
-		// A popup, panel or toast that holds focus owns its keys: board
+		// Cmd+K toggles the palette from anywhere an edit session does not
+		// own the chord (inside one the rich-text keydown makes it a
+		// link). Checked before the surface-ownership guard so the second
+		// press closes it even when the palette itself holds focus.
+		const meta = e.metaKey || e.ctrlKey;
+		if (meta && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k" && !app.editingId) {
+			e.preventDefault();
+			togglePalette(app);
+			return;
+		}
+		// A popup, panel, toast or open palette owns its keys: board
 		// shortcuts must not act on the selection behind it.
-		if ((e.target as HTMLElement | null)?.closest?.(".tool-pop, .due-pop, .side-panel, .toast"))
+		if (
+			(e.target as HTMLElement | null)?.closest?.(
+				".tool-pop, .due-pop, .side-panel, .toast, .pal-scrim",
+			)
+		)
 			return;
 		// IME composition keys belong to the input method: an Esc or Enter
 		// that confirms a candidate must not end the edit session.
 		if (e.isComposing) return;
-		const meta = e.metaKey || e.ctrlKey;
 
 		// History nav works even mid-edit.
 		if (meta && !e.altKey && !e.shiftKey && (e.key === "[" || e.key === "]")) {
@@ -44,17 +58,17 @@ export function attachShortcuts(app: App) {
 		// e.code because Opt+P types a character on macOS.
 		if (meta && e.altKey && e.code === "KeyP") {
 			e.preventDefault();
-			app.togglePresent();
+			app.present.toggle();
 			return;
 		}
 
 		if (inTextField(e)) {
 			if (e.key === "Escape" && app.editingId) {
 				e.preventDefault();
-				app.endEdit();
+				app.editing.endEdit();
 			} else if (e.key === "Escape" && app.presenting) {
 				e.preventDefault();
-				app.exitPresent();
+				app.present.exit();
 			} else if (e.key === "Enter" && meta && app.editingId) {
 				e.preventDefault();
 				app.chainCreate();
@@ -71,7 +85,7 @@ export function attachShortcuts(app: App) {
 
 		if (meta && e.altKey && e.code === "KeyV") {
 			e.preventDefault();
-			app.pasteStyles();
+			app.clipboard.pasteStyles();
 			return;
 		}
 
@@ -79,22 +93,22 @@ export function attachShortcuts(app: App) {
 			const k = e.key.toLowerCase();
 			if (e.shiftKey && e.key === "ArrowUp") {
 				e.preventDefault();
-				app.zOrder("front");
+				app.tools.zOrder("front");
 				return;
 			}
 			if (e.shiftKey && e.key === "ArrowDown") {
 				e.preventDefault();
-				app.zOrder("back");
+				app.tools.zOrder("back");
 				return;
 			}
 			if (k === "x") {
 				e.preventDefault();
-				app.cutSelection();
+				app.clipboard.cutSelection();
 				return;
 			}
 			if (k === "c") {
 				e.preventDefault();
-				app.copySelection();
+				app.clipboard.copySelection();
 				return;
 			}
 			if (k === "v") {
@@ -122,17 +136,17 @@ export function attachShortcuts(app: App) {
 			}
 			if (e.shiftKey && k === "d") {
 				e.preventDefault();
-				app.toggleTheme();
+				app.settings.toggleTheme();
 				return;
 			}
 			if (e.shiftKey && (e.key === "<" || e.key === ">")) {
 				e.preventDefault();
-				app.stepUiScale(e.key === ">" ? 1 : -1);
+				app.settings.stepUiScale(e.key === ">" ? 1 : -1);
 				return;
 			}
 			if (k === "d" && !e.shiftKey) {
 				e.preventDefault();
-				app.duplicateSelection();
+				app.clipboard.duplicateSelection();
 				return;
 			}
 			if (k === "u") {
@@ -142,7 +156,7 @@ export function attachShortcuts(app: App) {
 			}
 			if (k === "f") {
 				e.preventDefault();
-				app.openSearch();
+				app.panels.openSearch();
 				return;
 			}
 			if (e.key === "=" || e.key === "+") {
@@ -165,7 +179,7 @@ export function attachShortcuts(app: App) {
 
 		if (e.altKey && !meta && e.code === "Backquote") {
 			e.preventDefault();
-			app.fileToUnsorted();
+			app.panels.fileToUnsorted();
 			return;
 		}
 
@@ -196,7 +210,7 @@ export function attachShortcuts(app: App) {
 				cardEl.dataset.id
 			) {
 				e.preventDefault();
-				app.beginEdit(cardEl.dataset.id);
+				app.editing.beginEdit(cardEl.dataset.id);
 				return;
 			}
 		}
@@ -205,11 +219,11 @@ export function attachShortcuts(app: App) {
 			case "Delete":
 			case "Backspace":
 				e.preventDefault();
-				app.deleteSelection();
+				app.deletion.deleteSelection();
 				break;
 			case "Escape":
 				// Exiting presentation wins over deselect.
-				if (app.presenting) app.exitPresent();
+				if (app.presenting) app.present.exit();
 				else app.clearSelection();
 				break;
 			case "z":
@@ -227,22 +241,22 @@ export function attachShortcuts(app: App) {
 				break;
 			case "ArrowLeft":
 				e.preventDefault();
-				if (app.presenting && !e.shiftKey) app.presentStep(-1);
+				if (app.presenting && !e.shiftKey) app.present.step(-1);
 				else app.nudge(e.shiftKey ? -10 : -1, 0);
 				break;
 			case "ArrowRight":
 				e.preventDefault();
-				if (app.presenting && !e.shiftKey) app.presentStep(1);
+				if (app.presenting && !e.shiftKey) app.present.step(1);
 				else app.nudge(e.shiftKey ? 10 : 1, 0);
 				break;
 			case "ArrowUp":
 				e.preventDefault();
-				if (app.presenting && !e.shiftKey) app.presentStep(-1);
+				if (app.presenting && !e.shiftKey) app.present.step(-1);
 				else app.nudge(0, e.shiftKey ? -10 : -1);
 				break;
 			case "ArrowDown":
 				e.preventDefault();
-				if (app.presenting && !e.shiftKey) app.presentStep(1);
+				if (app.presenting && !e.shiftKey) app.present.step(1);
 				else app.nudge(0, e.shiftKey ? 10 : 1);
 				break;
 		}

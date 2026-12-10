@@ -13,6 +13,7 @@ const SECTIONS: [StringKey, [string, StringKey][]][] = [
 		"setCanvas",
 		[
 			["/", "shortcutsTitle"],
+			["Cmd+K", "scPalette"],
 			["Space+drag", "scPan"],
 			["Cmd+wheel", "scZoom"],
 			["Cmd+F", "scSearch"],
@@ -96,6 +97,7 @@ export function openShortcutsPanel(): { close(): void } {
 	closeBtn.type = "button";
 	closeBtn.className = "sp-close";
 	closeBtn.innerHTML = ICONS.close;
+	closeBtn.title = t("close");
 	closeBtn.setAttribute("aria-label", t("close"));
 	head.appendChild(closeBtn);
 	const list = document.createElement("div");
