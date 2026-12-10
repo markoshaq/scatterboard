@@ -421,8 +421,7 @@ export function openSettings(anchor: HTMLElement, api: SettingsApi): ToolPopup {
 	);
 	const langChev = document.createElement("span");
 	langChev.className = "set-chev";
-	langChev.innerHTML =
-		'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+	langChev.innerHTML = ICONS.chevDown;
 	langWrap.append(langSel, langChev);
 	node.appendChild(langWrap);
 

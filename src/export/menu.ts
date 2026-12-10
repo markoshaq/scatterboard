@@ -62,39 +62,32 @@ export function openExportMenu(anchor: HTMLElement, api: ExportMenuApi): ToolPop
 	row(t("exFiles"), ICONS.download, api.onFiles, !api.hasMedia());
 	row(t("exJson"), ICONS.txCode, api.onJson);
 
-	// Scope selector: a setting, not an action. Stays open on click.
+	// Scope selector: a setting, not an action. Stays open on change.
 	const scope = document.createElement("div");
 	scope.className = "ex-scope";
 	const scopeLab = document.createElement("span");
 	scopeLab.className = "ex-scope-label";
 	scopeLab.textContent = t("exScope");
-	const opts: [boolean, string][] = [
+	const selWrap = document.createElement("div");
+	selWrap.className = "set-select ex-scope-sel";
+	const sel = document.createElement("select");
+	sel.setAttribute("aria-label", t("exScope"));
+	for (const [subs, label] of [
 		[false, t("exScopeThis")],
 		[true, t("exScopeSubs")],
-	];
-	const btns = opts.map(([subs, label]) => {
-		const b = document.createElement("button");
-		b.type = "button";
-		b.className = "ex-scope-btn";
-		b.textContent = label;
-		b.setAttribute("role", "radio");
-		b.addEventListener("click", () => {
-			api.onScope(subs);
-			sync();
-		});
-		scope.appendChild(b);
-		return [b, subs] as const;
-	});
-	const sync = () => {
-		const cur = api.scope();
-		for (const [b, subs] of btns) {
-			const on = subs === cur;
-			b.classList.toggle("on", on);
-			b.setAttribute("aria-checked", String(on));
-		}
-	};
-	sync();
-	scope.prepend(scopeLab);
+	] as [boolean, string][]) {
+		const o = document.createElement("option");
+		o.value = String(subs);
+		o.textContent = label;
+		sel.appendChild(o);
+	}
+	sel.value = String(api.scope());
+	sel.addEventListener("change", () => api.onScope(sel.value === "true"));
+	const chev = document.createElement("span");
+	chev.className = "set-chev";
+	chev.innerHTML = ICONS.chevDown;
+	selWrap.append(sel, chev);
+	scope.append(scopeLab, selWrap);
 	node.appendChild(scope);
 	return pop;
 }

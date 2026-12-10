@@ -194,6 +194,11 @@ export const ICONS = {
   <path d="M20 6 9 17l-5-5" />
 `,
 	),
+	chevDown: S(
+		`
+  <path d="m6 9 6 6 6-6" />
+`,
+	),
 	inbox: S(
 		`
   <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
