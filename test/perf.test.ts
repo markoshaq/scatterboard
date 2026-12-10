@@ -23,7 +23,14 @@ function perfDoc(n: number): Doc {
 // methods like comment.ts's `update(items)` cannot match instead.
 const UPDATE_RE = /^[\t ]+update\(el[^)]*\)\s*(?::[^\n{]+)?\{/m;
 // Files in src/cards that hold no card view; anything else must match.
-const NON_CARD = new Set(["boardindex.ts", "factory.ts", "formula.ts", "layer.ts", "measure.ts"]);
+const NON_CARD = new Set([
+	"boardindex.ts",
+	"caps.ts",
+	"factory.ts",
+	"formula.ts",
+	"layer.ts",
+	"measure.ts",
+]);
 function updateBody(src: string): string {
 	const m = UPDATE_RE.exec(src);
 	if (!m) return "";

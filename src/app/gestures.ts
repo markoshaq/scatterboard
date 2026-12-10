@@ -2,7 +2,7 @@ import type { App } from "../app";
 import { pointInRect, unionRect } from "../canvas/hit";
 import { snapDelta } from "../canvas/snap";
 import type { Rect } from "../canvas/viewport";
-import { ColumnCard } from "../cards/column";
+import { asColumnOverlay } from "../cards/caps";
 import type { Action } from "../state/actions";
 import {
 	defaultWidth,
@@ -321,14 +321,14 @@ export class Gestures {
 			const slot = this.memberSlot(col, dragged, pt);
 			this.dropInsert = { colId: col, ...slot };
 			const v = this.a.layer.view(col);
-			if (v instanceof ColumnCard) v.showInsert(slot.beforeId);
+			asColumnOverlay(v)?.showInsert(slot.beforeId);
 		} else {
 			this.dropInsert = null;
 		}
 		if (col === this.dropColId) return;
 		if (this.dropColId) {
 			const pv = this.a.layer.view(this.dropColId);
-			if (pv instanceof ColumnCard) pv.hideInsert();
+			asColumnOverlay(pv)?.hideInsert();
 			pv?.node.classList.remove("drop-hint");
 		}
 		if (col) this.a.layer.view(col)?.node.classList.add("drop-hint");
@@ -375,7 +375,7 @@ export class Gestures {
 			node.classList.add("drag-lift");
 		}
 		const colView = this.a.layer.view(colId);
-		if (colView instanceof ColumnCard) colView.showInsert(beforeId);
+		asColumnOverlay(colView)?.showInsert(beforeId);
 		this.a.guides = [];
 	}
 
@@ -384,7 +384,7 @@ export class Gestures {
 		this.memberReorder = null;
 		if (!r) return;
 		const colView = this.a.layer.view(r.colId);
-		if (colView instanceof ColumnCard) colView.hideInsert();
+		asColumnOverlay(colView)?.hideInsert();
 		const node = this.a.layer.view(r.memberId)?.node;
 		if (node) {
 			node.style.transform = "";
@@ -401,7 +401,7 @@ export class Gestures {
 	clearDropHint() {
 		if (this.dropColId) {
 			const v = this.a.layer.view(this.dropColId);
-			if (v instanceof ColumnCard) v.hideInsert();
+			asColumnOverlay(v)?.hideInsert();
 			v?.node.classList.remove("drop-hint");
 		}
 		this.dropColId = null;

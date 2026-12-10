@@ -1,5 +1,5 @@
 import type { App } from "../app";
-import { TableCard } from "../cards/table";
+import { asTableEditing } from "../cards/caps";
 import { hostOf, urlTitle } from "../net/embeds";
 import type { Action } from "../state/actions";
 import {
@@ -34,8 +34,8 @@ export class Editing {
 		// A table only has an edit rail while one of its cells is focused;
 		// title/caption field edits fall back to the selected rail.
 		if (el.type === "table") {
-			const v = this.a.layer.view(el.id);
-			if (!(v instanceof TableCard) || !v.cellFocused()) return null;
+			const v = asTableEditing(this.a.layer.view(el.id));
+			if (!v?.cellFocused()) return null;
 		}
 		return el;
 	}

@@ -4,7 +4,7 @@ import { startElementDrag } from "../canvas/input";
 import { midpoint } from "../canvas/lines";
 import type { SceneLine } from "../canvas/renderer";
 import type { Rect } from "../canvas/viewport";
-import { ColumnCard } from "../cards/column";
+import { asColumnOverlay } from "../cards/caps";
 import {
 	annotationDoc,
 	commentDoc,
@@ -245,8 +245,9 @@ export class Overlays {
 	// layer so member lines survive the foreignObject flatten.
 	syncColumnLines(lines: SceneLine[], layer = this.a.layer) {
 		for (const v of layer.mounted()) {
-			if (!(v instanceof ColumnCard)) continue;
-			const col = this.a.doc.elements[v.id];
+			const cv = asColumnOverlay(v);
+			if (!cv) continue;
+			const col = this.a.doc.elements[cv.id];
 			if (!col) continue;
 			const rect = layer.rectOf(col);
 			const inside: SceneLine[] = [];
@@ -258,7 +259,7 @@ export class Overlays {
 				);
 				if (memberEnd) inside.push(l);
 			}
-			v.setLineSpans(rect, inside);
+			cv.setLineSpans(rect, inside);
 		}
 	}
 

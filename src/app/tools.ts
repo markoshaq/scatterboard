@@ -1,7 +1,6 @@
 import type { App } from "../app";
-import { TableCard } from "../cards/table";
+import { asTableEditing, asTodoEditing, type TableEditing } from "../cards/caps";
 import { serializeCsv } from "../cards/table/csv";
-import { TodoCard } from "../cards/todo";
 import { downloadTextFile } from "../draw/strokes";
 import { type ImgMode, imgModeParam } from "../editor/imgmode";
 import { canvasBlob } from "../editor/imgops";
@@ -262,11 +261,9 @@ export class RailTools {
 
 	private todoTool(op: "openDueFor" | "toggleAssign") {
 		const el = this.a.editing.editingEl();
-		const view = el ? this.a.layer.view(el.id) : undefined;
-		if (view instanceof TodoCard) {
-			const iid = view.focusedItemId();
-			if (iid) view[op](iid);
-		}
+		const view = asTodoEditing(el ? this.a.layer.view(el.id) : undefined);
+		const iid = view?.focusedItemId();
+		if (view && iid) view[op](iid);
 	}
 
 	private openImageEditor(el: Element, mode: ImgMode) {
@@ -314,14 +311,13 @@ export class RailTools {
 		if (items.length) openMenuPopup(rect, items);
 	}
 
-	// The TableCard for the element being edited, when a cell is focused.
-	tableView(): TableCard | null {
+	// The table view for the element being edited, when a cell is focused.
+	tableView(): TableEditing | null {
 		const el = this.a.editing.editingEl();
-		const v = el ? this.a.layer.view(el.id) : undefined;
-		return v instanceof TableCard ? v : null;
+		return asTableEditing(el ? this.a.layer.view(el.id) : undefined);
 	}
 
-	cellMoreItems(v: TableCard): MenuItem[] {
+	cellMoreItems(v: TableEditing): MenuItem[] {
 		const f = v.focusedCell();
 		if (!f) return [];
 		return [
