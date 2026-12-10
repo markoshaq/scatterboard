@@ -326,6 +326,7 @@ const en = {
 	setBrowserLang: "Use browser language",
 	setCurrency: "Currency",
 	setCanvas: "Canvas",
+	setEditing: "Editing",
 	setNoOverlap: "Prevent card overlap",
 	setInk: "Ink pen effect",
 	setUndoArrows: "Undo and redo arrows",

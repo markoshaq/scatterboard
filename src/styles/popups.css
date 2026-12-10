@@ -121,6 +121,11 @@
 	font-weight: 550;
 }
 
+/* Segmented control inside a menu (View > Alignment guides). */
+.seg-menu {
+	margin: 4px 8px 6px;
+}
+
 .pop-check svg {
 	width: 14px;
 	height: 14px;

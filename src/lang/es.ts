@@ -286,6 +286,7 @@ const table: Partial<Record<StringKey, string>> = {
 	setBrowserLang: "Usar idioma del navegador",
 	setCurrency: "Moneda",
 	setCanvas: "Lienzo",
+	setEditing: "Edición",
 	setNoOverlap: "Evitar solapamiento",
 	setInk: "Efecto de tinta",
 	setUndoArrows: "Flechas de deshacer y rehacer",

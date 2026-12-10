@@ -88,6 +88,24 @@ export class Present {
 				this.a.scheduleSave();
 				this.a.requestRender();
 			},
+			undoArrows: () => this.a.prefs.undoArrows !== false,
+			onToggleUndoArrows: () => {
+				this.a.prefs.undoArrows = this.a.prefs.undoArrows === false ? true : false;
+				this.a.scheduleSave();
+				this.a.requestRender();
+			},
+			ink: () => this.a.prefs.ink === true,
+			onToggleInk: () => {
+				this.a.prefs.ink = this.a.prefs.ink === true ? false : true;
+				this.a.scheduleSave();
+				this.a.requestRender();
+			},
+			guideAlpha: () => this.a.prefs.guideAlpha ?? 0,
+			onGuideAlpha: (v) => {
+				this.a.prefs.guideAlpha = v;
+				this.a.scheduleSave();
+				this.a.requestRender();
+			},
 			onPresent: () => this.enter(),
 			onFit: () => this.a.fitView(),
 		});

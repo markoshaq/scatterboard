@@ -22,8 +22,6 @@ interface SettingsApi {
 	flag(
 		key:
 			| "noOverlap"
-			| "ink"
-			| "undoArrows"
 			| "autoEdit"
 			| "unfurl"
 			| "agent"
@@ -33,8 +31,6 @@ interface SettingsApi {
 	onFlag(
 		key:
 			| "noOverlap"
-			| "ink"
-			| "undoArrows"
 			| "autoEdit"
 			| "unfurl"
 			| "agent"
@@ -46,9 +42,6 @@ interface SettingsApi {
 	agentStatus(): boolean;
 	// Stored bridge credentials exist (paired via an ?agent= link once).
 	agentPaired(): boolean;
-	// Alignment-guide opacity: 1 full, 0.5 faint, 0 hidden.
-	guideAlpha(): number;
-	onGuideAlpha(v: number): void;
 	onTemplates(): void;
 	onReset(): void;
 	// Folder backup over the File System Access API. Null status means
@@ -77,7 +70,7 @@ interface SettingsApi {
 }
 
 export const SCALE_MIN = 0.75;
-export const SCALE_MAX = 1.5;
+export const SCALE_MAX = 1.25;
 export const SCALE_STEP = 0.05;
 export const SCALE_KEY_STEP = 0.1;
 const CURRENCIES: Currency[] = ["USD", "EUR", "GBP", "JPY"];
@@ -471,21 +464,11 @@ export function openSettings(anchor: HTMLElement, api: SettingsApi): ToolPopup {
 		t("setCurrency"),
 	);
 
-	group(t("setCanvas"));
+	group(t("setEditing"));
 	toggle(
 		t("setNoOverlap"),
 		() => api.flag("noOverlap"),
 		(v) => api.onFlag("noOverlap", v),
-	);
-	toggle(
-		t("setInk"),
-		() => api.flag("ink"),
-		(v) => api.onFlag("ink", v),
-	);
-	toggle(
-		t("setUndoArrows"),
-		() => api.flag("undoArrows"),
-		(v) => api.onFlag("undoArrows", v),
 	);
 	toggle(
 		t("setAutoEdit"),
@@ -496,23 +479,6 @@ export function openSettings(anchor: HTMLElement, api: SettingsApi): ToolPopup {
 		t("setSpellcheck"),
 		() => api.flag("spellcheck"),
 		(v) => api.onFlag("spellcheck", v),
-	);
-	node.appendChild(head(t("setGuides")));
-	seg(
-		[
-			{ label: t("guideFull"), on: () => api.guideAlpha() === 1, pick: () => api.onGuideAlpha(1) },
-			{
-				label: t("guideFaint"),
-				on: () => api.guideAlpha() === 0.5,
-				pick: () => api.onGuideAlpha(0.5),
-			},
-			{
-				label: t("guideHidden"),
-				on: () => api.guideAlpha() === 0,
-				pick: () => api.onGuideAlpha(0),
-			},
-		],
-		t("setGuides"),
 	);
 	toggle(
 		t("setReminders"),

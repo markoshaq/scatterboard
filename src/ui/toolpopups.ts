@@ -618,6 +618,12 @@ interface ViewMenuApi {
 	onToggleGrid(): void;
 	minimap(): boolean;
 	onToggleMinimap(): void;
+	undoArrows(): boolean;
+	onToggleUndoArrows(): void;
+	ink(): boolean;
+	onToggleInk(): void;
+	guideAlpha(): number;
+	onGuideAlpha(v: number): void;
 	onPresent(): void;
 	onFit(): void;
 }
@@ -690,6 +696,43 @@ export function openViewMenu(anchor: HTMLElement, api: ViewMenuApi): ToolPopup {
 
 	toggleRow(t("viewGrid"), ICONS.dots, api.grid, api.onToggleGrid);
 	toggleRow(t("viewMinimap"), ICONS.minimap, api.minimap, api.onToggleMinimap);
+	toggleRow(t("setUndoArrows"), ICONS.undo, api.undoArrows, api.onToggleUndoArrows);
+	toggleRow(t("setInk"), ICONS.pen, api.ink, api.onToggleInk);
+
+	// Alignment guides: a segmented row inside the menu, same pattern as
+	// settings but compact.
+	const guideRow = document.createElement("div");
+	guideRow.className = "seg seg-menu";
+	guideRow.setAttribute("role", "radiogroup");
+	guideRow.setAttribute("aria-label", t("setGuides"));
+	const guideOpts: [number, string][] = [
+		[1, t("guideFull")],
+		[0.5, t("guideFaint")],
+		[0, t("guideHidden")],
+	];
+	const guideBtns = guideOpts.map(([v, label]) => {
+		const b = document.createElement("button");
+		b.type = "button";
+		b.className = "seg-btn";
+		b.setAttribute("role", "radio");
+		b.textContent = label;
+		b.addEventListener("click", () => {
+			api.onGuideAlpha(v);
+			syncGuides();
+		});
+		guideRow.appendChild(b);
+		return [b, v] as const;
+	});
+	const syncGuides = () => {
+		const cur = api.guideAlpha();
+		for (const [b, v] of guideBtns) {
+			const on = v === cur;
+			b.classList.toggle("on", on);
+			b.setAttribute("aria-checked", String(on));
+		}
+	};
+	syncGuides();
+	node.appendChild(guideRow);
 
 	head(t("viewPresenting"));
 	toggleRow(

@@ -169,7 +169,7 @@ export class Preferences {
 				save();
 			},
 			flag: (k) =>
-				k === "undoArrows" || k === "autoEdit" || k === "unfurl" || k === "spellcheck"
+				k === "autoEdit" || k === "unfurl" || k === "spellcheck"
 					? this.a.prefs[k] !== false
 					: this.a.prefs[k] === true,
 			onFlag: (k, v) => {
@@ -190,12 +190,6 @@ export class Preferences {
 			},
 			agentStatus: () => this.a.agentConnected,
 			agentPaired: () => !!this.a.prefs.agentBridge,
-			guideAlpha: () => this.a.prefs.guideAlpha ?? 0,
-			onGuideAlpha: (v) => {
-				this.a.prefs.guideAlpha = v;
-				save();
-				this.a.requestRender();
-			},
 			onTemplates: () => {
 				if (!this.a.boardId) return;
 				const boardId = this.a.boardId;
