@@ -2,6 +2,19 @@
 
 Notable changes per release, newest first. Sections: Added, Changed, Fixed, Removed.
 
+## [Unreleased]
+
+### Fixed
+
+- SVG images render in image cards, board icons and the image editor
+  instead of falling back to a placeholder.
+
+### Changed
+
+- Drag-only handles (card resize, connect handle, table grips,
+  minimap) stay out of the accessibility tree, and the rail's Trash
+  button gains an accessible name.
+
 ## [0.3.2] - 2026-12-10
 
 Command palette, breadcrumb jump menus and trash bulk actions, plus a
