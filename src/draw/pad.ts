@@ -32,7 +32,7 @@ type Tool = "pen" | "select" | "eraser";
 // stays flat (mouse reports 0.5) fall back to speed: fast = thin.
 function inkWidths(s: Stroke, pressures: number[], times: number[]): number[] {
 	const n = s.pts.length;
-	const varied = pressures.some((p) => Math.abs(p - pressures[0]!) > 0.03);
+	const varied = pressures.some((p) => Math.abs(p - (pressures[0] ?? 0)) > 0.03);
 	const out: number[] = [];
 	for (let i = 0; i < n; i++) {
 		let f: number;
@@ -349,14 +349,15 @@ export class DrawPad {
 	// --- rendering ---
 
 	private renderAll() {
-		if (!this.svg) return;
-		this.svg.textContent = "";
+		const svg = this.svg;
+		if (!svg) return;
+		svg.textContent = "";
 		this.live = null;
 		this.strokes.forEach((s, i) => {
 			const p = strokePathEl(s);
 			p.classList.add("draw-path");
 			if (i === this.sel) p.classList.add("draw-sel");
-			this.svg!.appendChild(p);
+			svg.appendChild(p);
 		});
 	}
 
@@ -383,6 +384,9 @@ export class DrawPad {
 	};
 
 	private penDown(p: { x: number; y: number }, pid: number) {
+		const surface = this.surface;
+		const project = this.project;
+		if (!surface || !project) return;
 		const before = cloneStrokes(this.strokes);
 		const size = DRAW_SIZES[this.sizeIdx]!;
 		const stroke: Stroke = { pts: [[p.x, p.y]], color: this.color, size };
@@ -395,8 +399,9 @@ export class DrawPad {
 		const times: number[] = ink ? [performance.now()] : [];
 		const move = (ev: PointerEvent) => {
 			if (ev.pointerId !== pid) return;
-			const q = this.project!(ev);
-			const last = stroke.pts[stroke.pts.length - 1]!;
+			const q = project(ev);
+			const last = stroke.pts[stroke.pts.length - 1];
+			if (!last) return;
 			if (Math.hypot(q.x - last[0], q.y - last[1]) < 1.5) return;
 			stroke.pts.push([q.x, q.y]);
 			if (ink) {
@@ -407,9 +412,9 @@ export class DrawPad {
 		};
 		const up = (ev: PointerEvent) => {
 			if (ev.pointerId !== pid) return;
-			this.surface!.removeEventListener("pointermove", move);
-			this.surface!.removeEventListener("pointerup", up);
-			this.surface!.removeEventListener("pointercancel", up);
+			surface.removeEventListener("pointermove", move);
+			surface.removeEventListener("pointerup", up);
+			surface.removeEventListener("pointercancel", up);
 			this.gesturePid = null;
 			this.gesture = null;
 			this.live = null;
@@ -418,13 +423,16 @@ export class DrawPad {
 			this.pushUndo(before);
 			this.renderAll();
 		};
-		this.surface!.addEventListener("pointermove", move);
-		this.surface!.addEventListener("pointerup", up);
-		this.surface!.addEventListener("pointercancel", up);
+		surface.addEventListener("pointermove", move);
+		surface.addEventListener("pointerup", up);
+		surface.addEventListener("pointercancel", up);
 		this.gesture = { move, up };
 	}
 
 	private eraseDown(p: { x: number; y: number }, pid: number) {
+		const surface = this.surface;
+		const project = this.project;
+		if (!surface || !project) return;
 		const before = cloneStrokes(this.strokes);
 		let hit = false;
 		const eraseAt = (q: { x: number; y: number }) => {
@@ -438,25 +446,28 @@ export class DrawPad {
 		};
 		eraseAt(p);
 		const move = (ev: PointerEvent) => {
-			if (ev.pointerId === pid) eraseAt(this.project!(ev));
+			if (ev.pointerId === pid) eraseAt(project(ev));
 		};
 		const up = (ev: PointerEvent) => {
 			if (ev.pointerId !== pid) return;
-			this.surface!.removeEventListener("pointermove", move);
-			this.surface!.removeEventListener("pointerup", up);
-			this.surface!.removeEventListener("pointercancel", up);
+			surface.removeEventListener("pointermove", move);
+			surface.removeEventListener("pointerup", up);
+			surface.removeEventListener("pointercancel", up);
 			this.gesturePid = null;
 			this.gesture = null;
 			if (hit) this.pushUndo(before);
 			this.syncFoot();
 		};
-		this.surface!.addEventListener("pointermove", move);
-		this.surface!.addEventListener("pointerup", up);
-		this.surface!.addEventListener("pointercancel", up);
+		surface.addEventListener("pointermove", move);
+		surface.addEventListener("pointerup", up);
+		surface.addEventListener("pointercancel", up);
 		this.gesture = { move, up };
 	}
 
 	private selDown(p: { x: number; y: number }, pid: number) {
+		const surface = this.surface;
+		const project = this.project;
+		if (!surface || !project) return;
 		const i = hitStroke(this.strokes, p.x, p.y, this.tol);
 		this.sel = i;
 		this.renderAll();
@@ -465,13 +476,17 @@ export class DrawPad {
 			return;
 		}
 		const before = cloneStrokes(this.strokes);
-		const stroke = this.strokes[i]!;
+		const stroke = this.strokes[i];
+		if (!stroke) {
+			this.gesturePid = null;
+			return;
+		}
 		let lx = p.x;
 		let ly = p.y;
 		let moved = false;
 		const move = (ev: PointerEvent) => {
 			if (ev.pointerId !== pid) return;
-			const q = this.project!(ev);
+			const q = project(ev);
 			const dx = q.x - lx;
 			const dy = q.y - ly;
 			if (!dx && !dy) return;
@@ -486,16 +501,16 @@ export class DrawPad {
 		};
 		const up = (ev: PointerEvent) => {
 			if (ev.pointerId !== pid) return;
-			this.surface!.removeEventListener("pointermove", move);
-			this.surface!.removeEventListener("pointerup", up);
-			this.surface!.removeEventListener("pointercancel", up);
+			surface.removeEventListener("pointermove", move);
+			surface.removeEventListener("pointerup", up);
+			surface.removeEventListener("pointercancel", up);
 			this.gesturePid = null;
 			this.gesture = null;
 			if (moved) this.pushUndo(before);
 		};
-		this.surface!.addEventListener("pointermove", move);
-		this.surface!.addEventListener("pointerup", up);
-		this.surface!.addEventListener("pointercancel", up);
+		surface.addEventListener("pointermove", move);
+		surface.addEventListener("pointerup", up);
+		surface.addEventListener("pointercancel", up);
 		this.gesture = { move, up };
 	}
 

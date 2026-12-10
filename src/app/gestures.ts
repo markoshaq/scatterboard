@@ -3,6 +3,7 @@ import {
 	createLine,
 	defaultWidth,
 	lineDoc,
+	nextMarker,
 	nextZ,
 	type Element,
 	type ID,
@@ -175,10 +176,11 @@ export class Gestures {
 		// A single member dragged inside its own column re-seats by z order
 		// rather than lifting out; crossing the column edge takes the normal
 		// refile path below.
-		const soloParent = ids.length === 1 ? this.a.doc.elements[ids[0]!]?.parentId : null;
+		const solo = ids.length === 1 ? ids[0] : undefined;
+		const soloParent = solo ? this.a.doc.elements[solo]?.parentId : null;
 		const colEl = soloParent ? this.a.doc.elements[soloParent] : undefined;
-		if (colEl && pointInRect(cur.x, cur.y, this.a.layer.rectOf(colEl))) {
-			this.memberHover(soloParent!, ids[0]!, cur, start);
+		if (solo !== undefined && soloParent && colEl && pointInRect(cur.x, cur.y, this.a.layer.rectOf(colEl))) {
+			this.memberHover(soloParent, solo, cur, start);
 			this.updateDropTarget(null, ids);
 			this.setTrashHint(this.overTrashRect(ids), ids);
 			this.a.requestRender();
@@ -210,10 +212,12 @@ export class Gestures {
 			});
 		}
 
-		const rects = ids.map((id) => {
-			const el = this.a.doc.elements[id]!;
-			const o = origins.get(id)!;
-			return { x: o.x, y: o.y, w: el.w ?? defaultWidth(el), h: this.a.layer.heightOf(el) };
+		const rects = ids.flatMap((id) => {
+			const el = this.a.doc.elements[id];
+			const o = origins.get(id);
+			return el && o
+				? [{ x: o.x, y: o.y, w: el.w ?? defaultWidth(el), h: this.a.layer.heightOf(el) }]
+				: [];
 		});
 		const union = unionRect(rects)!;
 		// Exclude only the dragged cards: a selected-but-locked card does
@@ -539,10 +543,10 @@ export class Gestures {
 		for (let pass = 0; pass < 6; pass++) {
 			let pushed = false;
 			for (const a of anchors) {
-				const ae = this.a.doc.elements[a.id]!;
+				const ae = this.a.doc.elements[a.id] ?? a;
 				const ra = rectAt(ae);
 				for (const o of others) {
-					const oe = this.a.doc.elements[o.id]!;
+					const oe = this.a.doc.elements[o.id] ?? o;
 					const ro = rectAt(oe);
 					const ox = Math.min(ra.x + ra.w, ro.x + ro.w) - Math.max(ra.x, ro.x);
 					const oy = Math.min(ra.y + ra.h, ro.y + ro.h) - Math.max(ra.y, ro.y);
@@ -805,8 +809,7 @@ export class Gestures {
 				// owns that gesture, so only the first click cycles the marker
 				// (pen/touch ups report detail 0 and must still cycle).
 				const cur = which === "from" ? c.fromMarker : c.toMarker;
-				const next =
-					cur === "none" ? "arrow" : cur === "arrow" ? ("dot" as const) : ("none" as const);
+				const next = nextMarker(cur);
 				this.a.store.dispatch({
 					type: "element.patch",
 					id,

@@ -29,9 +29,12 @@ export type ElementPatch = PatchOf<
 	| "modifiedAt"
 	| "unsortedAt"
 >;
-type BoardPatch = PatchOf<Board, "title" | "icon" | "color" | "grid" | "position" | "modifiedAt">;
-type LabelPatch = PatchOf<Label, "name" | "color">;
-type TemplatePatch = PatchOf<Template, "name">;
+export type BoardPatch = PatchOf<
+	Board,
+	"title" | "icon" | "color" | "grid" | "position" | "modifiedAt"
+>;
+export type LabelPatch = PatchOf<Label, "name" | "color">;
+export type TemplatePatch = PatchOf<Template, "name">;
 
 export type Action =
 	| { type: "element.create"; el: Element }

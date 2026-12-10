@@ -1,4 +1,4 @@
-import type { Action, ElementPatch } from "../state/actions";
+import type { Action, BoardPatch, ElementPatch, LabelPatch, TemplatePatch } from "../state/actions";
 import {
 	createBoard,
 	nextZ,
@@ -126,13 +126,7 @@ export function vAction(d: Doc, raw: unknown, depth: number): Action {
 		case "board.patch": {
 			const id = vId(o.id, "id");
 			if (!d.boards[id]) fail("not_found", `no board ${id}`);
-			const patch: {
-				title?: string;
-				icon?: string | undefined;
-				color?: string | undefined;
-				grid?: boolean;
-				position?: { x: number; y: number; z: number };
-			} = {};
+			const patch: BoardPatch = {};
 			for (const [k, v] of Object.entries(vObj(o.patch, "patch"))) {
 				if (k === "title") patch.title = vStr(v, "patch.title");
 				else if (k === "icon") patch.icon = v === null ? undefined : vStr(v, "patch.icon", 256);
@@ -171,7 +165,7 @@ export function vAction(d: Doc, raw: unknown, depth: number): Action {
 		case "label.patch": {
 			const id = vId(o.id, "id");
 			if (!d.labels[id]) fail("not_found", `no label ${id}`);
-			const patch: { name?: string; color?: string } = {};
+			const patch: LabelPatch = {};
 			for (const [k, v] of Object.entries(vObj(o.patch, "patch"))) {
 				if (k === "name") patch.name = vStr(v, "patch.name", 256);
 				else if (k === "color") patch.color = vStr(v, "patch.color", 64);
@@ -187,7 +181,7 @@ export function vAction(d: Doc, raw: unknown, depth: number): Action {
 		case "template.patch": {
 			const id = vId(o.id, "id");
 			if (!d.templates[id]) fail("not_found", `no template ${id}`);
-			const patch: { name?: string } = {};
+			const patch: TemplatePatch = {};
 			for (const [k, v] of Object.entries(vObj(o.patch, "patch"))) {
 				if (k === "name") patch.name = vStr(v, "patch.name", 256);
 				else fail("bad_field", `unknown template patch field ${k}`);
@@ -227,8 +221,10 @@ export function scrubMove(el: Element, patch: ElementPatch, d: Doc) {
 // checkNoOverwrite.
 export function checkParentCycles(d: Doc, a: Action): void {
 	const parentOf = new Map<ID, ID | null>();
-	const parent = (id: ID): ID | null =>
-		parentOf.has(id) ? parentOf.get(id)! : (d.elements[id]?.parentId ?? null);
+	const parent = (id: ID): ID | null => {
+		const over = parentOf.get(id);
+		return over !== undefined ? over : (d.elements[id]?.parentId ?? null);
+	};
 	const walk = (x: Action) => {
 		if (x.type === "batch") {
 			for (const s of x.actions) walk(s);

@@ -91,6 +91,14 @@ interface SwatchDoc {
 }
 
 export type LineMarker = "none" | "arrow" | "dot";
+const MARKER_CYCLE: Record<LineMarker, LineMarker> = {
+	none: "arrow",
+	arrow: "dot",
+	dot: "none",
+};
+export function nextMarker(m: LineMarker): LineMarker {
+	return MARKER_CYCLE[m];
+}
 export type LineWeight = "thin" | "medium" | "thick";
 export const DEFAULT_LINE_WEIGHT: LineWeight = "medium";
 export type LineRoute = "straight" | "elbow";

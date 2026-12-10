@@ -16,6 +16,7 @@ import {
 	headingDoc,
 	lineDoc,
 	linkDoc,
+	nextMarker,
 	nextZ,
 	strokesBBox,
 	swatchDoc,
@@ -27,13 +28,12 @@ import {
 	type CellType,
 	type ID,
 	type Label,
-	type LineMarker,
 	type LineRoute,
 	type LineWeight,
 	type Stroke,
 } from "../state/schema";
 import type { Action, ElementPatch } from "../state/actions";
-import { blobUrl, copyTextToClipboard, downloadBlobRef, getBlob } from "../persist/blobs";
+import { blobUrl, copyTextToClipboard, downloadBlobRef, getBlob, imageBlob } from "../persist/blobs";
 import { TodoCard } from "../cards/todo";
 import { TableCard } from "../cards/table";
 import { serializeCsv } from "../cards/table/csv";
@@ -68,7 +68,7 @@ import {
 	toggleList,
 } from "../ui/richtext";
 
-type ToolCtx = { sel: Element[]; anchor: HTMLElement | DOMRect };
+type ToolCtx = { sel: Element[]; el: Element; anchor: HTMLElement | DOMRect };
 
 export class RailTools {
 	constructor(private a: App) {}
@@ -92,8 +92,8 @@ export class RailTools {
 				() => this.activeReactions(),
 				(e) => this.toggleReaction(e),
 			),
-		comment: ({ sel }) => this.addCommentTo(sel[0]!.id),
-		title: ({ sel }) => this.titleTool(sel[0]!),
+		comment: ({ el }) => this.addCommentTo(el.id),
+		title: ({ el }) => this.titleTool(el),
 		more: ({ sel, anchor }) => {
 			const editing = this.a.editing.editingEl();
 			if (editing?.type === "table") {
@@ -168,34 +168,34 @@ export class RailTools {
 				{ label: t("distH"), onPick: () => this.distributeSel("h") },
 				{ label: t("distV"), onPick: () => this.distributeSel("v") },
 			]),
-		"line-start": ({ sel }) => this.cycleMarker(sel[0]!, "from"),
-		"line-end": ({ sel }) => this.cycleMarker(sel[0]!, "to"),
-		"line-label": ({ sel }) => this.a.overlays.startLabelEdit(sel[0]!.id),
-		"line-dashed": ({ sel }) => this.toggleDashed(sel[0]!),
-		"line-route": ({ sel, anchor }) => openMenuPopup(anchor, this.routeItems(sel[0]!)),
-		"line-weight": ({ sel, anchor }) => openMenuPopup(anchor, this.weightItems(sel[0]!)),
-		"show-value": ({ sel }) => this.toggleShowValue(sel[0]!),
-		"to-board": ({ sel }) => this.convertColumn(sel[0]!),
-		preview: ({ sel }) => this.togglePreview(sel[0]!),
-		"link-info": ({ sel, anchor }) => {
-			const url = linkDoc(sel[0]!)?.url ?? embedDoc(sel[0]!)?.url ?? "";
+		"line-start": ({ el }) => this.cycleMarker(el, "from"),
+		"line-end": ({ el }) => this.cycleMarker(el, "to"),
+		"line-label": ({ el }) => this.a.overlays.startLabelEdit(el.id),
+		"line-dashed": ({ el }) => this.toggleDashed(el),
+		"line-route": ({ el, anchor }) => openMenuPopup(anchor, this.routeItems(el)),
+		"line-weight": ({ el, anchor }) => openMenuPopup(anchor, this.weightItems(el)),
+		"show-value": ({ el }) => this.toggleShowValue(el),
+		"to-board": ({ el }) => this.convertColumn(el),
+		preview: ({ el }) => this.togglePreview(el),
+		"link-info": ({ el, anchor }) => {
+			const url = linkDoc(el)?.url ?? embedDoc(el)?.url ?? "";
 			if (url) openLinkInfoPopup(anchor, url, () => void copyTextToClipboard(url));
 		},
-		icon: ({ sel, anchor }) => {
-			const ref = boardRefOf(sel[0]!);
+		icon: ({ el, anchor }) => {
+			const ref = boardRefOf(el);
 			if (ref) this.a.panels.iconPickerFor(ref, anchor);
 		},
-		rename: ({ sel }) => this.a.editing.beginEdit(sel[0]!.id, undefined, "title"),
-		caption: ({ sel }) => this.a.editing.beginEdit(sel[0]!.id, undefined, "caption"),
-		"draw-on": ({ sel }) => this.openImageEditor(sel[0]!, "draw"),
-		"img-edit": ({ sel }) => this.openImageEditor(sel[0]!, "edit"),
-		"img-bg": ({ sel }) => this.openImageEditor(sel[0]!, "bg"),
-		"card-view": ({ sel }) => {
-			const c = documentDoc(sel[0]!);
+		rename: ({ el }) => this.a.editing.beginEdit(el.id, undefined, "title"),
+		caption: ({ el }) => this.a.editing.beginEdit(el.id, undefined, "caption"),
+		"draw-on": ({ el }) => this.openImageEditor(el, "draw"),
+		"img-edit": ({ el }) => this.openImageEditor(el, "edit"),
+		"img-bg": ({ el }) => this.openImageEditor(el, "bg"),
+		"card-view": ({ el }) => {
+			const c = documentDoc(el);
 			if (c) {
 				this.a.store.dispatch({
 					type: "element.patch",
-					id: sel[0]!.id,
+					id: el.id,
 					patch: {
 						content: {
 							document: { ...c, displayMode: c.displayMode === "icon" ? "detail" : "icon" },
@@ -257,8 +257,9 @@ export class RailTools {
 	onTool(id: ToolId, anchor: HTMLElement | DOMRect) {
 		if (this.a.lockedView()) return;
 		const sel = this.a.selectedEls();
-		if (!sel.length) return;
-		this.handlers[id]?.({ sel, anchor });
+		const el = sel[0];
+		if (!el) return;
+		this.handlers[id]?.({ sel, el, anchor });
 	}
 
 	private mark(kind: "bold" | "italic" | "strikeThrough" | "underline") {
@@ -534,10 +535,11 @@ export class RailTools {
 
 	moreItems(sel: Element[]): MenuItem[] {
 		const items: MenuItem[] = [];
+		const only = sel.length === 1 ? sel[0] : undefined;
 		// An anchored comment renders only as a pin: lock/z-order/file are
 		// no-ops, so the menu offers just the detach back to a free card.
-		if (sel.length === 1 && sel[0]!.type === "comment" && sel[0]!.anchorId !== undefined) {
-			const el = sel[0]!;
+		if (only && only.type === "comment" && only.anchorId !== undefined) {
+			const el = only;
 			return [
 				{
 					label: t("detachComment"),
@@ -555,8 +557,8 @@ export class RailTools {
 		}
 		if (sel.length > 1)
 			items.push({ label: t("connectLines"), icon: ICONS.line, onPick: () => this.connectSel() });
-		if (sel.length === 1) {
-			const el = sel[0]!;
+		if (only) {
+			const el = only;
 			const c = el.content;
 			if (("link" in c && c.link.url) || ("embed" in c && c.embed.url)) {
 				const url = "link" in c ? c.link.url : "embed" in c ? c.embed.url : "";
@@ -696,8 +698,8 @@ export class RailTools {
 				);
 			}
 		}
-		if (sel.length === 1) {
-			const el = sel[0]!;
+		if (only) {
+			const el = only;
 			const url = new URL(this.a.boardUrl(el.boardId));
 			url.hash = `/b/${el.boardId}?filter_ids=${el.id}`;
 			items.push({
@@ -730,9 +732,9 @@ export class RailTools {
 				onPick: () => this.a.panels.fileToUnsorted(),
 			});
 		}
-		if (sel.length === 1) {
+		if (only) {
 			items.push({
-				label: t("cardEdited").replace("{t}", relTime(sel[0]!.modifiedAt)),
+				label: t("cardEdited").replace("{t}", relTime(only.modifiedAt)),
 				info: true,
 				onPick: () => {},
 			});
@@ -747,7 +749,7 @@ export class RailTools {
 	private async copyImage(el: Element) {
 		try {
 			const c = "image" in el.content ? el.content.image : null;
-			const blob = c ? await getBlob(c.blobRef) : undefined;
+			const blob = c ? await imageBlob(c.blobRef) : undefined;
 			if (!blob || !c || typeof ClipboardItem === "undefined" || !navigator.clipboard?.write) {
 				toast(t("copyFail"), "err");
 				return;
@@ -888,7 +890,7 @@ export class RailTools {
 		const c = lineDoc(el);
 		if (!c) return;
 		const cur = which === "from" ? c.fromMarker : c.toMarker;
-		const next: LineMarker = cur === "none" ? "arrow" : cur === "arrow" ? "dot" : "none";
+		const next = nextMarker(cur);
 		this.a.store.dispatch({
 			type: "element.patch",
 			id: el.id,

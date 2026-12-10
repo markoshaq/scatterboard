@@ -22,6 +22,13 @@ function remapIndex(src: number, dst: number, i: number): number {
 	return i >= dst && i < src ? i + 1 : i;
 }
 
+// Move arr[src] to index dst. splice's removed slot is typed optional
+// even though an in-range src always yields one.
+function spliceMove<T>(arr: T[], src: number, dst: number) {
+	const [moved] = arr.splice(src, 1);
+	if (moved !== undefined) arr.splice(dst, 0, moved);
+}
+
 // Display text for a non-editing cell: formulas evaluate, typed cells
 // format their stored text, auto/text render raw. Number/currency/date
 // formats honour the locale + currency settings via locale.ts.
@@ -88,6 +95,7 @@ export class TableCard implements CardView, GripHost, FxHost {
 		this.capEl.dataset.ph = t("captionPlaceholder");
 		this.handle = document.createElement("div");
 		this.handle.className = "resize-handle";
+		this.handle.setAttribute("aria-hidden", "true");
 		this.handle.addEventListener("pointerdown", (e) => {
 			e.stopPropagation();
 			this.ctx.events.onResizeHandle(this.id, e);
@@ -228,9 +236,8 @@ export class TableCard implements CardView, GripHost, FxHost {
 	}
 
 	private syncFocusDom() {
-		for (let r = 0; r < this.cellEls.length; r++) {
-			for (let c = 0; c < this.cellEls[r]!.length; c++) {
-				const el = this.cellEls[r]![c];
+		for (const [r, row] of this.cellEls.entries()) {
+			for (const [c, el] of row.entries()) {
 				if (!el) continue;
 				const on = !!this.focus && this.focus.r === r && this.focus.c === c;
 				el.classList.toggle("focused", on);
@@ -568,7 +575,7 @@ export class TableCard implements CardView, GripHost, FxHost {
 			return next;
 		});
 		this.editingCell = false;
-		f.c = Math.min(d, cells[0]!.length - 1);
+		f.c = Math.min(d, (cells[0]?.length ?? 1) - 1);
 		this.wantDomFocus = true;
 		const next: TableDoc = {
 			...c,
@@ -589,7 +596,7 @@ export class TableCard implements CardView, GripHost, FxHost {
 		if (!c || src === dst) return;
 		const cells = c.cells.map((row) => {
 			const next = row.slice();
-			next.splice(dst, 0, next.splice(src, 1)[0]!);
+			spliceMove(next, src, dst);
 			return next;
 		});
 		const next: TableDoc = {
@@ -598,7 +605,7 @@ export class TableCard implements CardView, GripHost, FxHost {
 		};
 		if (c.widths) {
 			const widths = c.widths.slice();
-			widths.splice(dst, 0, widths.splice(src, 1)[0]!);
+			spliceMove(widths, src, dst);
 			next.widths = widths;
 		}
 		const f = this.focus;
@@ -666,7 +673,7 @@ export class TableCard implements CardView, GripHost, FxHost {
 		const c = this.content();
 		if (!c || src === dst) return;
 		const cells = c.cells.slice();
-		cells.splice(dst, 0, cells.splice(src, 1)[0]!);
+		spliceMove(cells, src, dst);
 		const f = this.focus;
 		if (f) {
 			if (f.r === src) f.r = dst;
