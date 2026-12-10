@@ -2,7 +2,6 @@ import { copyTextToClipboard } from "../persist/blobs";
 import type { Element } from "../state/schema";
 import { swatchDoc } from "../state/schema";
 import { t } from "../strings";
-import { toast } from "../ui/toast";
 import type { CardCtx } from "./factory";
 import type { CardView } from "./note";
 
@@ -118,7 +117,10 @@ export class SwatchCard implements CardView {
 			e.stopPropagation();
 			const el = this.ctx.doc.elements[this.id];
 			const c = el ? swatchDoc(el) : null;
-			if (c) void copyTextToClipboard(c.color).then(() => toast(t("copied"), "ok"));
+			if (c)
+				void copyTextToClipboard(c.color).then(() =>
+					this.ctx.events.chrome?.toast(t("copied"), "ok"),
+				);
 		});
 		this.captionEl = document.createElement("div");
 		this.captionEl.className = "sw-caption";
@@ -145,6 +147,7 @@ export class SwatchCard implements CardView {
 			this.ctx.events.onTextInput(this.id, this.readCaption());
 		});
 		this.captionEl.addEventListener("keydown", (e) => {
+			if (e.isComposing) return;
 			if (e.key === "Enter") {
 				e.preventDefault();
 				this.ctx.events.onEditEnd(this.id);

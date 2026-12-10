@@ -129,6 +129,7 @@ export class LinkCard implements CardView {
 		this.urlInput.addEventListener("pointerdown", (e) => e.stopPropagation());
 		this.urlInput.addEventListener("keydown", (e) => {
 			e.stopPropagation();
+			if (e.isComposing) return;
 			if (e.key === "Enter") {
 				e.preventDefault();
 				this.commitUrl();
@@ -177,6 +178,7 @@ export class LinkCard implements CardView {
 		this.capEl.addEventListener("input", () => onFieldInput("caption"));
 		for (const f of [this.titleEl, this.capEl]) {
 			f.addEventListener("keydown", (e) => {
+				if (e.isComposing) return;
 				if (e.key === "Enter") {
 					e.preventDefault();
 					this.ctx.events.onEditEnd(this.id);

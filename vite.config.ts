@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig } from "vitest/config";
 import pkg from "./package.json";
 
 export default defineConfig({
@@ -9,6 +9,19 @@ export default defineConfig({
 	},
 	build: {
 		target: "es2022",
-		sourcemap: "hidden",
+	},
+	test: {
+		coverage: {
+			provider: "v8",
+			reporter: ["text", "html"],
+			thresholds: {
+				lines: 45,
+				"src/state/**": { lines: 80 },
+				"src/persist/**": { lines: 70 },
+				"src/agent/**": { lines: 70 },
+				"src/app/**": { lines: 40 },
+				"src/cards/**": { lines: 50 },
+			},
+		},
 	},
 });

@@ -60,6 +60,7 @@ export class ColumnCard implements CardView {
 			this.ctx.events.onTextInput(this.id, this.lastTitle);
 		});
 		this.titleEl.addEventListener("keydown", (e) => {
+			if (e.isComposing) return;
 			if (e.key === "Enter") {
 				e.preventDefault();
 				this.ctx.events.onEditEnd(this.id);

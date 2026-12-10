@@ -1,6 +1,7 @@
 import type { App } from "../app";
 import { openThreadPopup } from "../cards/comment";
 import { commentDoc, createComment, type ID, uid } from "../state/schema";
+import { openToolPopup } from "../ui/popup";
 
 // Comment thread mutation surface: the pin/card popup plus the
 // per-element add/edit/delete patches and the unread-seen bookkeeping.
@@ -47,51 +48,56 @@ export class Comments {
 		};
 		const items = () => commentOf()?.items ?? [];
 		markSeen();
-		const pop = openThreadPopup(anchor, items, {
-			onAdd: (text) => {
-				if (this.a.lockedView()) return;
-				const c = commentOf();
-				if (!c) return;
-				this.a.store.dispatch({
-					type: "element.patch",
-					id,
-					patch: {
-						content: {
-							comment: { items: [...c.items, { id: uid(), text, createdAt: Date.now() }] },
-						},
-					},
-				});
-				markSeen();
-			},
-			onEdit: (iid, text) => {
-				if (this.a.lockedView()) return;
-				const c = commentOf();
-				if (!c) return;
-				this.a.store.dispatch({
-					type: "element.patch",
-					id,
-					patch: {
-						content: {
-							comment: {
-								items: c.items.map((i) =>
-									i.id === iid ? { ...i, text, editedAt: Date.now() } : i,
-								),
+		const pop = openThreadPopup(
+			anchor,
+			items,
+			{
+				onAdd: (text) => {
+					if (this.a.lockedView()) return;
+					const c = commentOf();
+					if (!c) return;
+					this.a.store.dispatch({
+						type: "element.patch",
+						id,
+						patch: {
+							content: {
+								comment: { items: [...c.items, { id: uid(), text, createdAt: Date.now() }] },
 							},
 						},
-					},
-				});
+					});
+					markSeen();
+				},
+				onEdit: (iid, text) => {
+					if (this.a.lockedView()) return;
+					const c = commentOf();
+					if (!c) return;
+					this.a.store.dispatch({
+						type: "element.patch",
+						id,
+						patch: {
+							content: {
+								comment: {
+									items: c.items.map((i) =>
+										i.id === iid ? { ...i, text, editedAt: Date.now() } : i,
+									),
+								},
+							},
+						},
+					});
+				},
+				onDelete: (iid) => {
+					if (this.a.lockedView()) return;
+					const c = commentOf();
+					if (!c) return;
+					this.a.store.dispatch({
+						type: "element.patch",
+						id,
+						patch: { content: { comment: { items: c.items.filter((i) => i.id !== iid) } } },
+					});
+				},
 			},
-			onDelete: (iid) => {
-				if (this.a.lockedView()) return;
-				const c = commentOf();
-				if (!c) return;
-				this.a.store.dispatch({
-					type: "element.patch",
-					id,
-					patch: { content: { comment: { items: c.items.filter((i) => i.id !== iid) } } },
-				});
-			},
-		});
+			openToolPopup,
+		);
 		// Anchored comments with no items would linger as blank pins; when
 		// the popup closes empty, the element goes with it.
 		const close = pop.close.bind(pop);

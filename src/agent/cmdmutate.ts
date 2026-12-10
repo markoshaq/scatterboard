@@ -1,5 +1,5 @@
 import type { Action, ElementPatch } from "../state/actions";
-import { createLine, type Element, type ElementType, nextZ } from "../state/schema";
+import { createLine, type Element, type ElementType, type LineEnd, nextZ } from "../state/schema";
 import { buildElement, mergeContent } from "./build";
 import type { CmdCtx } from "./cmdctx";
 import { ELEMENT_TYPES, scrubMove } from "./vaction";
@@ -247,6 +247,21 @@ export function restore({ app, doc, dispatch, guard }: CmdCtx, params: unknown) 
 		};
 		if (el.anchorId !== undefined && doc().elements[el.anchorId]?.boardId !== boardId) {
 			delete el.anchorId;
+		}
+		if ("line" in el.content) {
+			const line = el.content.line;
+			// Same fixup as the trash panel's drop-restore: an end anchored
+			// to an element on another board (or still sitting in the
+			// trash) becomes a free end at its stored coords.
+			const fix = (end: LineEnd): LineEnd =>
+				end.el !== undefined && doc().elements[end.el]?.boardId !== boardId
+					? { x: end.x, y: end.y }
+					: end;
+			const from = fix(line.from);
+			const to = fix(line.to);
+			if (from !== line.from || to !== line.to) {
+				el.content = { ...el.content, line: { ...line, from, to } };
+			}
 		}
 		el.labels = el.labels.filter((l) => doc().labels[l]?.boardId === boardId);
 		if (boardId !== entry.el.boardId) delete el.syncGroup;

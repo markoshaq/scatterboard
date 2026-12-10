@@ -30,6 +30,6 @@ state logic, schema migration, import/export, or parsing.
 
 ## Pull requests
 
-Keep PRs small and focused. Describe the behaviour change and how you
+Keep PRs small and focused. Describe the behavior change and how you
 verified it. By contributing you agree your changes are licensed under
 the project's MIT license.

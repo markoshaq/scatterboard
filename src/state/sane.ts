@@ -169,6 +169,7 @@ export function saneContent(v: unknown, type: ElementType): v is TypeContent {
 			return (
 				isObj(c) &&
 				isStr(c.blobRef) &&
+				c.blobRef !== "" &&
 				isStr(c.name) &&
 				isStr(c.caption) &&
 				isNum(c.aspect) &&

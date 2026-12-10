@@ -34,7 +34,7 @@ export function openSnapshotsPanel(api: SnapApi): PanelHandle {
 			return;
 		}
 		for (const s of list) {
-			const label = s.auto ? `${s.name} · ${fmtDate(s.createdAt)}` : s.name || fmtDate(s.createdAt);
+			const label = s.auto ? `${s.name}, ${fmtDate(s.createdAt)}` : s.name || fmtDate(s.createdAt);
 			const row = panelRow(ICONS.snap, label, relTime(s.createdAt));
 			row.classList.add("sp-hit");
 			row.addEventListener("click", () => api.onRestore(s.id));

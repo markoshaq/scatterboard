@@ -52,10 +52,10 @@ export async function boot() {
 	const perfN = import.meta.env.DEV ? new URLSearchParams(location.search).get("seed") : null;
 	let doc: Doc;
 	if (perfN !== null) {
-		const { seedPerfDoc } = await import("./dev/seed");
+		const { seedPerfDoc } = await import("./seed");
 		doc = seedPerfDoc(+perfN || 1600);
 	} else if (fresh) {
-		const { seedDoc } = await import("./dev/seed");
+		const { seedDoc } = await import("./seed");
 		doc = seedDoc();
 	} else {
 		doc = migrateDoc(persisted!.doc);

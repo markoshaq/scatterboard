@@ -15,7 +15,7 @@ import {
 } from "../state/schema";
 import { builtinTemplates, instantiateActions, snapshotTemplate } from "../state/templates";
 import { t } from "../strings";
-import type { BoardRow } from "../ui/boards";
+import type { BoardRow } from "../ui/boardpanel";
 import { openIconPicker } from "../ui/iconpicker";
 import { ICONS } from "../ui/icons";
 import { openNewBoardPicker } from "../ui/newboard";
@@ -138,7 +138,11 @@ export class Boards {
 			.map((b) => `${b.id}:${b.title}:${b.icon ?? ""}:${b.parentId ?? ""}:${b.createdAt}`)
 			.join("|");
 		const counts = [...this.a.layer.canvasCounts()].map(([k, v]) => `${k}=${v}`).join(",");
-		return `b:${boards}|${counts}|${[...this.collapsedBoards].join(",")}|${this.a.boardId ?? ""}`;
+		// recentBoards is not a board field, but the rows above the tree
+		// render it: openBoard on the current board reorders recents
+		// without touching any board field or the open-board id.
+		const recents = (this.a.prefs.recentBoards ?? []).join(",");
+		return `b:${boards}|${counts}|${[...this.collapsedBoards].join(",")}|${this.a.boardId ?? ""}|${recents}`;
 	}
 
 	// Right-click or long-press on a crumb: jump straight to a nearby
@@ -207,10 +211,10 @@ export class Boards {
 				seen.add(p);
 				p = this.a.doc.boards[p]?.parentId ?? null;
 			}
-			target = p ?? this.fallbackBoard(deadBoards);
-			// A parent-cycle exit or a missing 'home' fallback can leave a
-			// dead or dangling id here.
-			if (target && (deadBoards.has(target) || !this.a.doc.boards[target])) target = null;
+			// The climb can dead-end inside a parent cycle: only a live,
+			// surviving parent is a valid target, anything else falls back
+			// so the app never strands on the deleted board.
+			target = p && this.a.doc.boards[p] && !deadBoards.has(p) ? p : this.fallbackBoard(deadBoards);
 		}
 		this.a.store.dispatch({ type: "batch", actions });
 		for (const id of deleting) this.a.sel.delete(id);

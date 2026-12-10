@@ -269,9 +269,19 @@ export class CardsLayer {
 		let d: Set<ID> | null = null;
 		if (!all) {
 			d = new Set(dirty);
-			for (const id of dirty) {
-				const p = this.doc.elements[id]?.parentId;
-				if (p) d.add(p);
+			// Member views only re-render inside their parent column's
+			// update(), so a patch must mark every ancestor, not just the
+			// direct parent: one hop leaves nested columns stale. The seen
+			// set guards the parentId cycles a corrupt import can hold.
+			const queue = [...dirty];
+			const seen = new Set(dirty);
+			for (let i = 0; i < queue.length; i++) {
+				const p = this.doc.elements[queue[i]!]?.parentId;
+				if (p && !seen.has(p)) {
+					seen.add(p);
+					d.add(p);
+					queue.push(p);
+				}
 			}
 		}
 		const visible = this.vp.viewRect(CULL_PAD);

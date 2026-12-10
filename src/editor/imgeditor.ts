@@ -108,6 +108,10 @@ export function openImageEditor(el: Element, mode: ImgMode, ctx: ImgEditorCtx): 
 			loading.remove();
 			mount();
 		})();
+	} else {
+		// A malformed element (type image, no image content) would
+		// otherwise sit on the loading label with live chips forever.
+		missing();
 	}
 
 	function mount() {

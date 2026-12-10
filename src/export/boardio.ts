@@ -109,21 +109,31 @@ export function importActions(
 	const bmap = new Map<ID, ID>();
 	const emap = new Map<ID, ID>();
 	const lmap = new Map<ID, ID>();
-	for (const b of data.boards) bmap.set(b.id, uid());
 	// Duplicate input ids cannot share one clone id: each occurrence
 	// gets its own and references remap to the first.
+	const bIds = new Map<Board, ID>();
+	for (const b of data.boards) {
+		const id = uid();
+		bIds.set(b, id);
+		if (!bmap.has(b.id)) bmap.set(b.id, id);
+	}
 	const eIds = new Map<BoardExport["elements"][number], ID>();
 	for (const e of data.elements) {
 		const id = uid();
 		eIds.set(e, id);
 		if (!emap.has(e.id)) emap.set(e.id, id);
 	}
-	for (const l of data.labels) lmap.set(l.id, uid());
+	const lIds = new Map<Label, ID>();
+	for (const l of data.labels) {
+		const id = uid();
+		lIds.set(l, id);
+		if (!lmap.has(l.id)) lmap.set(l.id, id);
+	}
 	const rootId = bmap.get(data.board) ?? bmap.get(data.boards[0]!.id)!;
 
 	const boards: Board[] = data.boards.map((b) => ({
 		...structuredClone(b),
-		id: bmap.get(b.id)!,
+		id: bIds.get(b)!,
 		parentId: b.id === data.board ? hostId : (b.parentId && bmap.get(b.parentId)) || hostId,
 	}));
 
@@ -156,6 +166,10 @@ export function importActions(
 			.map((e) => e.syncGroup)
 			.filter((g): g is ID => g !== undefined),
 	);
+
+	// Only labels on exported boards are created; element label refs must
+	// resolve into that set or they dangle.
+	const labelIds = new Set(data.labels.filter((l) => bmap.has(l.boardId)).map((l) => l.id));
 
 	// New z values follow the sources' stacking order, not file order
 	// (same pattern as remapElements in clone.ts).
@@ -225,6 +239,7 @@ export function importActions(
 			else delete clone.anchorId;
 		}
 		clone.labels = (Array.isArray(e.labels) ? e.labels : [])
+			.filter((l) => labelIds.has(l))
 			.map((l) => lmap.get(l))
 			.filter((l): l is ID => !!l);
 		if (clone.reactions !== undefined) {
@@ -245,8 +260,8 @@ export function importActions(
 	}
 
 	const labels: Label[] = data.labels
-		.filter((l) => bmap.has(l.boardId))
-		.map((l) => ({ ...structuredClone(l), id: lmap.get(l.id)!, boardId: bmap.get(l.boardId)! }));
+		.filter((l) => labelIds.has(l.id))
+		.map((l) => ({ ...structuredClone(l), id: lIds.get(l)!, boardId: bmap.get(l.boardId)! }));
 
 	// Host card sits below existing content (or at origin on an empty board).
 	let spot = { x: 80, y: 80 };

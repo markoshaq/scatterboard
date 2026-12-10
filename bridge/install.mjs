@@ -76,13 +76,60 @@ export function parseJsonc(text) {
 	return JSON.parse(stripped);
 }
 
+// The MCP server entry written into each config's mcpServers map.
+export function mcpEntry({ local = false, isWin = platform() === "win32" } = {}) {
+	if (local) {
+		return { command: "node", args: [join(here, "agent.mjs").replaceAll("\\", "/")] };
+	}
+	// Bare `npx` does not spawn on Windows; go through cmd.
+	return isWin
+		? { command: "cmd", args: ["/c", "npx", "-y", "scatterboard-mcp"] }
+		: { command: "npx", args: ["-y", "scatterboard-mcp"] };
+}
+
+// Every config file installMcp may write, in order. `exists` filters the
+// optional host dirs; the Devin and project-local entries are unconditional.
+export function installTargets({
+	cwd = process.cwd(),
+	home = homedir(),
+	appData = process.env.APPDATA || join(homedir(), "AppData", "Roaming"),
+	xdgConfig = process.env.XDG_CONFIG_HOME || join(homedir(), ".config"),
+	platformName = platform(),
+	exists = existsSync,
+} = {}) {
+	const isWin = platformName === "win32";
+	const devinDir = isWin ? join(appData, "devin") : join(xdgConfig, "devin");
+	const targets = [join(devinDir, "config.json")];
+
+	// Other hosts sharing the {mcpServers} shape get the same entry when
+	// their install dir exists (Windsurf may lack mcp_config.json yet,
+	// Claude Code keeps user-scope servers in ~/.claude.json).
+	const hostDirs = [
+		[join(home, ".codeium", "windsurf"), "mcp_config.json"],
+		[join(home, ".cursor"), "mcp.json"],
+		[join(home, ".gemini"), "settings.json"],
+		[
+			isWin
+				? join(appData, "Claude")
+				: platformName === "darwin"
+					? join(home, "Library", "Application Support", "Claude")
+					: join(home, ".config", "Claude"),
+			"claude_desktop_config.json",
+		],
+	];
+	for (const [dir, file] of hostDirs) if (exists(dir)) targets.push(join(dir, file));
+	const claudeJson = join(home, ".claude.json");
+	if (exists(claudeJson)) targets.push(claudeJson);
+
+	// Project-local Devin config only where a project actually lives.
+	if (exists(join(cwd, ".devin")) || exists(join(cwd, "package.json"))) {
+		targets.push(join(cwd, ".devin", "config.local.json"));
+	}
+	return targets;
+}
+
 export function installMcp({ local = false, cwd = process.cwd(), log = console.log } = {}) {
-	const entry = local
-		? { command: "node", args: [join(here, "agent.mjs").replaceAll("\\", "/")] }
-		: platform() === "win32"
-			? // Bare `npx` does not spawn on Windows; go through cmd.
-				{ command: "cmd", args: ["/c", "npx", "-y", "scatterboard-mcp"] }
-			: { command: "npx", args: ["-y", "scatterboard-mcp"] };
+	const entry = mcpEntry({ local });
 
 	const register = (file) => {
 		let cfg = {};
@@ -114,40 +161,8 @@ export function installMcp({ local = false, cwd = process.cwd(), log = console.l
 		log(`  wrote ${file}`);
 	};
 
-	const devinDir =
-		platform() === "win32"
-			? join(process.env.APPDATA || join(homedir(), "AppData", "Roaming"), "devin")
-			: join(process.env.XDG_CONFIG_HOME || join(homedir(), ".config"), "devin");
-
 	log("registering scatterboard MCP server:");
-	register(join(devinDir, "config.json"));
-
-	// Other hosts sharing the {mcpServers} shape get the same entry when
-	// their install dir exists (Windsurf may lack mcp_config.json yet,
-	// Claude Code keeps user-scope servers in ~/.claude.json).
-	const home = homedir();
-	const appData = process.env.APPDATA || join(home, "AppData", "Roaming");
-	const hostDirs = [
-		[join(home, ".codeium", "windsurf"), "mcp_config.json"],
-		[join(home, ".cursor"), "mcp.json"],
-		[join(home, ".gemini"), "settings.json"],
-		[
-			platform() === "win32"
-				? join(appData, "Claude")
-				: platform() === "darwin"
-					? join(home, "Library", "Application Support", "Claude")
-					: join(home, ".config", "Claude"),
-			"claude_desktop_config.json",
-		],
-	];
-	for (const [dir, file] of hostDirs) if (existsSync(dir)) register(join(dir, file));
-	const claudeJson = join(home, ".claude.json");
-	if (existsSync(claudeJson)) register(claudeJson);
-
-	// Project-local Devin config only where a project actually lives.
-	if (existsSync(join(cwd, ".devin")) || existsSync(join(cwd, "package.json"))) {
-		register(join(cwd, ".devin", "config.local.json"));
-	}
+	for (const file of installTargets({ cwd })) register(file);
 
 	log("\ndone. The sb_* tools appear in Devin sessions immediately (config is re-read per call);");
 	log("other MCP clients may need a restart to pick up the new server.");

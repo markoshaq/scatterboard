@@ -4,7 +4,7 @@ import { copyTextToClipboard } from "../persist/blobs";
 import { doneWithRecur } from "../state/recur";
 import { type Element, nextZ, UNSORTED } from "../state/schema";
 import { fmtStamp, relTime, t } from "../strings";
-import { type BoardsPanel, openBoardsPanel } from "../ui/boards";
+import { type BoardsPanel, openBoardsPanel } from "../ui/boardpanel";
 import { collectDue, type DueItem, type DuePanel, openDuePanel } from "../ui/duepanel";
 import { typeIcon } from "../ui/icons";
 import { openPanel, type PanelHandle, panelEmpty, panelRow } from "../ui/panel";
@@ -360,9 +360,16 @@ export class Panels {
 			sig = `t:${n}:${m}`;
 		} else if (this.panelKind === "due") {
 			// Data sig, not rev: a card drag bumps the rev every frame while
-			// the due list only changes with due items themselves.
-			sig = `d:${collectDue(this.a.doc)
-				.map((d) => `${d.itemId}:${d.dueAt}`)
+			// the due list only changes with due items themselves. Every
+			// field the rows render is in the key (text edits and board
+			// renames included), plus the day index so today/week/overdue
+			// grouping refreshes across midnight with the panel open.
+			const day = Math.floor(Date.now() / 86400000);
+			sig = `d:${day}:${collectDue(this.a.doc)
+				.map(
+					(d) =>
+						`${d.elId}:${d.itemId}:${d.dueAt}:${d.dueTime}:${d.unsorted}:${d.boardTitle}:${d.boardIcon ?? ""}:${d.text}`,
+				)
 				.join(",")}`;
 		} else {
 			sig = this.a.boards.sig();

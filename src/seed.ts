@@ -1,4 +1,4 @@
-import { putBlob } from "../persist/blobs";
+import { putBlob } from "./persist/blobs";
 import {
 	createAnnotation,
 	createBoard,
@@ -24,8 +24,8 @@ import {
 	lineDoc,
 	UNSORTED,
 	uid,
-} from "../state/schema";
-import { t } from "../strings";
+} from "./state/schema";
+import { t } from "./strings";
 
 function circlePts(cx: number, cy: number, r: number, n = 48, from = 0): [number, number][] {
 	const pts: [number, number][] = [];
@@ -341,8 +341,8 @@ export function seedDoc(): Doc {
 	lineTip.content = { line: { ...lineDoc(lineTip)!, label: "like this" } };
 	put(lineTip);
 
-	// --- 1 · Meet the cards: the writing surfaces ---
-	section(480, "1 · Meet the cards", "#3d84e0");
+	// --- 1. Meet the cards: the writing surfaces ---
+	section(480, "1. Meet the cards", "#3d84e0");
 
 	const demoNote = note(X0, 560, "", 320);
 	demoNote.color = "#fdf2e0";
@@ -433,8 +433,8 @@ export function seedDoc(): Doc {
 		},
 	};
 
-	// --- 2 · Bring in the web: links, embeds, files ---
-	section(920, "2 · Bring in the web", "#5f9e5f");
+	// --- 2. Bring in the web: links, embeds, files ---
+	section(920, "2. Bring in the web", "#5f9e5f");
 
 	const wLink = put(createLink(doc, bid, X0, 1000, "https://example.com"));
 	wLink.w = 280;
@@ -484,8 +484,8 @@ export function seedDoc(): Doc {
 
 	put(createFile(doc, bid, 500, 1000, fileRef, "scatterboard-101.md", fileSize, "text/markdown"));
 
-	// --- 3 · Pictures, sketches and colour ---
-	section(1340, "3 · Pictures, sketches and colour", "#d6508f");
+	// --- 3. Pictures, sketches and colour ---
+	section(1340, "3. Pictures, sketches and colour", "#d6508f");
 
 	const artImg = put(createImage(doc, bid, X0, 1420, artRef, "palette-study.svg", 1.5, 480, 320));
 	artImg.w = 340;
@@ -605,8 +605,8 @@ export function seedDoc(): Doc {
 	paletteNote.color = "#fdf2e0";
 	paletteNote.labels = [lblTip.id];
 
-	// --- 4 · Organize the mess: columns, boards, filing ---
-	section(1770, "4 · Organize the mess", "#e8734a");
+	// --- 4. Organize the mess: columns, boards, filing ---
+	section(1770, "4. Organize the mess", "#e8734a");
 
 	const colCollect = put(createColumn(doc, bid, X0, 1850, "Collect"));
 	colCollect.w = 300;
@@ -677,8 +677,8 @@ export function seedDoc(): Doc {
 	);
 	noteUns.color = "#fdf2e0";
 
-	// --- 5 · Power moves: sync, lock, lines, threads ---
-	section(2220, "5 · Power moves", "#7c5cd6");
+	// --- 5. Power moves: sync, lock, lines, threads ---
+	section(2220, "5. Power moves", "#7c5cd6");
 
 	const syncGroup = uid();
 	const syncText = "We are synced notes. Edit either of us and both change.";
@@ -769,8 +769,8 @@ export function seedDoc(): Doc {
 	);
 	lineNote.labels = [lblTip.id];
 
-	// --- 6 · Make it yours ---
-	section(2680, "6 · Make it yours", "#e8734a");
+	// --- 6. Make it yours ---
+	section(2680, "6. Make it yours", "#e8734a");
 	note(
 		X0 + 4,
 		2760,

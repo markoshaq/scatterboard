@@ -74,7 +74,13 @@ function elementItems(el: Element, doc: Doc, out: Item[], subs: boolean, seen: S
 		});
 	} else if ("column" in c) {
 		if (c.column.title) out.push({ k: "h", level: 3, text: c.column.title });
-		for (const m of columnMembers(doc, el.id)) elementItems(m, doc, out, subs, seen);
+		// Members recurse through elementItems: a corrupt doc (or crafted
+		// import) could nest columns in a cycle, so each column expands
+		// once per export.
+		if (!seen.has(el.id)) {
+			seen.add(el.id);
+			for (const m of columnMembers(doc, el.id)) elementItems(m, doc, out, subs, seen);
+		}
 	} else if ("boardRef" in c) {
 		const b = doc.boards[c.boardRef];
 		out.push({ k: "h", level: 2, text: `Board: ${b?.title ?? "Untitled board"}` });

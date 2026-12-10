@@ -165,6 +165,10 @@ export class BoardExport {
 					return !!c?.from.el && !!c.to.el && only.has(c.from.el) && only.has(c.to.el);
 				})
 			: this.a.resolvedLines();
+		// Member-attached lines re-stroke inside their column's svg on the
+		// live layer; without the same pass here the canvas stroke stays
+		// hidden under the column's opaque body in the flattened shot.
+		this.a.overlays.syncColumnLines(lines, off);
 		let dom: HTMLElement;
 		try {
 			const { buildShotDom, inlineBlobImages, settleImages, ensureShotFonts } = await import(

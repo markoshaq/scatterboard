@@ -59,6 +59,10 @@ export class Routing {
 		// mode the same way.
 		this.a.gestures.cancelGestures();
 		this.exitDrawMode();
+		// pushState fires no hashchange, so applyRoute cannot retire a
+		// mounted element editor: close it here or it strands over the
+		// new board still editing the old element.
+		this.closeElementEditor();
 		this.a.draft = null;
 		this.a.endDraft = null;
 		this.a.overlays.commitLabelEdit();

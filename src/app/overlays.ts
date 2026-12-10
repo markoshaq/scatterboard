@@ -182,7 +182,9 @@ export class Overlays {
 	commitLabelEdit(id: ID | null = this.editingLabelId) {
 		const pill = id ? this.labelPills.get(id) : undefined;
 		const el = id ? this.a.doc.elements[id] : undefined;
-		this.editingLabelId = null;
+		// A blur can land while a different pill just took over editing
+		// (focus() inside the sync pass): only the active edit clears.
+		if (this.editingLabelId === id) this.editingLabelId = null;
 		if (!id || !pill || !el) return;
 		const c = lineDoc(el);
 		const text = (pill.dataset.text ?? "").replace(/\n/g, " ").trim();
@@ -238,13 +240,15 @@ export class Overlays {
 
 	// Member-attached lines: the board-canvas stroke hides under the
 	// column's opaque surface, so each mounted column re-strokes the
-	// inside span inside its own box, under the member stack.
-	private syncColumnLines(lines: SceneLine[]) {
-		for (const v of this.a.layer.mounted()) {
+	// inside span inside its own box, under the member stack. `layer`
+	// defaults to the live one; the export snapshot passes its staging
+	// layer so member lines survive the foreignObject flatten.
+	syncColumnLines(lines: SceneLine[], layer = this.a.layer) {
+		for (const v of layer.mounted()) {
 			if (!(v instanceof ColumnCard)) continue;
 			const col = this.a.doc.elements[v.id];
 			if (!col) continue;
-			const rect = this.a.layer.rectOf(col);
+			const rect = layer.rectOf(col);
 			const inside: SceneLine[] = [];
 			for (const l of lines) {
 				const c = lineDoc(l.el);

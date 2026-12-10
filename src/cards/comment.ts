@@ -1,12 +1,11 @@
 import type { CommentItem, Element } from "../state/schema";
 import { commentDoc, uid } from "../state/schema";
 import { relTime, t } from "../strings";
-import { openToolPopup, type ToolPopup } from "../ui/popup";
 import { cardBg } from "../ui/theme";
 import type { CardCtx } from "./factory";
-import type { CardView } from "./note";
+import type { CardView, PopupHandle } from "./note";
 
-interface ThreadEvents {
+export interface ThreadEvents {
 	onAdd(text: string): void;
 	onEdit(itemId: string, text: string): void;
 	onDelete(itemId: string): void;
@@ -50,6 +49,7 @@ class CommentThread {
 		});
 		this.input.addEventListener("keydown", (e) => {
 			e.stopPropagation();
+			if (e.isComposing) return;
 			if (e.key === "Enter" && !e.shiftKey) {
 				e.preventDefault();
 				this.submit();
@@ -113,7 +113,7 @@ class CommentThread {
 			meta.append(edit, del);
 			row.append(text, meta);
 			text.addEventListener("keydown", (e) => {
-				if (this.editingItem !== item.id) return;
+				if (this.editingItem !== item.id || e.isComposing) return;
 				e.stopPropagation();
 				if (e.key === "Enter" || e.key === "Escape") {
 					e.preventDefault();
@@ -226,12 +226,14 @@ export class CommentCard implements CardView {
 	}
 }
 
-// Thread popup anchored to a pin (or any screen-space anchor).
+// Thread popup anchored to a pin (or any screen-space anchor). The
+// popup opener is injected so this module stays free of ui/ chrome.
 export function openThreadPopup(
 	anchor: HTMLElement | DOMRect,
 	items: () => CommentItem[],
 	events: ThreadEvents,
-): ToolPopup {
+	openPopup: (anchor: HTMLElement | DOMRect, node: HTMLElement) => PopupHandle,
+): PopupHandle {
 	const thread = new CommentThread({
 		onAdd: (text) => {
 			events.onAdd(text);
@@ -247,7 +249,7 @@ export function openThreadPopup(
 		},
 	});
 	thread.update(items());
-	const pop = openToolPopup(anchor, thread.node);
+	const pop = openPopup(anchor, thread.node);
 	thread.focusInput();
 	return pop;
 }

@@ -136,6 +136,17 @@ export function vParentId(doc: Doc, v: unknown, boardId?: ID): ID | null {
 	return id;
 }
 
+// Board parents live in doc.boards, not doc.elements: vParentId would
+// reject every real board id and wave 'unsorted' through, which parks
+// the board under a parent that does not exist (invisible in the tree).
+export function vBoardParentId(doc: Doc, v: unknown): ID | null {
+	if (v === null) return null;
+	const id = vId(v, "parentId");
+	if (id === UNSORTED) fail("bad_field", "board parentId cannot be unsorted");
+	if (!doc.boards[id]) fail("not_found", `no board ${id}`);
+	return id;
+}
+
 // Transitive ancestor check: pid must not sit on a parent chain that
 // loops back to id, or rectOf/fallbackHeight recurse forever. Batch
 // siblings can each pass this against the pre-batch doc, so run-time

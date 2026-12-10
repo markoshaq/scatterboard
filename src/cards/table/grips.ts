@@ -1,6 +1,5 @@
 import type { Element, TableDoc } from "../../state/schema";
 import { t } from "../../strings";
-import { openMenuPopup } from "../../ui/toolpopups";
 import type { CardCtx } from "../factory";
 
 // What the grip layer reads or mutates on the card.
@@ -139,14 +138,14 @@ export class TableGrips {
 				const r = row[0]!.getBoundingClientRect();
 				return r.top + r.height / 2;
 			});
-			let dst = ri;
+			let raw = ri;
 			let moved = false;
 			const move = (ev: PointerEvent) => {
 				if (ev.pointerId !== pid) return;
 				moved = true;
-				const raw = centers.findIndex((cy) => ev.clientY < cy);
-				dst = raw < 0 ? centers.length - 1 : raw;
-				const cell = this.host.cellEls[dst]?.[0];
+				raw = centers.findIndex((cy) => ev.clientY < cy);
+				const at = raw < 0 ? centers.length - 1 : raw;
+				const cell = this.host.cellEls[at]?.[0];
 				if (cell) this.gripMark("h", raw < 0 ? cell.offsetTop + cell.offsetHeight : cell.offsetTop);
 				grip.classList.add("tb-grip-drag");
 			};
@@ -157,8 +156,12 @@ export class TableGrips {
 				window.removeEventListener("pointercancel", up);
 				grip.classList.remove("tb-grip-drag");
 				this.gripDrag = false;
-				if (ev.type === "pointerup" && moved && Math.abs(ev.clientY - e.clientY) > 4)
+				if (ev.type === "pointerup" && moved && Math.abs(ev.clientY - e.clientY) > 4) {
+					// moveRow's dst is the final array index: dragged downward,
+					// the boundary index sits one slot past where the row lands.
+					const dst = raw < 0 ? centers.length - 1 : ri < raw ? raw - 1 : raw;
 					this.host.moveRow(ri, dst);
+				}
 				this.sync(true);
 			};
 			window.addEventListener("pointermove", move);
@@ -208,14 +211,14 @@ export class TableGrips {
 				const r = cell.getBoundingClientRect();
 				return r.left + r.width / 2;
 			});
-			let dst = ci;
+			let raw = ci;
 			let moved = false;
 			const move = (ev: PointerEvent) => {
 				if (ev.pointerId !== pid) return;
 				moved = true;
-				const raw = centers.findIndex((cx) => ev.clientX < cx);
-				dst = raw < 0 ? centers.length - 1 : raw;
-				const cell = row0[dst];
+				raw = centers.findIndex((cx) => ev.clientX < cx);
+				const at = raw < 0 ? centers.length - 1 : raw;
+				const cell = row0[at];
 				if (cell)
 					this.gripMark("v", raw < 0 ? cell.offsetLeft + cell.offsetWidth : cell.offsetLeft);
 				grip.classList.add("tb-grip-drag");
@@ -229,11 +232,13 @@ export class TableGrips {
 				this.gripDrag = false;
 				const dragged = moved && Math.abs(ev.clientX - e.clientX) > 4;
 				if (ev.type === "pointerup" && dragged) {
+					// Same boundary-vs-final-index fix as the row drag.
+					const dst = raw < 0 ? centers.length - 1 : ci < raw ? raw - 1 : raw;
 					this.host.moveColumn(ci, dst);
 				} else if (ev.type === "pointerup" && !dragged) {
 					// Anchor to a rect, not the grip: sync(true) below rebuilds the
 					// strip and detaches the element the popup would track.
-					openMenuPopup(
+					this.host.ctx.events.chrome?.menuPopup(
 						grip.getBoundingClientRect(),
 						[
 							{ label: t("sortAsc"), onPick: () => this.host.sortColumn(ci, "asc") },

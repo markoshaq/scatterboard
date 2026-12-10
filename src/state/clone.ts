@@ -51,6 +51,10 @@ export function remapElements(
 			content: structuredClone(e.content),
 		};
 		clone.parentId = e.parentId && idMap.has(e.parentId) ? idMap.get(e.parentId)! : null;
+		// A clone always lands filed (canvas or column), never in
+		// Unsorted, so a copied unsortedAt would be a stale stamp.
+		delete clone.unsortedAt;
+		if (e.reactions) clone.reactions = [...e.reactions];
 		if (e.anchorId !== undefined) {
 			const mapped = idMap.get(e.anchorId);
 			if (mapped) clone.anchorId = mapped;

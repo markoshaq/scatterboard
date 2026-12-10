@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseJsonc } from "../bridge/install.mjs";
+import { installTargets, mcpEntry, parseJsonc } from "../bridge/install.mjs";
 
 // Node-env suite for the bridge's JSONC-tolerant config parser; it is
 // what keeps `scatterboard-mcp install` from corrupting user configs.
@@ -43,5 +43,86 @@ describe("parseJsonc", () => {
 		expect(() => parseJsonc("{a:1}")).toThrow();
 		expect(() => parseJsonc('{"a":}')).toThrow();
 		expect(() => parseJsonc("")).toThrow();
+	});
+});
+
+describe("mcpEntry", () => {
+	it("npx form for published installs", () => {
+		expect(mcpEntry({ local: false, isWin: false })).toEqual({
+			command: "npx",
+			args: ["-y", "scatterboard-mcp"],
+		});
+	});
+
+	it("goes through cmd on Windows where bare npx cannot spawn", () => {
+		expect(mcpEntry({ local: false, isWin: true })).toEqual({
+			command: "cmd",
+			args: ["/c", "npx", "-y", "scatterboard-mcp"],
+		});
+	});
+
+	it("local form points node at this checkout's agent.mjs", () => {
+		const e = mcpEntry({ local: true });
+		expect(e.command).toBe("node");
+		expect(e.args[0]).toMatch(/bridge\/agent\.mjs$/);
+	});
+});
+
+describe("installTargets", () => {
+	const home = "/home/u";
+	const opts = {
+		home,
+		appData: "/appdata",
+		xdgConfig: "/xdg",
+		cwd: "/proj",
+		platformName: "linux",
+	};
+
+	it("always writes the Devin user config first", () => {
+		const t = installTargets({ ...opts, exists: () => false });
+		expect(t[0]).toBe("/xdg/devin/config.json");
+	});
+
+	it("honours XDG_CONFIG_HOME for the Devin dir on linux", () => {
+		const t = installTargets({ ...opts, exists: () => false });
+		expect(t).toContain("/xdg/devin/config.json");
+		expect(t).not.toContain("/home/u/.config/devin/config.json");
+	});
+
+	it("uses APPDATA for Devin and Claude on Windows", () => {
+		const t = installTargets({
+			...opts,
+			platformName: "win32",
+			exists: (p) => p.includes("Claude"),
+		});
+		expect(t[0]).toBe("/appdata/devin/config.json");
+		expect(t).toContain("/appdata/Claude/claude_desktop_config.json");
+	});
+
+	it("uses the macOS Application Support path for Claude", () => {
+		const t = installTargets({
+			...opts,
+			platformName: "darwin",
+			exists: (p) => p.includes("Claude"),
+		});
+		expect(t).toContain("/home/u/Library/Application Support/Claude/claude_desktop_config.json");
+	});
+
+	it("only registers host configs whose install dir exists", () => {
+		const t = installTargets({
+			...opts,
+			exists: (p) => p === "/home/u/.cursor" || p === "/home/u/.claude.json",
+		});
+		expect(t).toContain("/home/u/.cursor/mcp.json");
+		expect(t).toContain("/home/u/.claude.json");
+		expect(t).not.toContain("/home/u/.gemini/settings.json");
+		expect(t).not.toContain("/home/u/.codeium/windsurf/mcp_config.json");
+	});
+
+	it("writes the project-local config only where a project lives", () => {
+		const bare = installTargets({ ...opts, cwd: "/tmp", exists: () => false });
+		expect(bare.some((f) => f.includes("config.local.json"))).toBe(false);
+		const proj = installTargets({ ...opts, exists: (p) => p === "/proj/package.json" });
+		expect(proj).toContain("/proj/.devin/config.local.json");
 	});
 });

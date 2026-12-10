@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { App } from "../src/app";
-import { FolderSync } from "../src/app/syncdir";
+import { FolderSync } from "../src/app/foldersync";
 import { clearBlobs, getBlob, putBlob } from "../src/persist/blobs";
 import { isEnvelope, isSealedBlob, setBox, setupPassphrase } from "../src/persist/crypto";
 import { kvDel } from "../src/persist/kv";
@@ -23,7 +23,7 @@ vi.stubGlobal("indexedDB", makeFakeIdb());
 vi.stubGlobal("showDirectoryPicker", () => Promise.resolve(null));
 
 // In-memory FileSystemDirectoryHandle covering the surface
-// persist/syncdir.ts and app/syncdir.ts touch.
+// persist/syncdir.ts and app/foldersync.ts touch.
 interface FakeDir {
 	name: string;
 	kind: "directory";

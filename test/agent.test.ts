@@ -284,6 +284,36 @@ describe("agent patch/remove/connect", () => {
 		expect(doc.elements[b.id]!.parentId).toBeNull();
 	});
 
+	it("nests boards on dispatch and rejects bad parents", async () => {
+		const { doc, api } = harness();
+		await api.run("dispatch", {
+			type: "board.create",
+			board: { title: "Sub", parentId: "home" },
+		});
+		const sub = Object.values(doc.boards).find((b) => b.title === "Sub")!;
+		expect(sub.parentId).toBe("home");
+		expect(
+			(
+				await err(
+					api.run("dispatch", {
+						type: "board.create",
+						board: { title: "Bad", parentId: "unsorted" },
+					}),
+				)
+			).code,
+		).toBe("bad_field");
+		expect(
+			(
+				await err(
+					api.run("dispatch", {
+						type: "board.create",
+						board: { title: "Bad2", parentId: "ghost" },
+					}),
+				)
+			).code,
+		).toBe("not_found");
+	});
+
 	it("removes via the trash path", async () => {
 		const { doc, api } = harness();
 		const r = (await api.run("create", { type: "note", props: {} })) as { id: ID };

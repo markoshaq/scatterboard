@@ -1,8 +1,53 @@
-import type { Element, TypeContent } from "../state/schema";
+import type { Element, RecurRule, TypeContent } from "../state/schema";
 import { noteText } from "../state/schema";
 import { t } from "../strings";
 import { ensureBlockChildren, isBlankSurface, richKeydown } from "../ui/richtext";
 import { cardBg } from "../ui/theme";
+
+export interface PopupHandle {
+	node: HTMLElement;
+	close(): void;
+}
+
+export interface DuePopupValue {
+	dueAt?: number;
+	hasTime?: boolean;
+	recur?: RecurRule;
+}
+
+export interface CardMenuItem {
+	label: string;
+	icon?: string;
+	checked?: boolean;
+	hint?: string;
+	info?: boolean;
+	head?: boolean;
+	onPick(): void;
+}
+
+// Popup/toast surface cards request through the app layer instead of
+// importing ui/ chrome directly. Absent in headless contexts (exports,
+// tests): the affordance simply does not open.
+export interface CardChrome {
+	duePopup(opts: {
+		anchor: HTMLElement;
+		current: DuePopupValue;
+		onCommit(v: DuePopupValue): void;
+	}): PopupHandle;
+	reactionsPopup(
+		anchor: HTMLElement | DOMRect,
+		active: () => Set<string>,
+		onToggle: (emoji: string) => void,
+	): PopupHandle;
+	toolPopup(anchor: HTMLElement | DOMRect, node: HTMLElement): PopupHandle;
+	menuPopup(
+		anchor: HTMLElement | DOMRect,
+		items: CardMenuItem[],
+		keepSelection?: boolean,
+		below?: boolean,
+	): PopupHandle;
+	toast(msg: string, tone?: "ok" | "warn" | "err"): void;
+}
 
 export interface CardEvents {
 	onTextInput: (id: string, text: string, html?: string) => void;
@@ -24,6 +69,8 @@ export interface CardEvents {
 	// once instead of owning an observer per card.
 	observeNode?: (v: CardView) => void;
 	unobserveNode?: (v: CardView) => void;
+	// Chrome requests (popups, toasts); see CardChrome.
+	chrome?: CardChrome;
 }
 
 export interface CardView {

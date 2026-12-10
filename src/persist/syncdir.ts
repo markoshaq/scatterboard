@@ -15,6 +15,10 @@ const MEDIA_DIR = "media";
 const MEDIA_INDEX = "index.json";
 const KIND = "scatterboard-workspace";
 
+// blobRefs are uid()s in practice, but an imported doc can carry any
+// string; only plain filenames may reach getFileHandle/writeFile.
+const SAFE_REF = /^[\w-]+$/;
+
 interface DirPickerWindow {
 	showDirectoryPicker?(opts?: {
 		id?: string;
@@ -145,6 +149,7 @@ export async function writeBackup(
 	let typesDirty = false;
 	const live = new Set(blobRefsInDoc(doc));
 	for (const ref of live) {
+		if (!SAFE_REF.test(ref)) continue;
 		const blob =
 			mirrored.has(ref) && types[ref] !== undefined
 				? undefined
@@ -202,6 +207,7 @@ export async function restoreMedia(dir: FileSystemDirectoryHandle, doc: Doc): Pr
 	const types = await mediaTypes(media);
 	const box = getBox();
 	for (const ref of blobRefsInDoc(doc)) {
+		if (!SAFE_REF.test(ref)) continue;
 		const have = await getBlob(ref).catch(() => undefined);
 		if (have) continue;
 		try {

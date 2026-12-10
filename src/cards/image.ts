@@ -72,6 +72,7 @@ export class ImageCard implements CardView {
 		});
 		this.altEl.addEventListener("keydown", (e) => {
 			e.stopPropagation();
+			if (e.isComposing) return;
 			if (e.key === "Enter") this.ctx.events.onEditEnd(this.id);
 		});
 		this.altEl.addEventListener("blur", () => {
@@ -104,6 +105,7 @@ export class ImageCard implements CardView {
 			if (caption !== c.caption) this.ctx.events.onContent(this.id, { image: { ...c, caption } });
 		});
 		this.capEl.addEventListener("keydown", (e) => {
+			if (e.isComposing) return;
 			if (e.key === "Enter") {
 				e.preventDefault();
 				this.ctx.events.onEditEnd(this.id);

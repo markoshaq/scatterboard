@@ -19,7 +19,7 @@ import { canvasColors, cardBg } from "../ui/theme";
 const MAX_EDGE = 16000;
 
 // The snapshot svg loads from a data URL, so its embedded @font-face
-// cannot reference /fonts/ — the woff2 bytes ride along as data URIs.
+// cannot reference /fonts/, so the woff2 bytes ride along as data URIs.
 // Warmed once per session; a failed warm leaves the url() untouched and
 // the snapshot renders with the fallback stack.
 const FONT_FILES = ["space-grotesk-latin", "space-grotesk-latin-ext"];

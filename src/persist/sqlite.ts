@@ -37,6 +37,7 @@ class JsonCodec {
 	private worker = new Worker(new URL("./json.worker.ts", import.meta.url), { type: "module" });
 	private nextId = 1;
 	private pending = new Map<number, { resolve(v: unknown): void; reject(e: Error): void }>();
+	private failed = false;
 
 	constructor() {
 		this.worker.onmessage = (e: MessageEvent<{ id: number; out?: unknown; error?: string }>) => {
@@ -47,13 +48,21 @@ class JsonCodec {
 			else p.resolve(e.data.out);
 		};
 		this.worker.onerror = () => {
+			this.failed = true;
 			for (const p of this.pending.values()) p.reject(new Error("json worker failed"));
 			this.pending.clear();
 		};
 	}
 
 	parse(s: string): Promise<unknown> {
-		return this.call("parse", s);
+		// The worker is a perf detail, not a correctness one: a dead
+		// worker falls back to the main-thread parse rather than
+		// letting the caller mistake a codec failure for corrupt data.
+		if (this.failed) return Promise.resolve().then(() => JSON.parse(s));
+		return this.call("parse", s).catch(() => {
+			this.failed = true;
+			return JSON.parse(s);
+		});
 	}
 
 	private call(op: string, payload: unknown): Promise<unknown> {
@@ -343,9 +352,13 @@ export class SqliteAdapter implements DocStorage {
 			}
 			this.bytes = new Blob([JSON.stringify(w)]).size;
 			// Position rows may postdate the doc serialize; the newest wins.
+			// Rows are unvalidated JSON: a malformed one must not reach
+			// board.position and poison viewport math with NaN.
 			for (const [bid, p] of this.pos) {
 				const b = w.doc.boards?.[bid];
-				if (b) b.position = p;
+				if (b && typeof p?.x === "number" && typeof p.y === "number" && typeof p.z === "number") {
+					b.position = { x: p.x, y: p.y, z: p.z };
+				}
 			}
 			return w;
 		} catch {

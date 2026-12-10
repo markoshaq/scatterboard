@@ -647,5 +647,7 @@ export function mountBoardIcon(host: HTMLElement, icon: string | undefined, titl
 		});
 		return;
 	}
-	host.textContent = String.fromCodePoint(title.trim().codePointAt(0) ?? 0).toUpperCase() || "?";
+	// "?" is the fallback code point: codePointAt on an empty title is
+	// undefined, and fromCodePoint(0) would render an invisible NUL.
+	host.textContent = String.fromCodePoint(title.trim().codePointAt(0) ?? 63).toUpperCase();
 }

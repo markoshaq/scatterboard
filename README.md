@@ -26,7 +26,9 @@ from the left rail, and press `/` for the full shortcut map.
 ## Why it is different
 
 - Your boards are yours: the whole workspace lives in the browser's
-  storage, works offline, and never phones home.
+  storage and works offline. The only network use is an optional
+  link-preview fetch (Settings can turn it off); embeds fetch their
+  provider page title when created.
 - Boards nest like folders: a board card on a board opens a child
   board, so big plans stay tidy without leaving the canvas.
 - 17 card types, rich text, table formulas, drawing tools, comments,
@@ -81,7 +83,7 @@ from the left rail, and press `/` for the full shortcut map.
 | Board | nested board with a live member count |
 | Column | inline container stacking member cards |
 | Comment | thread pinned to a card, or free on the board |
-| Color swatch | colour block with hex, auto name, caption |
+| Color swatch | color block with hex, auto name, caption |
 | Document | long-form text in a dedicated editor |
 | Table | cell grid with formulas |
 | Sketch | in-card drawing |
@@ -92,7 +94,7 @@ from the left rail, and press `/` for the full shortcut map.
 Plus connector lines, and whatever lands on the canvas: dropped images
 become image cards, other files become file cards.
 
-Every selected card gets the same rail toolbox: colour, labels,
+Every selected card gets the same rail toolbox: color, labels,
 reactions, comments, rename, lock, z-order, and type conversions (note
 to document, column to board, and more). Right-click a card for the
 same tools as a menu.
@@ -101,7 +103,7 @@ same tools as a menu.
 
 Notes, headings, documents, and table cells share one rich-text engine:
 seven block styles, bold/italic/underline/strikethrough, six text
-colours and highlights, bullet/numbered/checkbox lists, hyperlinks,
+colors and highlights, bullet/numbered/checkbox lists, hyperlinks,
 inline code, and line-start markdown autoformat. Double-click a
 document card for its own editor, with word count and export to Word,
 Markdown, or plain text.
@@ -109,7 +111,7 @@ Markdown, or plain text.
 ### Tables
 
 Per-cell types (number, currency, percent, date, text, checkbox),
-per-cell colour and alignment, rich text in cells, and six formula
+per-cell color and alignment, rich text in cells, and six formula
 functions (`SUM`, `IF`, `MIN`, `MAX`, `COUNT`, `AVERAGE`) over A1
 references and ranges; typing `=` opens a formula autocomplete, and
 edge grips resize and reorder columns while editing. Rows sort by any
@@ -129,7 +131,7 @@ all client-side.
 
 ### Organize and present
 
-Labels with colours, emoji reactions, comment threads, four builtin
+Labels with colors, emoji reactions, comment threads, four builtin
 board templates plus saved snapshots, a searchable icon picker, quick
 capture into Unsorted, synced note copies (duplicating a note can keep
 the copies identical), a Due panel that gathers every dated to-do item
@@ -205,7 +207,7 @@ Press `/` in the app for the full map. Essentials:
 | Cut, copy, paste, paste styles | Cmd/Ctrl+X / C / V / Alt+V |
 | Undo, redo | Cmd/Ctrl+Z / Cmd/Ctrl+Shift+Z |
 | Duplicate / file to Unsorted | Cmd/Ctrl+D or Alt+drag / Alt+` |
-| Eyedropper colour | `I` |
+| Eyedropper color | `I` |
 | Board draw mode | Shift+D |
 | Dark mode / UI scale | Cmd/Ctrl+Shift+D / Cmd/Ctrl+Shift+,/. |
 | Parent board / history | Cmd/Ctrl+U / Cmd/Ctrl+[ and ] |
@@ -255,12 +257,12 @@ npm run dev        # Vite dev server
 npm run build      # prebuild runs typecheck + tests first
 npm test           # vitest suite in test/
 npm run typecheck  # tsc --noEmit
-npm run lint       # biome lint src test
+npm run lint       # biome ci (lint + format + import order)
 npm run preview    # serve the build
 ```
 
 On the dev server, `window.__app` exposes the App instance for poking:
-`__app.selectOnly(id)`, `__app.store.doc`, `__app.vp`.
+`__app.selection.selectOnly(id)`, `__app.store.doc`, `__app.vp`.
 
 Deploy `dist/` to any static host as-is.
 

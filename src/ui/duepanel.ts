@@ -91,9 +91,16 @@ export function openDuePanel(opts: {
 			return;
 		}
 		const now = Date.now();
+		// Untimed dues anchor at start-of-day, so a raw dueAt sort can
+		// interleave groups (untimed today precedes a timed overdue from
+		// this morning). Rank by group first; the sort is stable, so
+		// within-group dueAt order survives.
+		const rank: Record<DueGroup, number> = { overdue: 0, today: 1, week: 2, later: 3 };
+		const sorted = items
+			.map((d) => ({ d, g: groupOf(d, now) }))
+			.sort((a, b) => rank[a.g] - rank[b.g]);
 		let group: DueGroup | null = null;
-		for (const d of items) {
-			const g = groupOf(d, now);
+		for (const { d, g } of sorted) {
 			if (g !== group) {
 				group = g;
 				const head = document.createElement("div");

@@ -1,4 +1,5 @@
 import { Boards } from "./app/boards";
+import { cardChrome } from "./app/cardchrome";
 import { CardOps } from "./app/cardops";
 import { Clipboard } from "./app/clipboard";
 import { Comments } from "./app/comments";
@@ -7,6 +8,7 @@ import { Creation } from "./app/creation";
 import { Deletion } from "./app/deletion";
 import { Editing } from "./app/editing";
 import { BoardExport } from "./app/export";
+import { FolderSync } from "./app/foldersync";
 import { Gestures } from "./app/gestures";
 import { Ingest } from "./app/ingest";
 import { Labels } from "./app/labels";
@@ -19,7 +21,6 @@ import { Present } from "./app/present";
 import { Reminders } from "./app/reminders";
 import { Routing } from "./app/routing";
 import { Selection } from "./app/selection";
-import { FolderSync } from "./app/syncdir";
 import { RailTools } from "./app/tools";
 import { Trash } from "./app/trash";
 import { View } from "./app/view";
@@ -62,7 +63,7 @@ export class App {
 	readonly deletion = new Deletion(this);
 	readonly comments = new Comments(this);
 	// Folder backup (File System Access): mirrors the workspace into a
-	// user-picked directory after each save; see app/syncdir.ts.
+	// user-picked directory after each save; see app/foldersync.ts.
 	readonly fsync = new FolderSync(this);
 	readonly reminders = new Reminders(this);
 	readonly saver = new Saver(this);
@@ -216,6 +217,7 @@ export class App {
 				onEditField: (id, field) => this.editing.beginEdit(id, undefined, field),
 				onCellFocus: () => this.requestRender(),
 				editable: () => !this.lockedView(),
+				chrome: cardChrome(),
 			},
 			() => this.store.rev,
 		);
@@ -508,7 +510,7 @@ export class App {
 		const showMap = this.prefs.minimap !== false && !!board && !this.presenting;
 		this.minimap.node.style.display = showMap ? "" : "none";
 		if (showMap) this.minimap.draw();
-		const title = board ? `${board.title || t("untitled")} · ${t("appName")}` : t("appName");
+		const title = board ? `${board.title || t("untitled")} - ${t("appName")}` : t("appName");
 		if (document.title !== title) document.title = title;
 		this.panels.renderPanel();
 		// A board with no visible cards gets a centered hint; the moment a

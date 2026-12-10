@@ -218,6 +218,11 @@ async function deleteBlob(id: ID): Promise<void> {
 		URL.revokeObjectURL(u);
 		urls.delete(id);
 	}
+	const iu = imgUrls.get(id);
+	if (iu) {
+		URL.revokeObjectURL(iu);
+		imgUrls.delete(id);
+	}
 	await run("readwrite", (s) => s.delete(id));
 }
 

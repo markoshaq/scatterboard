@@ -155,7 +155,9 @@ export class Viewport {
 
 	restore(p: { x: number; y: number; z: number } | undefined) {
 		this.cancelAnim();
-		if (p) {
+		// JSON can yield Infinity (1e999) and NaN slips typeof checks;
+		// either would wedge every transform derived from the viewport.
+		if (p && Number.isFinite(p.x) && Number.isFinite(p.y) && Number.isFinite(p.z)) {
 			this.x = p.x;
 			this.y = p.y;
 			this.z = Math.min(MAX_Z, Math.max(MIN_Z, p.z));

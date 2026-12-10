@@ -65,8 +65,20 @@ export class LocalStorageAdapter implements StorageAdapter {
 				if (!k?.startsWith(POS_PREFIX)) continue;
 				const b = w.doc.boards[k.slice(POS_PREFIX.length)];
 				try {
-					const p = JSON.parse(localStorage.getItem(k)!) as { x: number; y: number; z: number };
-					if (b && typeof p.x === "number") b.position = p;
+					const p = JSON.parse(localStorage.getItem(k)!) as {
+						x?: unknown;
+						y?: unknown;
+						z?: unknown;
+					} | null;
+					if (
+						b &&
+						p &&
+						typeof p.x === "number" &&
+						typeof p.y === "number" &&
+						typeof p.z === "number"
+					) {
+						b.position = { x: p.x, y: p.y, z: p.z };
+					}
 				} catch {
 					// Bad row: ignored, next save rewrites it.
 				}

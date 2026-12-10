@@ -94,6 +94,7 @@ export class DocumentCard implements CardView {
 		});
 		for (const f of [this.titleEl, this.capEl]) {
 			f.addEventListener("keydown", (e) => {
+				if (e.isComposing) return;
 				if (e.key === "Enter") {
 					e.preventDefault();
 					this.ctx.events.onEditEnd(this.id);

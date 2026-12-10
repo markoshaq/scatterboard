@@ -539,7 +539,7 @@ const en = {
 	scTableRows: "Table: row above / below",
 	scTableCols: "Table: column left / right",
 	scDraw: "Draw on the board",
-	scDrawTools: "Draw: select / eraser / colour / previous colour",
+	scDrawTools: "Draw: select / eraser / color / previous color",
 	scDrawSizes: "Draw: pen size",
 	scDrawExit: "Draw: save and exit",
 };

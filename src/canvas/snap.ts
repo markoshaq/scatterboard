@@ -55,7 +55,9 @@ export function snapDelta(moving: Rect, statics: Rect[], z: number): SnapResult 
 	}
 
 	if (SNAP_TO_GRID) {
-		if (dx === 0) {
+		// Key off the guide, not dx/dy: a card snap of exactly 0 is still
+		// a card snap and must not be overridden by a nearby grid line.
+		if (!vGuide) {
 			const gx = Math.round((moving.x + dx) / GRID) * GRID;
 			const d = gx - moving.x;
 			if (Math.abs(d) <= t) {
@@ -63,7 +65,7 @@ export function snapDelta(moving: Rect, statics: Rect[], z: number): SnapResult 
 				vGuide = { at: gx, r: null };
 			}
 		}
-		if (dy === 0) {
+		if (!hGuide) {
 			const gy = Math.round((moving.y + dy) / GRID) * GRID;
 			const d = gy - moving.y;
 			if (Math.abs(d) <= t) {

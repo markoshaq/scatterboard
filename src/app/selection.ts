@@ -118,7 +118,10 @@ export class Selection {
 					: null;
 			const cur = curCard instanceof HTMLElement ? curCard.dataset.id : undefined;
 			const i = els.findIndex((c) => c.e.id === cur);
-			target = els[(i + dir + els.length) % els.length]!.e;
+			// No focused card: step in from the reading-order edge, same
+			// as present.step, instead of modulo-wrapping to len-2.
+			target =
+				els[i < 0 ? (dir === 1 ? 0 : els.length - 1) : (i + dir + els.length) % els.length]!.e;
 		}
 		const r = this.a.layer.rectOf(target);
 		if (!rectsIntersect(r, this.a.vp.viewRect())) this.a.view.centerOn(r);

@@ -1,8 +1,10 @@
-import { openToolPopup, type ToolPopup } from "../../ui/popup";
+import type { CardCtx } from "../factory";
 import { FORMULA_NAMES } from "../formula";
+import type { PopupHandle } from "../note";
 
 // What the formula autocomplete reads or mutates on the card.
 export interface FxHost {
+	ctx: CardCtx;
 	cellEls: HTMLElement[][];
 	focusedCell(): { r: number; c: number } | null;
 	pushCell(cellEl: HTMLElement): void;
@@ -12,7 +14,7 @@ export interface FxHost {
 // filtered by what the cell already starts with. Enter/click splices
 // `=NAME(` into the cell text.
 export class TableFx {
-	private fx: { pop: ToolPopup; node: HTMLElement } | null = null;
+	private fx: { pop: PopupHandle; node: HTMLElement } | null = null;
 
 	constructor(private host: FxHost) {}
 
@@ -37,7 +39,8 @@ export class TableFx {
 		const node = document.createElement("div");
 		node.className = "menu-body";
 		node.addEventListener("pointerdown", (e) => e.preventDefault());
-		const pop = openToolPopup(cellEl.getBoundingClientRect(), node);
+		const pop = this.host.ctx.events.chrome?.toolPopup(cellEl.getBoundingClientRect(), node);
+		if (!pop) return;
 		this.fx = { pop, node };
 		this.render(cellEl);
 	}

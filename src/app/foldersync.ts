@@ -173,6 +173,10 @@ export class FolderSync {
 		this.handle = h;
 		this.mirrored.clear();
 		await saveSyncDirHandle(h).catch(() => {});
+		// flush() early-returns on state "off", which is where boot and
+		// stop() leave it: mark the dir live first or the pick silently
+		// never syncs. flush re-derives denied/fail/on itself.
+		this.state = "on";
 		await this.flush();
 		if (this.state === "on") toast(t("backupDone"), "ok");
 		else if (this.state === "fail") toast(t("backupFail"), "err");

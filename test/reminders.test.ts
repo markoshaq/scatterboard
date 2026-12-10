@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { shouldNag } from "../src/app/foldersync";
 import { dueToFire } from "../src/app/reminders";
-import { shouldNag } from "../src/app/syncdir";
 import { createBoard, createTodo, emptyDoc } from "../src/state/schema";
 
 describe("due reminders and backup nudge", () => {

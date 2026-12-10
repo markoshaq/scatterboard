@@ -2,12 +2,10 @@ import { doneWithRecur } from "../state/recur";
 import type { Element, TodoDoc, TodoItem } from "../state/schema";
 import { NOTE_MAX_W, todoDoc, uid } from "../state/schema";
 import { relDue, t } from "../strings";
-import { type DuePopupHandle, type DueValue, openDuePopup } from "../ui/duepopup";
 import { ICONS } from "../ui/icons";
 import { cardBg } from "../ui/theme";
-import { openReactionsPopup } from "../ui/toolpopups";
 import type { CardCtx } from "./factory";
-import type { CardView } from "./note";
+import type { CardView, DuePopupValue, PopupHandle } from "./note";
 
 const CAL_ICON = `<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.1"><rect x="1.2" y="2" width="9.6" height="8.8" rx="1.6"/><path d="M1.2 4.6h9.6M3.8 1v2M8.2 1v2"/></svg>`;
 
@@ -31,7 +29,7 @@ export class TodoCard implements CardView {
 	private titleEl: HTMLElement;
 	private itemsEl: HTMLElement;
 	private rows = new Map<string, Row>();
-	private popup: DuePopupHandle | null = null;
+	private popup: PopupHandle | null = null;
 	private reacts: { close(): void } | null = null;
 	private pendingFocus: string | null = null;
 	private downAt = { x: 0, y: 0 };
@@ -61,6 +59,8 @@ export class TodoCard implements CardView {
 
 		this.titleEl.addEventListener("input", () => this.pushTitle());
 		this.titleEl.addEventListener("keydown", (e) => {
+			// IME composition keys belong to the input method, not the card.
+			if (e.isComposing) return;
 			if (e.key === "Enter" && e.altKey) {
 				e.preventDefault();
 				this.toggleTitle();
@@ -144,7 +144,7 @@ export class TodoCard implements CardView {
 		this.dispatch({ ...c, showTitle });
 	}
 
-	private applyDue(iid: string, v: DueValue) {
+	private applyDue(iid: string, v: DuePopupValue) {
 		const c = this.content();
 		if (!c) return;
 		const items = c.items.map((i) => {
@@ -190,15 +190,16 @@ export class TodoCard implements CardView {
 		const item = c?.items.find((i) => i.id === iid);
 		if (!row || !item) return;
 		this.popup?.close();
-		const current: DueValue = {};
+		const current: DuePopupValue = {};
 		if (item.dueAt !== undefined) current.dueAt = item.dueAt;
 		if (item.dueTime) current.hasTime = true;
 		if (item.recur) current.recur = item.recur;
-		this.popup = openDuePopup({
-			anchor: row.due,
-			current,
-			onCommit: (v) => this.applyDue(iid, v),
-		});
+		this.popup =
+			this.ctx.events.chrome?.duePopup({
+				anchor: row.due,
+				current,
+				onCommit: (v) => this.applyDue(iid, v),
+			}) ?? null;
 	}
 
 	// The row whose text field is focused, else the first item. Used by the
@@ -222,27 +223,28 @@ export class TodoCard implements CardView {
 		const item = c?.items.find((i) => i.id === iid);
 		if (!row || !item || !c) return;
 		this.reacts?.close();
-		this.reacts = openReactionsPopup(
-			row.reactBtn,
-			() => new Set(this.content()?.items.find((i) => i.id === iid)?.reactions ?? []),
-			(emoji) => {
-				const cur = this.content();
-				if (!cur) return;
-				const items = cur.items.map((i) => {
-					if (i.id !== iid) return i;
-					const has = (i.reactions ?? []).includes(emoji);
-					const next = has
-						? (i.reactions ?? []).filter((r) => r !== emoji)
-						: [...(i.reactions ?? []), emoji];
-					const out: TodoItem = { ...i };
-					if (next.length) out.reactions = next;
-					else delete out.reactions;
-					return out;
-				});
-				this.dispatch({ ...cur, items });
-				this.fitAll(items);
-			},
-		);
+		this.reacts =
+			this.ctx.events.chrome?.reactionsPopup(
+				row.reactBtn,
+				() => new Set(this.content()?.items.find((i) => i.id === iid)?.reactions ?? []),
+				(emoji) => {
+					const cur = this.content();
+					if (!cur) return;
+					const items = cur.items.map((i) => {
+						if (i.id !== iid) return i;
+						const has = (i.reactions ?? []).includes(emoji);
+						const next = has
+							? (i.reactions ?? []).filter((r) => r !== emoji)
+							: [...(i.reactions ?? []), emoji];
+						const out: TodoItem = { ...i };
+						if (next.length) out.reactions = next;
+						else delete out.reactions;
+						return out;
+					});
+					this.dispatch({ ...cur, items });
+					this.fitAll(items);
+				},
+			) ?? null;
 	}
 
 	toggleAssign(iid: string) {
@@ -258,6 +260,9 @@ export class TodoCard implements CardView {
 	}
 
 	private onItemKeydown(e: KeyboardEvent) {
+		// A composing Enter confirms the IME candidate; acting on it would
+		// splice a phantom item (or delete one on Backspace) mid-word.
+		if (e.isComposing) return;
 		const target = e.target as HTMLElement;
 		if (!target.classList.contains("todo-text")) return;
 		const rowEl = target.closest(".todo-item") as HTMLElement | null;

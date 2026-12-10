@@ -152,12 +152,14 @@ export class TableCard implements CardView, GripHost, FxHost {
 		this.titleEl.addEventListener("input", () => this.pushField("title"));
 		this.capEl.addEventListener("input", () => this.pushField("caption"));
 		this.titleEl.addEventListener("keydown", (e) => {
+			if (e.isComposing) return;
 			if (e.key === "Enter") {
 				e.preventDefault();
 				this.focusCell(0, 0, false);
 			}
 		});
 		this.capEl.addEventListener("keydown", (e) => {
+			if (e.isComposing) return;
 			if (e.key === "Enter") {
 				e.preventDefault();
 				this.ctx.events.onEditEnd(this.id);
@@ -204,6 +206,9 @@ export class TableCard implements CardView, GripHost, FxHost {
 	}
 
 	private focusCell(r: number, c: number, edit: boolean) {
+		// Moving focus kills the formula autocomplete: it was anchored to
+		// the old cell and Enter must never splice a name into a new one.
+		this.fxCtl.close();
 		this.fieldEl = null;
 		this.titleEl.contentEditable = "false";
 		this.capEl.contentEditable = "false";
@@ -220,6 +225,7 @@ export class TableCard implements CardView, GripHost, FxHost {
 	}
 
 	private focusField(field: "title" | "caption") {
+		this.fxCtl.close();
 		this.focus = null;
 		this.editingCell = false;
 		this.fieldEl = field === "title" ? this.titleEl : this.capEl;
