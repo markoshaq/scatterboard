@@ -18,16 +18,31 @@
 
 .agent-row {
 	display: flex;
-	align-items: center;
-	flex-wrap: wrap;
-	gap: 7px;
+	flex-direction: column;
+	gap: 2px;
 	padding: 7px 8px;
 	font-size: calc(12.5px * var(--ui));
 	color: var(--ink-1);
 }
 
-.agent-row .pop-label {
+.agent-row-top {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+}
+
+.agent-row-top .pop-label {
 	flex: none;
+}
+
+.agent-row-top .agent-btn {
+	margin-left: auto;
+}
+
+.agent-row-note {
+	font-size: calc(11.5px * var(--ui));
+	color: var(--ink-5);
+	padding-left: 15px;
 }
 
 .agent-dot {

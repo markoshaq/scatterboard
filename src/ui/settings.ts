@@ -181,6 +181,10 @@ export function openAgentPopup(anchor: HTMLElement, api: AgentMenuApi): ToolPopu
 		const enabled = api.flag("agent");
 		const on = api.agentStatus();
 		agentStatusRow!.textContent = "";
+		// Top line: label + dot + state on the left, action button pushed
+		// to the right. Same layout for on/off/waiting.
+		const top = document.createElement("div");
+		top.className = "agent-row-top";
 		const lab = document.createElement("span");
 		lab.className = "pop-label";
 		lab.textContent = t("setAgent");
@@ -191,11 +195,11 @@ export function openAgentPopup(anchor: HTMLElement, api: AgentMenuApi): ToolPopu
 		state.textContent = on
 			? t("agentStatusOn")
 			: enabled
-				? t("agentWaiting")
+				? t("agentStatusOn")
 				: paired
 					? t("agentPaired")
 					: t("agentOff");
-		agentStatusRow!.append(lab, dot, state);
+		top.append(lab, dot, state);
 		if (on || enabled || paired) {
 			const btn = document.createElement("button");
 			btn.type = "button";
@@ -209,7 +213,16 @@ export function openAgentPopup(anchor: HTMLElement, api: AgentMenuApi): ToolPopu
 				api.onFlag("agent", !enabled);
 				syncAgent();
 			});
-			agentStatusRow!.appendChild(btn);
+			top.appendChild(btn);
+		}
+		agentStatusRow!.appendChild(top);
+		// Second line: the waiting note only when enabled but not yet
+		// connected. Every other state fits on the top line.
+		if (enabled && !on) {
+			const note = document.createElement("div");
+			note.className = "agent-row-note";
+			note.textContent = t("agentWaiting");
+			agentStatusRow!.appendChild(note);
 		}
 		agentSetup.style.display = paired ? "none" : "";
 	};
