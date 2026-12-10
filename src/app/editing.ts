@@ -1,28 +1,28 @@
 import type { App } from "../app";
+import { TableCard } from "../cards/table";
+import { hostOf, urlTitle } from "../net/embeds";
+import type { Action } from "../state/actions";
 import {
 	boardRefOf,
 	columnTitle,
+	type Element,
 	embedDoc,
 	headingDoc,
+	type ID,
 	linkDoc,
 	swatchDoc,
-	todoDoc,
-	uid,
-	type Element,
-	type ID,
 	type TodoDoc,
 	type TypeContent,
+	todoDoc,
+	uid,
 } from "../state/schema";
-import type { Action } from "../state/actions";
-import { TableCard } from "../cards/table";
-import { editRailType } from "../ui/rail";
 import { t } from "../strings";
-import { choice } from "../ui/toast";
-import { fetchLinkPreview } from "../ui/unfurl";
-import { hostOf, urlTitle } from "../net/embeds";
-import { openLinkPopup } from "../ui/toolpopups";
+import { editRailType } from "../ui/rail";
 import { applyLink, selectionInRoot, selectionRange } from "../ui/richtext";
 import { sanitizeHtml, scrubContent } from "../ui/sanitize";
+import { choice } from "../ui/toast";
+import { openLinkPopup } from "../ui/toolpopups";
+import { fetchLinkPreview } from "../ui/unfurl";
 export class Editing {
 	constructor(private a: App) {}
 
@@ -76,7 +76,7 @@ export class Editing {
 		}
 		this.endEdit();
 		this.a.editingId = id;
-		if (!this.a.sel.has(id)) this.a.selectOnly(id);
+		if (!this.a.sel.has(id)) this.a.selection.selectOnly(id);
 		this.a.store.beginGroup();
 		try {
 			// Render first so an offscreen card mounts before beginEdit runs.
@@ -260,7 +260,7 @@ export class Editing {
 		choice(t("docOffer"), t("docOfferBtn"), () => {
 			if (this.a.lockedView()) return;
 			const live = this.a.doc.elements[el.id];
-			if (live) this.a.tools.convertToDocument(live);
+			if (live) this.a.converts.convertToDocument(live);
 		});
 	}
 

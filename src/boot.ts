@@ -1,15 +1,15 @@
 import { App } from "./app";
-import { Store } from "./state/store";
-import { EDITOR_TYPES, migrateDoc, survivingBoard, type Doc } from "./state/schema";
-import { LocalStorageAdapter, migrateStorageKeys } from "./persist/local";
 import { downloadTextFile } from "./draw/strokes";
-import { SqliteAdapter } from "./persist/sqlite";
 import { clearBlobs, purgeOrphanBlobs } from "./persist/blobs";
 import { clearExtra } from "./persist/kv";
+import { LocalStorageAdapter, migrateStorageKeys } from "./persist/local";
 import { createSnapshot, listSnapshots, snapshotBlobRefs } from "./persist/snapshots";
+import { SqliteAdapter } from "./persist/sqlite";
+import { type Doc, EDITOR_TYPES, migrateDoc, survivingBoard } from "./state/schema";
+import { Store } from "./state/store";
+import { t } from "./strings";
 import { waitForUnlock } from "./ui/lockscreen";
 import { choice, toast } from "./ui/toast";
-import { t } from "./strings";
 
 function boardIdFromHash(): string | null {
 	const m = location.hash.match(/^#\/b\/([^/?#]+)/);
@@ -122,20 +122,20 @@ export async function boot() {
 	const eid = editorIdFromHash();
 	const eel = eid ? doc.elements[eid] : undefined;
 	if (eel && doc.boards[eel.boardId] && EDITOR_TYPES.has(eel.type)) {
-		app.openBoard(eel.boardId);
+		app.routing.openBoard(eel.boardId);
 		history.pushState(null, "", location.hash);
-		app.applyRoute();
+		app.routing.applyRoute();
 	} else {
 		const requested = boardIdFromHash() ?? adapter.lastBoard();
 		const fallback = survivingBoard(doc);
 		const start = requested && doc.boards[requested] ? requested : fallback;
-		if (start) app.openBoard(start);
-		app.applyRoute();
+		if (start) app.routing.openBoard(start);
+		app.routing.applyRoute();
 	}
 
 	// Routing and save-on-hide must be wired before anything that can
 	// throw: a failed lazy import below must not orphan them.
-	window.addEventListener("hashchange", () => app.applyRoute());
+	window.addEventListener("hashchange", () => app.routing.applyRoute());
 	window.addEventListener("pagehide", () => {
 		app.reminders.dispose();
 		void app.saver.flush();
@@ -169,15 +169,15 @@ export async function boot() {
 	let consumed = false;
 	if (q.has("share")) {
 		const shared = q.get("url") ?? q.get("text") ?? q.get("title");
-		if (shared) app.fileCaptured(shared.slice(0, 4000));
+		if (shared) app.creation.fileCaptured(shared.slice(0, 4000));
 		consumed = true;
 	}
 	if (q.has("capture")) {
-		app.openShortcutCapture();
+		app.creation.openShortcutCapture();
 		consumed = true;
 	}
 	if (q.has("newboard")) {
-		app.openShortcutNewBoard();
+		app.creation.openShortcutNewBoard();
 		consumed = true;
 	}
 	if (consumed) {

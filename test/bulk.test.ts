@@ -1,11 +1,11 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from "vitest";
 import type { App } from "../src/app";
-import { Panels, trashRangeIds } from "../src/app/panels";
+import { Trash, trashRangeIds } from "../src/app/trash";
+import { createBoard, createNote, type Element, emptyDoc, type ID } from "../src/state/schema";
 import { Store } from "../src/state/store";
-import { createBoard, createNote, emptyDoc, type Element, type ID } from "../src/state/schema";
 
-// Panels against a stub App: only the members the trash bulk actions
+// Trash against a stub App: only the members the trash bulk actions
 // touch (doc, store, boardId, lockedView, selection + colour stamps).
 function makePanels(locked = false) {
 	const doc = emptyDoc();
@@ -17,11 +17,11 @@ function makePanels(locked = false) {
 		store,
 		boardId: "home",
 		lockedView: () => locked,
-		setSelection: () => {},
-		stampBoardColor: () => {},
+		selection: { setSelection: () => {} },
+		creation: { stampBoardColor: () => {} },
 		columnAt: () => null,
 	} as unknown as App;
-	return { doc, store, panels: new Panels(app) };
+	return { doc, store, panels: new Trash(app) };
 }
 
 const trash = (doc: ReturnType<typeof emptyDoc>, text: string): Element => {

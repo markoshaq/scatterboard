@@ -1,11 +1,11 @@
 import type { App } from "../app";
-import { headingDoc, type Element, type ID } from "../state/schema";
+import { resolveLine } from "../canvas/lines";
+import { elementsToPlain } from "../export/linear";
+import { copyTextToClipboard } from "../persist/blobs";
 import type { Action, ElementPatch } from "../state/actions";
 import { getClipboard, setClipboard } from "../state/clipboard";
 import { remapElements } from "../state/clone";
-import { copyTextToClipboard } from "../persist/blobs";
-import { elementsToPlain } from "../export/linear";
-import { resolveLine } from "../canvas/lines";
+import { type Element, headingDoc, type ID } from "../state/schema";
 
 export class Clipboard {
 	constructor(private a: App) {}
@@ -18,7 +18,7 @@ export class Clipboard {
 			out.set(el.id, el);
 			if (el.type === "column") for (const m of this.a.layer.members(el.id)) collect(m);
 		};
-		for (const el of this.a.selectedEls()) collect(el);
+		for (const el of this.a.selection.selectedEls()) collect(el);
 		return [...out.values()];
 	}
 
@@ -48,7 +48,7 @@ export class Clipboard {
 			actions: clones.map((el) => ({ type: "element.create" as const, el })),
 		});
 		const top = clones.filter((c) => c.parentId === null);
-		this.a.setSelection((top.length ? top : clones).map((c) => c.id));
+		this.a.selection.setSelection((top.length ? top : clones).map((c) => c.id));
 		this.a.editing.offerSyncCopies(
 			src
 				.map((s) => ({ src: s, clone: this.a.doc.elements[idMap.get(s.id)!]! }))
@@ -91,7 +91,7 @@ export class Clipboard {
 			actions: clones.map((el) => ({ type: "element.create" as const, el })),
 		});
 		const top = clones.filter((c) => c.parentId === null);
-		this.a.setSelection((top.length ? top : clones).map((c) => c.id));
+		this.a.selection.setSelection((top.length ? top : clones).map((c) => c.id));
 		this.a.editing.offerSyncCopies(
 			src
 				.map((s) => ({ src: s, clone: this.a.doc.elements[idMap.get(s.id)!]! }))
@@ -106,7 +106,7 @@ export class Clipboard {
 		if (!src || !this.a.sel.size || this.a.lockedView()) return;
 		const labels = src.labels.filter((l) => this.a.doc.labels[l]?.boardId === this.a.boardId);
 		const srcHeading = headingDoc(src);
-		const actions: Action[] = this.a.selectedEls().map((e) => {
+		const actions: Action[] = this.a.selection.selectedEls().map((e) => {
 			const patch: ElementPatch = {
 				color: src.color,
 				// Line labels render nowhere; don't write dead data.
@@ -150,7 +150,7 @@ export class Clipboard {
 			// member clone does not jump to its stale stored x/y mid-drag.
 			origins.set(id, this.a.cardOrigin(id));
 		}
-		this.a.setSelection(newIds);
+		this.a.selection.setSelection(newIds);
 		return { ids: newIds, origins };
 	}
 }

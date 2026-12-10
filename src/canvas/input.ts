@@ -192,7 +192,7 @@ function onDown(e: PointerEvent, app: App) {
 	// win over whatever card happens to be underneath too.
 	const hit = app.lineHit(app.boardPoint(e));
 	if (hit?.kind === "end" && hit.which) {
-		app.gestures.startEndpointGesture(hit.id, hit.which, e);
+		app.linegestures.startEndpointGesture(hit.id, hit.which, e);
 		return;
 	}
 
@@ -210,7 +210,7 @@ function onCardDown(e: PointerEvent, app: App, cardId: ID) {
 	if ((e.metaKey || e.ctrlKey) && e.altKey) {
 		const card = app.doc.elements[cardId];
 		const ref = card ? boardRefOf(card) : null;
-		if (ref) window.open(app.boardUrl(ref), "_blank", "width=1280,height=840,noopener");
+		if (ref) window.open(app.routing.boardUrl(ref), "_blank", "width=1280,height=840,noopener");
 		return;
 	}
 	startElementDrag(e, app, cardId);
@@ -221,7 +221,7 @@ function onCardDown(e: PointerEvent, app: App, cardId: ID) {
 export function startElementDrag(e: PointerEvent, app: App, cardId: ID) {
 	const wasSelected = app.sel.has(cardId);
 	if (e.shiftKey) {
-		app.toggleSelect(cardId);
+		app.selection.toggleSelect(cardId);
 		return;
 	}
 	// Touch: a finger that starts moving pans the board; it never drags
@@ -243,7 +243,7 @@ export function startElementDrag(e: PointerEvent, app: App, cardId: ID) {
 		const done = (ev: PointerEvent) => {
 			if (ev.pointerId !== pid) return;
 			cleanup();
-			if (ev.type === "pointerup") app.selectOnly(cardId);
+			if (ev.type === "pointerup") app.selection.selectOnly(cardId);
 		};
 		const cleanup = () => {
 			untrack();
@@ -257,7 +257,7 @@ export function startElementDrag(e: PointerEvent, app: App, cardId: ID) {
 		window.addEventListener("pointercancel", done);
 		return;
 	}
-	if (!wasSelected) app.selectOnly(cardId);
+	if (!wasSelected) app.selection.selectOnly(cardId);
 
 	let dragIds = [...app.sel].filter((id) => {
 		const el = app.doc.elements[id];
@@ -320,7 +320,7 @@ export function startElementDrag(e: PointerEvent, app: App, cardId: ID) {
 		if (moved) app.gestures.endDrag(ev);
 		if (grouped) app.store.endGroup("move");
 		if (!moved && wasSelected) {
-			if (app.sel.size > 1) app.selectOnly(cardId);
+			if (app.sel.size > 1) app.selection.selectOnly(cardId);
 			else if (
 				app.clickEdits(cardId) &&
 				!(ev.target as HTMLElement).closest?.("[data-noclick], a[href]")
@@ -339,14 +339,14 @@ export function startElementDrag(e: PointerEvent, app: App, cardId: ID) {
 function onBackgroundDown(e: PointerEvent, app: App, hit: LineHit | null) {
 	const pt = app.boardPoint(e);
 	if (hit?.kind === "end" && hit.which) {
-		app.gestures.startEndpointGesture(hit.id, hit.which, e);
+		app.linegestures.startEndpointGesture(hit.id, hit.which, e);
 		return;
 	}
 	if (hit?.kind === "body") {
-		if (e.shiftKey) app.toggleSelect(hit.id);
+		if (e.shiftKey) app.selection.toggleSelect(hit.id);
 		else {
-			app.selectOnly(hit.id);
-			app.gestures.startLineDrag(hit.id, e);
+			app.selection.selectOnly(hit.id);
+			app.linegestures.startLineDrag(hit.id, e);
 		}
 		return;
 	}
@@ -363,13 +363,13 @@ function onBackgroundDown(e: PointerEvent, app: App, hit: LineHit | null) {
 		let marquee = false;
 		const longPress = window.setTimeout(() => {
 			marquee = true;
-			app.setMarquee({ x1: pt.x, y1: pt.y, x2: pt.x, y2: pt.y });
+			app.selection.setMarquee({ x1: pt.x, y1: pt.y, x2: pt.x, y2: pt.y });
 		}, 500);
 		const move = (ev: PointerEvent) => {
 			if (ev.pointerId !== pid || guard.lost(ev)) return;
 			if (marquee) {
 				const cur = app.boardPoint(ev);
-				app.setMarquee({ x1: pt.x, y1: pt.y, x2: cur.x, y2: cur.y });
+				app.selection.setMarquee({ x1: pt.x, y1: pt.y, x2: cur.x, y2: cur.y });
 				return;
 			}
 			if (Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) < DRAG_SLOP + 5) return;
@@ -383,11 +383,11 @@ function onBackgroundDown(e: PointerEvent, app: App, hit: LineHit | null) {
 			window.clearTimeout(longPress);
 			cleanup();
 			if (marquee) {
-				if (ev.type === "pointerup") app.marqueeSelect(false);
-				app.setMarquee(null);
+				if (ev.type === "pointerup") app.selection.marqueeSelect(false);
+				app.selection.setMarquee(null);
 				return;
 			}
-			if (!panned && ev.type === "pointerup") app.clearSelection();
+			if (!panned && ev.type === "pointerup") app.selection.clearSelection();
 		};
 		const cleanup = () => {
 			untrack();
@@ -411,7 +411,7 @@ function onBackgroundDown(e: PointerEvent, app: App, hit: LineHit | null) {
 		if (!moved && Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) < DRAG_SLOP) return;
 		moved = true;
 		const cur = app.boardPoint(ev);
-		app.setMarquee({ x1: start.x, y1: start.y, x2: cur.x, y2: cur.y });
+		app.selection.setMarquee({ x1: start.x, y1: start.y, x2: cur.x, y2: cur.y });
 	};
 	const cleanup = () => {
 		untrack();
@@ -423,17 +423,17 @@ function onBackgroundDown(e: PointerEvent, app: App, hit: LineHit | null) {
 	const cancel = (ev: PointerEvent) => {
 		if (ev.pointerId !== pid) return;
 		cleanup();
-		app.setMarquee(null);
+		app.selection.setMarquee(null);
 	};
 	const up = (ev: PointerEvent) => {
 		if (ev.pointerId !== pid) return;
 		cleanup();
 		if (moved) {
-			app.marqueeSelect(ev.shiftKey);
+			app.selection.marqueeSelect(ev.shiftKey);
 		} else {
-			app.clearSelection();
+			app.selection.clearSelection();
 		}
-		app.setMarquee(null);
+		app.selection.setMarquee(null);
 	};
 	window.addEventListener("pointermove", move);
 	window.addEventListener("pointerup", up);
@@ -446,7 +446,7 @@ function onDblClick(e: MouseEvent, app: App) {
 	const cardId = app.cardIdAt(e as PointerEvent);
 	if (cardId) {
 		if (app.editingId === cardId) return;
-		app.cardDblClick(cardId, e);
+		app.routing.cardDblClick(cardId, e);
 		return;
 	}
 	if ((e.target as HTMLElement).closest(".card")) return;
@@ -456,7 +456,7 @@ function onDblClick(e: MouseEvent, app: App) {
 		app.overlays.startLabelEdit(hit.id);
 		return;
 	}
-	app.createNoteAt(p.x, p.y, { x: e.clientX, y: e.clientY });
+	app.creation.createNoteAt(p.x, p.y, { x: e.clientX, y: e.clientY });
 }
 
 // A wheel over a scrollable surface inside a card (comment threads)

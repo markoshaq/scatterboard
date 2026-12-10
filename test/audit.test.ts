@@ -2,22 +2,22 @@
 // Audit repros: each test exercises a defect found in the deep pass.
 // They now assert the fixed behaviour.
 import { describe, expect, it } from "vitest";
+import { type AgentHost, createAgentApi } from "../src/agent/api";
+import { AgentError } from "../src/agent/validate";
+import type { App } from "../src/app";
+import { Converts } from "../src/app/converts";
+import { Viewport } from "../src/canvas/viewport";
 import type { Action } from "../src/state/actions";
-import { Store } from "../src/state/store";
 import {
 	createBoard,
 	createColumn,
 	createComment,
 	createNote,
-	emptyDoc,
 	type Element,
+	emptyDoc,
 	type ID,
 } from "../src/state/schema";
-import { Viewport } from "../src/canvas/viewport";
-import { createAgentApi, type AgentHost } from "../src/agent/api";
-import { AgentError } from "../src/agent/validate";
-import { RailTools } from "../src/app/tools";
-import type { App } from "../src/app";
+import { Store } from "../src/state/store";
 
 function harness() {
 	const doc = emptyDoc();
@@ -33,13 +33,17 @@ function harness() {
 		agentConnected: false,
 		doc,
 		lockedView: () => state.locked,
-		openBoard: (id) => {
-			host.boardId = id;
+		routing: {
+			openBoard: (id: ID) => {
+				host.boardId = id;
+			},
 		},
 		sel,
-		setSelection: (ids) => {
-			sel.clear();
-			for (const i of ids) sel.add(i);
+		selection: {
+			setSelection: (ids: Iterable<ID>) => {
+				sel.clear();
+				for (const i of ids) sel.add(i);
+			},
 		},
 		deletion: {
 			deleteSelection: () => {
@@ -55,11 +59,11 @@ function harness() {
 				sel.clear();
 			},
 		},
-		stampBoardColor: () => {},
+		creation: { stampBoardColor: () => {} },
 		saver: { scheduleSave: () => {}, flush: async () => {} },
 		editing: { endEdit: () => {} },
 		layer: { rectOf: (el: Element) => ({ x: el.x, y: el.y, w: el.w ?? 240, h: 80 }) },
-		panels: { deleteBoardCascade: () => {} },
+		boards: { deleteBoardCascade: () => {} },
 		settings: { applyPrefs: () => {} },
 		exporter: {
 			snapshotPng: async () => null,
@@ -299,7 +303,7 @@ describe("convertColumn", () => {
 			},
 			requestRender: () => {},
 		};
-		new RailTools(app as unknown as App).convertColumn(col);
+		new Converts(app as unknown as App).convertColumn(col);
 
 		const child = Object.values(doc.boards).find((b) => b.id !== "home")!;
 		expect(doc.elements[member.id]!.boardId).toBe(child.id);

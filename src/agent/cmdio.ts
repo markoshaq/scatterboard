@@ -1,16 +1,18 @@
+import { autoTitled } from "../app/editing";
+import { exportBoard as exportBoardJson, importActions, parseBoardExport } from "../export/boardio";
+import { boardItems, toMarkdown, toPlain, toWordHtml } from "../export/linear";
 import {
 	createFile,
 	createImage,
+	type Element,
 	embedDoc,
 	linkDoc,
 	survivingBoard,
 	tableDoc,
 	uid,
-	type Element,
 } from "../state/schema";
-import { exportBoard as exportBoardJson, importActions, parseBoardExport } from "../export/boardio";
-import { boardItems, toMarkdown, toPlain, toWordHtml } from "../export/linear";
-import { autoTitled } from "../app/editing";
+import { mergeContent } from "./build";
+import type { CmdCtx } from "./cmdctx";
 import {
 	fail,
 	vBoardId,
@@ -24,8 +26,6 @@ import {
 	vStr,
 	vStrOpt,
 } from "./validate";
-import { mergeContent } from "./build";
-import type { CmdCtx } from "./cmdctx";
 
 const EXPORT_FORMATS = new Set(["png", "pdf", "md", "txt", "doc", "json", "zip", "csv"]);
 
@@ -126,10 +126,10 @@ export function upload({ app, doc, dispatch, guard, requireBoard }: CmdCtx, para
 		if (!doc().boards[boardId]) fail("not_found", `no board ${boardId}`);
 		el.parentId =
 			parentId !== null && doc().elements[parentId]?.boardId === boardId ? parentId : null;
-		app.stampBoardColor(el);
+		app.creation.stampBoardColor(el);
 		if (caption !== undefined) el.content = mergeContent(doc(), el, { caption }).content;
 		dispatch({ type: "element.create", el });
-		app.setSelection([el.id]);
+		app.selection.setSelection([el.id]);
 		return { id: el.id, type: el.type };
 	};
 }
@@ -153,7 +153,7 @@ export function exportBoard({ app, doc, requireBoard }: CmdCtx, params: unknown)
 		if (format === "pdf") {
 			const scale = hi ? 2 : 1;
 			const prev = app.boardId;
-			if (bid !== prev) app.openBoard(bid);
+			if (bid !== prev) app.routing.openBoard(bid);
 			try {
 				const cv = await app.exporter.boardRaster(scale);
 				const { toBlob } = await import("../export/boardpng");
@@ -173,7 +173,8 @@ export function exportBoard({ app, doc, requireBoard }: CmdCtx, params: unknown)
 				// The raster needed the target board open; leave the user
 				// on the board they were actually looking at. A board the
 				// agent opened since is left alone.
-				if (prev && prev !== bid && doc().boards[prev] && app.boardId === bid) app.openBoard(prev);
+				if (prev && prev !== bid && doc().boards[prev] && app.boardId === bid)
+					app.routing.openBoard(prev);
 			}
 		}
 		if (format === "md" || format === "txt" || format === "doc") {
@@ -230,7 +231,7 @@ export function importBoard({ app, doc, dispatch, guard }: CmdCtx, params: unkno
 		const res = parsed && host ? importActions(doc(), parsed, host) : null;
 		if (!res) fail("bad_payload", "data is not a board export, or no host board exists");
 		dispatch({ type: "batch", actions: res.actions });
-		app.openBoard(res.boardId);
+		app.routing.openBoard(res.boardId);
 		return { boardId: res.boardId };
 	};
 }

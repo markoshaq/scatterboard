@@ -50,6 +50,9 @@ calls; fully offline.
     ingest) and optional `strokes` in that natural space; crop/rotate/
     flip, background removal and replace bake a NEW blob and drop
     strokes (replace/crop) or keep them (background, same dims).
+  - `sane.ts`: import/dispatch content validation, `isSafeUrl`,
+    `CONTENT_KEY`, `saneContent` (per-type shape check, one key
+    matching the element type).
   - `actions.ts`: typed Action union + `applyAction` auto-inverse.
     `ElementPatch`/`BoardPatch` allow explicit `undefined` to clear
     optional fields.
@@ -252,7 +255,8 @@ calls; fully offline.
   copy-forward from pre-rename installs. `scatterboard:lang` and
   `scatterboard:theme` mirror explicit prefs so boot can resolve
   them synchronously; unset means follow the browser/OS.
-- `src/app.ts`: wiring: selection, drag gestures entry points, canvas
+- `src/app.ts`: wiring: selection state (`sel`/`filterIds`), drag
+  gestures entry points, canvas
   overlays (chips/pins/label pills/connect handle), render loop,
   autosave. Two screen-space helpers sit in `.viewport` beside the
   canvases: `.board-empty` (shown while a board has no cards) and a
@@ -261,13 +265,25 @@ calls; fully offline.
   Collaborators live in `src/app/`: `editing.ts` (edit
   sessions, text commits, sync groups, helper offers, link/embed
   enrich), `deletion.ts` (delete cascade/detach/sweep policy +
-  deleteSelection), `comments.ts` (comment thread ops),
-  `tools.ts` (rail tool dispatch + card ops incl. converts),
-  `panels.ts` (side panels: unsorted/trash/search/boards/due incl.
-  unsorted sort, trash restore-all + bulk check/restore/delete with
-  the slim action bar, board ops, icons, templates,
-  route filters, crumb jump menu), `gestures.ts` (drag/drop, trash +
-  column drop hints, resize, pan, overlap push), `export.ts` (PNG/PDF/
+  deleteSelection), `comments.ts` (comment threads + addCommentTo),
+  `tools.ts` (rail tool dispatch table + context menu + More/cell
+  menu builders; the ops they dispatch onto live in `cardops.ts`,
+  `converts.ts`, `labels.ts`, `boards.ts`),
+  `panels.ts` (panel chrome + lifecycle, unsorted/search/due
+  panels, unsorted sort, route filters, jump-to-hit, row widgets),
+  `trash.ts` (trash restore/delete ops single+all+bulk, bulk
+  selection + action bar, day-grouped row render),
+  `boards.ts` (board tree rows/collapse/crumb jump menu, cascade
+  delete, project + board-card placement, shortcuts, templates,
+  icons), `labels.ts` (label + reaction ops over the selection),
+  `cardops.ts` (lock/z-order/align/distribute/connect, line
+  markers/dash/weight/route, swatch value + link/embed preview
+  toggles), `converts.ts` (column->board, note<->document,
+  annotation->sketch, annotation SVG download),
+  `gestures.ts` (card drag/drop, member reorder, trash + column
+  drop hints, resize, pan, overlap push, pointer tracking),
+  `linegestures.ts` (line body/endpoint drags + connect handle;
+  shares Gestures.trackGesture), `export.ts` (PNG/PDF/
   linear/zip/JSON export + import + selection raster to clipboard),
   `syncdir.ts` (FolderSync: stored directory handle, post-save mirror
   write, boot-time newer-backup restore offer, backup-reminder nag),
@@ -285,14 +301,23 @@ calls; fully offline.
   `ingest.ts` (file picker/drop ingest, columnAt, image replace +
   crop-to-grid, pasteExternal + link repoint), `clipboard.ts`
   (copy/cut/paste, pasteStyles, duplicate, cloneForDrag),
-  `commands.ts` (declarative Cmd+K command registry + fuzzyScore).
+  `commands.ts` (declarative Cmd+K command registry + fuzzyScore),
+  `selection.ts` (selectOnly/toggleSelect/setSelection/clearSelection/
+  selectAll/marqueeSelect, selectedEls/movableCards, stepCard/nudge
+  keyboard nav, marquee state), `view.ts` (applyTransform,
+  fitView/fitSelection/fitInsets, viewCenter, centerOn, toggleGrid),
+  `creation.ts` (stampBoardColor, createNoteAt/createFromRail/
+  chainCreate, quick-capture popup, AUTO_EDIT_TYPES),
+  `routing.ts` (hash routing: openBoard/applyRoute, element editor +
+  board draw mode mount/exit, crumbs/navUp/cardDblClick, boardUrl,
+  overlay state).
   Collaborators reach App internals via
   an `App` back-reference; outside callers (shortcuts, canvas input,
   agent, boot) call collaborators directly (`app.panels.openSearch()`,
-  `app.gestures.startPan(e)`, ...) instead of through App shims, and
-  App keeps only its own concerns: selection, render loop, routing,
-  viewport, creation, and the central `lockedView`/`scheduleSave`
-  gates.
+  `app.gestures.startPan(e)`, `app.routing.openBoard(id)`, ...) instead
+  of through App shims, and App keeps only its own concerns: selection
+  state, the viewport transform, the render loop, and the central
+  `lockedView`/`scheduleSave` gates.
 - `src/main.ts` + `src/boot.ts`: entry. main.ts loads the boot locale
   (`strings.loadLang`) before importing boot so module-level label
   tables capture the right strings, then registers `sw.js` in prod
@@ -331,7 +356,7 @@ calls; fully offline.
   commands a `?do=` link may run unconfirmed; anything else asks via a
   toast choice. Link/embed urls are scheme-checked (`isSafeUrl`),
   dispatch content is shape-checked per type (`saneContent` in
-  schema.ts, shared with boardio import), create ids may not collide,
+  state/sane.ts, shared with boardio import), create ids may not collide,
   and column parents must live on the element's board. `build.ts`
   turns the friendly create/patch props into elements
   (`mergeContent`/`buildElement`); `vaction.ts` validates raw dispatch

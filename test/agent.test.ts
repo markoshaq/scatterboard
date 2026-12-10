@@ -1,21 +1,21 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from "vitest";
+import { type AgentHost, createAgentApi, parseCommand } from "../src/agent/api";
+import { parseCommandUrl, runCommandUrl } from "../src/agent/cmdurl";
+import { AgentError } from "../src/agent/validate";
+import { Viewport } from "../src/canvas/viewport";
 import type { Action } from "../src/state/actions";
-import { Store } from "../src/state/store";
 import {
 	createBoard,
 	createNote,
+	type Element,
 	emptyDoc,
+	type ID,
 	lineDoc,
 	noteText,
 	UNSORTED,
-	type Element,
-	type ID,
 } from "../src/state/schema";
-import { Viewport } from "../src/canvas/viewport";
-import { createAgentApi, parseCommand, type AgentHost } from "../src/agent/api";
-import { parseCommandUrl, runCommandUrl } from "../src/agent/cmdurl";
-import { AgentError } from "../src/agent/validate";
+import { Store } from "../src/state/store";
 
 function harness() {
 	const doc = emptyDoc();
@@ -32,13 +32,17 @@ function harness() {
 		agentConnected: false,
 		doc,
 		lockedView: () => state.locked,
-		openBoard: (id) => {
-			host.boardId = id;
+		routing: {
+			openBoard: (id: ID) => {
+				host.boardId = id;
+			},
 		},
 		sel,
-		setSelection: (ids) => {
-			sel.clear();
-			for (const i of ids) sel.add(i);
+		selection: {
+			setSelection: (ids: Iterable<ID>) => {
+				sel.clear();
+				for (const i of ids) sel.add(i);
+			},
 		},
 		deletion: {
 			deleteSelection: () => {
@@ -54,14 +58,14 @@ function harness() {
 				sel.clear();
 			},
 		},
-		stampBoardColor: () => {},
+		creation: { stampBoardColor: () => {} },
 		saver: {
 			scheduleSave: () => {},
 			flush: async () => {},
 		},
 		editing: { endEdit: () => {} },
 		layer: { rectOf: (el: Element) => ({ x: el.x, y: el.y, w: el.w ?? 240, h: 80 }) },
-		panels: {
+		boards: {
 			deleteBoardCascade: (id) => {
 				const actions: Action[] = [];
 				const visit = (bid: ID) => {

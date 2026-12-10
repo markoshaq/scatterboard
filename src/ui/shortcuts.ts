@@ -71,7 +71,7 @@ export function attachShortcuts(app: App) {
 				app.present.exit();
 			} else if (e.key === "Enter" && meta && app.editingId) {
 				e.preventDefault();
-				app.chainCreate();
+				app.creation.chainCreate();
 			}
 			return;
 		}
@@ -93,12 +93,12 @@ export function attachShortcuts(app: App) {
 			const k = e.key.toLowerCase();
 			if (e.shiftKey && e.key === "ArrowUp") {
 				e.preventDefault();
-				app.tools.zOrder("front");
+				app.cardops.zOrder("front");
 				return;
 			}
 			if (e.shiftKey && e.key === "ArrowDown") {
 				e.preventDefault();
-				app.tools.zOrder("back");
+				app.cardops.zOrder("back");
 				return;
 			}
 			if (k === "x") {
@@ -131,7 +131,7 @@ export function attachShortcuts(app: App) {
 			}
 			if (k === "a") {
 				e.preventDefault();
-				app.selectAll();
+				app.selection.selectAll();
 				return;
 			}
 			if (e.shiftKey && k === "d") {
@@ -151,7 +151,7 @@ export function attachShortcuts(app: App) {
 			}
 			if (k === "u") {
 				e.preventDefault();
-				app.navUp();
+				app.routing.navUp();
 				return;
 			}
 			if (k === "f") {
@@ -189,7 +189,7 @@ export function attachShortcuts(app: App) {
 
 		if (e.shiftKey && e.code === "KeyD") {
 			e.preventDefault();
-			app.enterDrawMode();
+			app.routing.enterDrawMode();
 			return;
 		}
 
@@ -200,7 +200,7 @@ export function attachShortcuts(app: App) {
 		if (!app.editingId && cardEl) {
 			if (e.key === "Tab") {
 				e.preventDefault();
-				app.stepCard(e.shiftKey ? -1 : 1);
+				app.selection.stepCard(e.shiftKey ? -1 : 1);
 				return;
 			}
 			if (
@@ -224,12 +224,12 @@ export function attachShortcuts(app: App) {
 			case "Escape":
 				// Exiting presentation wins over deselect.
 				if (app.presenting) app.present.exit();
-				else app.clearSelection();
+				else app.selection.clearSelection();
 				break;
 			case "z":
 			case "Z":
-				if (app.sel.size) app.fitSelection();
-				else app.fitView();
+				if (app.sel.size) app.view.fitSelection();
+				else app.view.fitView();
 				break;
 			case "i":
 			case "I":
@@ -242,22 +242,22 @@ export function attachShortcuts(app: App) {
 			case "ArrowLeft":
 				e.preventDefault();
 				if (app.presenting && !e.shiftKey) app.present.step(-1);
-				else app.nudge(e.shiftKey ? -10 : -1, 0);
+				else app.selection.nudge(e.shiftKey ? -10 : -1, 0);
 				break;
 			case "ArrowRight":
 				e.preventDefault();
 				if (app.presenting && !e.shiftKey) app.present.step(1);
-				else app.nudge(e.shiftKey ? 10 : 1, 0);
+				else app.selection.nudge(e.shiftKey ? 10 : 1, 0);
 				break;
 			case "ArrowUp":
 				e.preventDefault();
 				if (app.presenting && !e.shiftKey) app.present.step(-1);
-				else app.nudge(0, e.shiftKey ? -10 : -1);
+				else app.selection.nudge(0, e.shiftKey ? -10 : -1);
 				break;
 			case "ArrowDown":
 				e.preventDefault();
 				if (app.presenting && !e.shiftKey) app.present.step(1);
-				else app.nudge(0, e.shiftKey ? 10 : 1);
+				else app.selection.nudge(0, e.shiftKey ? 10 : 1);
 				break;
 		}
 	});

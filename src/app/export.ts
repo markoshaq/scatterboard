@@ -1,27 +1,28 @@
 import type { App } from "../app";
+import { unionRect } from "../canvas/hit";
+import { type Rect, Viewport } from "../canvas/viewport";
+import { CardsLayer } from "../cards/layer";
+import type { CardEvents } from "../cards/note";
+import { downloadTextFile } from "../draw/strokes";
+import { exportBoard, importActions, parseBoardExport } from "../export/boardio";
+import type { FallbackCard, ShotSpec } from "../export/boardpng";
+import { dedupFileName, downloadBlob, slugFileName } from "../export/download";
+import { boardItems, toMarkdown, toPlain, toWordHtml } from "../export/linear";
+import { openExportMenu } from "../export/menu";
+import type { ZipEntry } from "../export/zip";
+import { getBlob } from "../persist/blobs";
 import {
 	blobRefOf,
+	type Element,
+	type ID,
 	lineDoc,
 	survivingBoard,
 	UNSORTED,
-	type Element,
-	type ID,
 } from "../state/schema";
-import { getBlob } from "../persist/blobs";
-import { Viewport, type Rect } from "../canvas/viewport";
-import { CardsLayer } from "../cards/layer";
-import type { CardEvents } from "../cards/note";
-import { busy, toast } from "../ui/toast";
-import { unionRect } from "../canvas/hit";
 import { t } from "../strings";
 import { ChipsLayer } from "../ui/chips";
-import { downloadTextFile } from "../draw/strokes";
-import { openExportMenu } from "../export/menu";
-import { dedupFileName, downloadBlob, slugFileName } from "../export/download";
-import type { ZipEntry } from "../export/zip";
-import type { FallbackCard, ShotSpec } from "../export/boardpng";
-import { exportBoard, importActions, parseBoardExport } from "../export/boardio";
-import { boardItems, toMarkdown, toPlain, toWordHtml } from "../export/linear";
+import { busy, toast } from "../ui/toast";
+
 // Card events for the offscreen CardsLayer used by board raster export:
 // real handlers all reach back into the live layer/app, so exports use
 // silent stubs instead.
@@ -247,7 +248,7 @@ export class BoardExport {
 	// Shared raster path for the Export menu and the agent snapshot
 	// command: opens the board first when the caller targets another one.
 	async snapshotPng(boardId?: ID, region?: Rect, scale = 2): Promise<Blob | null> {
-		if (boardId && boardId !== this.a.boardId) this.a.openBoard(boardId);
+		if (boardId && boardId !== this.a.boardId) this.a.routing.openBoard(boardId);
 		// openBoard no-ops on a missing id: without this check the raster
 		// would silently shoot the board already open.
 		if (boardId && this.a.boardId !== boardId) return null;
@@ -430,7 +431,7 @@ export class BoardExport {
 						return;
 					}
 					this.a.store.dispatch({ type: "batch", actions: res.actions });
-					this.a.openBoard(res.boardId);
+					this.a.routing.openBoard(res.boardId);
 					toast(t("exImportDone"), "ok");
 				} catch {
 					toast(t("exImportFail"), "err");

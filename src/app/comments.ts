@@ -1,11 +1,30 @@
 import type { App } from "../app";
-import { commentDoc, uid, type ID } from "../state/schema";
 import { openThreadPopup } from "../cards/comment";
+import { commentDoc, createComment, type ID, uid } from "../state/schema";
 
 // Comment thread mutation surface: the pin/card popup plus the
 // per-element add/edit/delete patches and the unread-seen bookkeeping.
 export class Comments {
 	constructor(private a: App) {}
+
+	// Add-comment tool: spawn an anchored comment card off the target's
+	// right edge and open its thread immediately.
+	addCommentTo(cardId: ID, anchorOverride?: HTMLElement) {
+		const anchor = this.a.doc.elements[cardId];
+		if (!anchor || !this.a.boardId) return;
+		const r = this.a.layer.rectOf(anchor);
+		const el = createComment(
+			this.a.doc,
+			this.a.boardId,
+			Math.round(r.x + r.w + 24),
+			Math.round(r.y),
+			cardId,
+		);
+		this.a.store.dispatch({ type: "element.create", el });
+		this.a.selection.selectOnly(el.id);
+		const s = this.a.vp.toScreen(r.x + r.w, r.y);
+		this.openThread(el.id, anchorOverride ?? new DOMRect(s.x - 12, s.y - 12, 24, 24));
+	}
 
 	openThread(id: ID, anchor: HTMLElement | DOMRect) {
 		const el = this.a.doc.elements[id];

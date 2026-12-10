@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from "vitest";
-import { crumbJumpLists } from "../src/app/panels";
+import { crumbJumpLists } from "../src/app/boards";
 import type { Board, Doc, ID } from "../src/state/schema";
 
 const board = (id: string, parentId: string | null, modifiedAt = 0): Board => ({

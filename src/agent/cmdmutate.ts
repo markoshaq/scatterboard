@@ -1,20 +1,20 @@
 import type { Action, ElementPatch } from "../state/actions";
-import { createLine, nextZ, type Element, type ElementType } from "../state/schema";
+import { createLine, type Element, type ElementType, nextZ } from "../state/schema";
 import { buildElement, mergeContent } from "./build";
+import type { CmdCtx } from "./cmdctx";
 import { ELEMENT_TYPES, scrubMove } from "./vaction";
 import {
+	type Dict,
 	fail,
 	vBoardId,
-	vElId,
 	vElementPatch,
+	vElId,
 	vId,
 	vNoParentCycle,
 	vNumOpt,
 	vObj,
 	vStr,
-	type Dict,
 } from "./validate";
-import type { CmdCtx } from "./cmdctx";
 
 // Per-type friendly content prop names accepted by create/patch.
 const TYPE_PROPS: Record<string, Set<string>> = {
@@ -143,7 +143,7 @@ export function remove({ app, doc, guard }: CmdCtx, params: unknown) {
 	return () => {
 		guard();
 		if (!doc().elements[id]) fail("not_found", `no element ${id}`);
-		app.setSelection([id]);
+		app.selection.setSelection([id]);
 		app.deletion.deleteSelection();
 		return { ok: true };
 	};
@@ -207,7 +207,7 @@ export function removeBoard({ app, doc, guard }: CmdCtx, params: unknown) {
 	return () => {
 		guard();
 		if (!doc().boards[id]) fail("not_found", `no board ${id}`);
-		app.panels.deleteBoardCascade(id);
+		app.boards.deleteBoardCascade(id);
 		return { ok: true };
 	};
 }
@@ -250,7 +250,7 @@ export function restore({ app, doc, dispatch, guard }: CmdCtx, params: unknown) 
 		}
 		el.labels = el.labels.filter((l) => doc().labels[l]?.boardId === boardId);
 		if (boardId !== entry.el.boardId) delete el.syncGroup;
-		app.stampBoardColor(el);
+		app.creation.stampBoardColor(el);
 		dispatch({
 			type: "batch",
 			actions: [
@@ -258,7 +258,7 @@ export function restore({ app, doc, dispatch, guard }: CmdCtx, params: unknown) 
 				{ type: "trash.remove", id },
 			],
 		});
-		app.setSelection([el.id]);
+		app.selection.setSelection([el.id]);
 		return { id: el.id };
 	};
 }

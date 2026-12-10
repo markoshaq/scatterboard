@@ -1,7 +1,7 @@
-import type { Viewport, Rect } from "../canvas/viewport";
+import type { Rect, Viewport } from "../canvas/viewport";
 import type { Prefs } from "../persist/storage";
-import type { Store } from "../state/store";
 import type { Doc, Element, ID, PresentOpts } from "../state/schema";
+import type { Store } from "../state/store";
 
 // The slice of App the command surface needs; tests stub it, App
 // satisfies it structurally. Collaborator-owned operations name the
@@ -14,15 +14,15 @@ export interface AgentHost {
 	agentConnected: boolean;
 	doc: Doc;
 	lockedView(): boolean;
-	openBoard(id: ID): void;
+	routing: { openBoard(id: ID, filterQuery?: string): void };
 	sel: ReadonlySet<ID>;
-	setSelection(ids: Iterable<ID>): void;
+	selection: { setSelection(ids: Iterable<ID>): void };
 	deletion: { deleteSelection(): void };
-	stampBoardColor(el: Element): void;
+	creation: { stampBoardColor(el: Element): void };
 	saver: { scheduleSave(): void; flush(): Promise<void> };
 	editing: { endEdit(): void };
 	layer: { rectOf(el: Element): Rect };
-	panels: { deleteBoardCascade(id: ID): void };
+	boards: { deleteBoardCascade(id: ID): void };
 	settings: { applyPrefs(): void };
 	exporter: {
 		snapshotPng(boardId?: ID, region?: Rect, scale?: number): Promise<Blob | null>;

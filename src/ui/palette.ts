@@ -1,12 +1,20 @@
 import type { App } from "../app";
-import { COMMANDS, fuzzyScore, type Command } from "../app/commands";
+import { COMMANDS, type Command, fuzzyScore } from "../app/commands";
 import type { Board, Doc, ID } from "../state/schema";
 import { t } from "../strings";
 import { mountBoardIcon } from "./boardicons";
 import { ICONS } from "./icons";
-import { closeToolPopup, cycleKeys, focusBack, outro, popDismiss, pushDismiss, sheetGrab } from "./popup";
+import {
+	closeToolPopup,
+	cycleKeys,
+	focusBack,
+	outro,
+	popDismiss,
+	pushDismiss,
+	sheetGrab,
+} from "./popup";
+import { type SearchHit, searchDoc } from "./search";
 import { kbd } from "./shortcutpanel";
-import { searchDoc, type SearchHit } from "./search";
 import { mobileShell } from "./util";
 
 // A palette result: anything a row can run, plus how it renders.
@@ -48,7 +56,7 @@ function boardRow(app: App, b: Board): PalRow {
 		icon: ICONS.board,
 		label: b.title || t("untitled"),
 		...(path ? { context: path } : {}),
-		run: () => app.openBoard(b.id),
+		run: () => app.routing.openBoard(b.id),
 	};
 }
 
@@ -60,7 +68,10 @@ export function boardRows(app: App, q: string): PalRow[] {
 		if (score < 0) continue;
 		out.push({ score, row: boardRow(app, b) });
 	}
-	return out.sort((a, b) => b.score - a.score).slice(0, 8).map((s) => s.row);
+	return out
+		.sort((a, b) => b.score - a.score)
+		.slice(0, 8)
+		.map((s) => s.row);
 }
 
 // Card hits reuse the search panel's scan; newest first, capped.
@@ -100,7 +111,10 @@ export function actionRows(app: App, q: string, anchor: HTMLElement): PalRow[] {
 		if (score < 0) continue;
 		out.push({ score, row: commandRow(app, c, anchor) });
 	}
-	return out.sort((a, b) => b.score - a.score).slice(0, 8).map((s) => s.row);
+	return out
+		.sort((a, b) => b.score - a.score)
+		.slice(0, 8)
+		.map((s) => s.row);
 }
 
 // No query: recently viewed boards, then the registry's top actions.

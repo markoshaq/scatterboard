@@ -1,6 +1,6 @@
 import type { App } from "../app";
-import type { ID, PresentOpts } from "../state/schema";
 import { cardAriaLabel } from "../cards/factory";
+import type { ID, PresentOpts } from "../state/schema";
 import { closeToolPopup } from "../ui/popup";
 import { openViewMenu } from "../ui/toolpopups";
 
@@ -80,7 +80,7 @@ export class Present {
 			presentOpts: () => this.a.board()?.presentOpts ?? {},
 			onToggle: (key) => this.toggleOpt(key),
 			grid: () => this.a.board()?.grid ?? true,
-			onToggleGrid: () => this.a.toggleGrid(),
+			onToggleGrid: () => this.a.view.toggleGrid(),
 			minimap: () => this.a.prefs.minimap !== false,
 			onToggleMinimap: () => {
 				if (this.a.prefs.minimap === false) delete this.a.prefs.minimap;
@@ -101,7 +101,7 @@ export class Present {
 				this.a.requestRender();
 			},
 			onPresent: () => this.enter(),
-			onFit: () => this.a.fitView(),
+			onFit: () => this.a.view.fitView(),
 		});
 	}
 
@@ -123,11 +123,11 @@ export class Present {
 		const i = els.findIndex((c) => this.a.sel.has(c.e.id));
 		const target =
 			els[i < 0 ? (dir === 1 ? 0 : els.length - 1) : (i + dir + els.length) % els.length]!.e;
-		this.a.selectOnly(target.id);
+		this.a.selection.selectOnly(target.id);
 		// Pin the landing card mounted: the fit tween takes ~190ms to bring
 		// a far target on screen, and a culled view cannot take focus.
 		this.a.layer.pin = new Set([target.id]);
-		this.a.vp.fit(this.a.layer.rectOf(target), this.a.fitInsets());
+		this.a.vp.fit(this.a.layer.rectOf(target), this.a.view.fitInsets());
 		this.a.render();
 		this.a.layer.view(target.id)?.node.focus({ preventScroll: true });
 		this.a.announce(`${cardAriaLabel(target)}: ${this.a.panels.snippetFor(target)}`);

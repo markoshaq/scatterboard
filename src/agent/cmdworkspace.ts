@@ -1,13 +1,13 @@
-import { builtinTemplates, instantiateActions, snapshotTemplate } from "../state/templates";
-import { migrateDoc, survivingBoard } from "../state/schema";
 import {
 	createSnapshot,
 	deleteSnapshot as deleteSnapshotRecord,
 	listSnapshots,
 	readSnapshot,
 } from "../persist/snapshots";
-import { fail, vBoardId, vId, vNumOpt, vObj, vStrOpt } from "./validate";
+import { migrateDoc, survivingBoard } from "../state/schema";
+import { builtinTemplates, instantiateActions, snapshotTemplate } from "../state/templates";
 import type { CmdCtx } from "./cmdctx";
+import { fail, vBoardId, vId, vNumOpt, vObj, vStrOpt } from "./validate";
 
 function checkKeys(o: Record<string, unknown>, allowed: Set<string>) {
 	for (const k of Object.keys(o)) {
@@ -47,7 +47,7 @@ export function instantiate({ app, doc, dispatch, guard }: CmdCtx, params: unkno
 		guard();
 		const { actions, boardId, cardId } = instantiateActions(doc(), tpl, hostId, at);
 		dispatch({ type: "batch", actions });
-		if (hostId === null) app.openBoard(boardId);
+		if (hostId === null) app.routing.openBoard(boardId);
 		return { boardId, cardId };
 	};
 }
@@ -140,7 +140,7 @@ export function restoreSnapshot({ app, doc, dispatch, guard }: CmdCtx, params: u
 		const res = restoreSnapshotBoardActions(doc(), sd, rootId, host);
 		if (!res) fail("restore", "snapshot restore failed");
 		dispatch({ type: "batch", actions: res.actions });
-		app.openBoard(res.boardId);
+		app.routing.openBoard(res.boardId);
 		return { boardId: res.boardId };
 	};
 }

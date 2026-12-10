@@ -1,24 +1,24 @@
 import type { App } from "../app";
+import { pointInRect, rectsIntersect } from "../canvas/hit";
+import { startElementDrag } from "../canvas/input";
+import { midpoint } from "../canvas/lines";
+import type { SceneLine } from "../canvas/renderer";
+import type { Rect } from "../canvas/viewport";
+import { ColumnCard } from "../cards/column";
 import {
 	annotationDoc,
 	commentDoc,
+	type Element,
+	hasAncestor,
+	type ID,
 	lineDoc,
 	strokesBBoxCached,
 	UNSORTED,
-	type Element,
-	type ID,
-	hasAncestor,
 } from "../state/schema";
-import type { Rect } from "../canvas/viewport";
-import { pointInRect, rectsIntersect } from "../canvas/hit";
-import { midpoint } from "../canvas/lines";
-import type { SceneLine } from "../canvas/renderer";
+import { t } from "../strings";
+import { AnnotationLayer } from "../ui/annotations";
 import { ChipsLayer } from "../ui/chips";
 import { CommentPins } from "../ui/pins";
-import { ColumnCard } from "../cards/column";
-import { AnnotationLayer } from "../ui/annotations";
-import { startElementDrag } from "../canvas/input";
-import { t } from "../strings";
 
 // Overlay cull pads in board units: cards cull at 240 but affordances
 // anchored near the view edge can afford a tighter pad.
@@ -57,7 +57,7 @@ export class Overlays {
 			e.stopPropagation();
 			e.preventDefault();
 			const id = this.connectHandle.dataset.id;
-			if (id) this.a.gestures.startConnect(id, e);
+			if (id) this.a.linegestures.startConnect(id, e);
 		});
 		this.chips = new ChipsLayer(a.doc, {
 			onChip: (id, kind, chip) => {
@@ -67,7 +67,7 @@ export class Overlays {
 				// Swallowed pointerdown skips onDown's endEdit, so end any
 				// open edit session first (same as pin clicks).
 				this.a.editing.endEdit();
-				if (!this.a.sel.has(id)) this.a.selectOnly(id);
+				if (!this.a.sel.has(id)) this.a.selection.selectOnly(id);
 				this.a.tools.onTool(kind === "label" ? "labels" : "reactions", chip);
 			},
 		});
@@ -108,7 +108,7 @@ export class Overlays {
 				pill.addEventListener("pointerdown", (e) => {
 					e.stopPropagation();
 					this.a.editing.endEdit();
-					this.a.selectOnly(lid);
+					this.a.selection.selectOnly(lid);
 				});
 				pill.addEventListener("dblclick", (e) => {
 					e.stopPropagation();
@@ -174,7 +174,7 @@ export class Overlays {
 		const el = this.a.doc.elements[id];
 		if (el?.type !== "line") return;
 		this.a.editing.endEdit();
-		this.a.selectOnly(id);
+		this.a.selection.selectOnly(id);
 		this.editingLabelId = id;
 		this.a.requestRender();
 	}
@@ -320,7 +320,7 @@ export class Overlays {
 
 	private onPinClick(id: ID, pinEl: HTMLElement) {
 		this.a.editing.endEdit();
-		this.a.selectOnly(id);
+		this.a.selection.selectOnly(id);
 		this.a.comments.openThread(id, pinEl);
 	}
 

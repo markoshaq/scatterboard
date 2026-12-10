@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from "vitest";
-import { COMMANDS, fuzzyScore } from "../src/app/commands";
-import { actionRows, boardRows, recentRows } from "../src/ui/palette";
 import type { App } from "../src/app";
-import { createBoard, emptyDoc, type Board, type ID } from "../src/state/schema";
+import { COMMANDS, fuzzyScore } from "../src/app/commands";
+import { type Board, createBoard, emptyDoc, type ID } from "../src/state/schema";
+import { actionRows, boardRows, recentRows } from "../src/ui/palette";
 
 const board = (id: string, parentId: string | null, title: string): Board => ({
 	...(createBoard({ id, title, parentId: (parentId as ID | null) ?? null }) as Board),
@@ -15,7 +15,7 @@ function makeApp(locked = false) {
 	const app = {
 		doc,
 		lockedView: () => locked,
-		openBoard,
+		routing: { openBoard },
 		prefs: {},
 	} as unknown as App;
 	return { doc, app, openBoard };
@@ -89,11 +89,7 @@ describe("palette rows", () => {
 		const { doc, app } = makeApp();
 		doc.boards.r1 = board("r1", null, "One");
 		doc.boards.r2 = board("r2", null, "Two");
-		(app as { prefs: { recentBoards?: ID[] } }).prefs.recentBoards = [
-			"r2",
-			"gone",
-			"r1",
-		] as ID[];
+		(app as { prefs: { recentBoards?: ID[] } }).prefs.recentBoards = ["r2", "gone", "r1"] as ID[];
 		const rows = recentRows(app);
 		expect(rows.map((r) => r.label)).toEqual(["Two", "One"]);
 	});

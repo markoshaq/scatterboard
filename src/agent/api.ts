@@ -1,33 +1,33 @@
-import type { Action, ElementPatch } from "../state/actions";
-import { lineDoc, type Element, type ID } from "../state/schema";
 import { resolveLine } from "../canvas/lines";
+import type { Action, ElementPatch } from "../state/actions";
 import { remapElements } from "../state/clone";
-import { fail, vElId, vNumOpt, vObj, vStr, type Dict } from "./validate";
-import { checkNoOverwrite, checkParentCycles, scrubMove, vAction } from "./vaction";
-import type { AgentHost } from "./host";
+import { type Element, type ID, lineDoc } from "../state/schema";
 import type { CmdCtx } from "./cmdctx";
-import { snapshot, upload, exportBoard, importBoard, unfurl } from "./cmdio";
+import { exportBoard, importBoard, snapshot, unfurl, upload } from "./cmdio";
 import {
-	templates,
-	instantiate,
-	saveTemplate,
-	snapshots,
-	saveSnapshot,
-	deleteSnapshot,
-	restoreSnapshot,
-} from "./cmdworkspace";
-import { boards, openBoard, state, labels, search, elements, get } from "./cmdread";
-import { select, view, present, prefs } from "./cmdview";
-import {
+	connect,
 	create,
+	emptyTrash,
 	patch,
 	remove,
-	connect,
 	removeBoard,
-	trash,
 	restore,
-	emptyTrash,
+	trash,
 } from "./cmdmutate";
+import { boards, elements, get, labels, openBoard, search, state } from "./cmdread";
+import { prefs, present, select, view } from "./cmdview";
+import {
+	deleteSnapshot,
+	instantiate,
+	restoreSnapshot,
+	saveSnapshot,
+	saveTemplate,
+	snapshots,
+	templates,
+} from "./cmdworkspace";
+import type { AgentHost } from "./host";
+import { checkNoOverwrite, checkParentCycles, scrubMove, vAction } from "./vaction";
+import { type Dict, fail, vElId, vNumOpt, vObj, vStr } from "./validate";
 
 export type { AgentHost } from "./host";
 
@@ -332,7 +332,7 @@ export function createAgentApi(app: AgentHost) {
 						actions: clones.map((el) => ({ type: "element.create" as const, el })),
 					});
 					const top = clones.filter((c) => c.parentId === null);
-					app.setSelection((top.length ? top : clones).map((c) => c.id));
+					app.selection.setSelection((top.length ? top : clones).map((c) => c.id));
 					return { ids: clones.map((c) => c.id) };
 				};
 			}

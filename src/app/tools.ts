@@ -1,62 +1,34 @@
 import type { App } from "../app";
-import {
-	annotationDoc,
-	boardRefOf,
-	columnTitle,
-	createBoard,
-	createBoardCard,
-	createComment,
-	createDocument,
-	createLabel,
-	createLine,
-	createNote,
-	createSketch,
-	documentDoc,
-	embedDoc,
-	headingDoc,
-	lineDoc,
-	linkDoc,
-	nextMarker,
-	nextZ,
-	strokesBBox,
-	swatchDoc,
-	todoDoc,
-	DEFAULT_SWATCH,
-	SKETCH_PAD_H,
-	SKETCH_PAD_W,
-	type Element,
-	type CellType,
-	type ID,
-	type Label,
-	type LineRoute,
-	type LineWeight,
-	type Stroke,
-} from "../state/schema";
-import type { Action, ElementPatch } from "../state/actions";
-import { blobUrl, copyTextToClipboard, downloadBlobRef, getBlob, imageBlob } from "../persist/blobs";
-import { TodoCard } from "../cards/todo";
 import { TableCard } from "../cards/table";
 import { serializeCsv } from "../cards/table/csv";
-import { slugFileName } from "../export/download";
-import { toolMenuItems, type ToolId } from "../ui/rail";
-import { ICONS } from "../ui/icons";
-import { unionRect } from "../canvas/hit";
-import { relTime, t } from "../strings";
-import { toast } from "../ui/toast";
+import { TodoCard } from "../cards/todo";
+import { downloadTextFile } from "../draw/strokes";
+import { type ImgMode, imgModeParam } from "../editor/imgmode";
 import { canvasBlob } from "../editor/imgops";
-import { imgModeParam, type ImgMode } from "../editor/imgmode";
-import { downloadTextFile, strokesToSvgFile } from "../draw/strokes";
+import { slugFileName } from "../export/download";
 import {
-	LABEL_COLORS,
-	openColorPopup,
-	openLabelsPopup,
-	openLinkInfoPopup,
-	openCellAlignPopup,
-	openMenuPopup,
-	openReactionsPopup,
-	openTextStylePopup,
-	type MenuItem,
-} from "../ui/toolpopups";
+	blobUrl,
+	copyTextToClipboard,
+	downloadBlobRef,
+	getBlob,
+	imageBlob,
+} from "../persist/blobs";
+import type { Action } from "../state/actions";
+import {
+	boardRefOf,
+	type CellType,
+	DEFAULT_SWATCH,
+	documentDoc,
+	type Element,
+	embedDoc,
+	headingDoc,
+	linkDoc,
+	swatchDoc,
+	todoDoc,
+} from "../state/schema";
+import { relTime, t } from "../strings";
+import { ICONS } from "../ui/icons";
+import { type ToolId, toolMenuItems } from "../ui/rail";
 import {
 	applyBlockStyle,
 	applyHighlight,
@@ -67,9 +39,25 @@ import {
 	toggleInlineCode,
 	toggleList,
 } from "../ui/richtext";
+import { toast } from "../ui/toast";
+import {
+	type MenuItem,
+	openCellAlignPopup,
+	openColorPopup,
+	openLabelsPopup,
+	openLinkInfoPopup,
+	openMenuPopup,
+	openReactionsPopup,
+	openTextStylePopup,
+} from "../ui/toolpopups";
 
 type ToolCtx = { sel: Element[]; el: Element; anchor: HTMLElement | DOMRect };
 
+// Rail tool dispatch, the right-click context menu, and the item
+// builders behind them. The ops the items dispatch onto live in their
+// own collaborators: CardOps (layout/line/toggles), Converts (type
+// swaps), Labels (tags/reactions), Boards (icons/templates/shortcuts),
+// Comments (threads), Trash and Panels (side panels).
 export class RailTools {
 	constructor(private a: App) {}
 
@@ -80,19 +68,19 @@ export class RailTools {
 		color: ({ anchor }) => openColorPopup(anchor, (c) => this.setColor(c)),
 		labels: ({ anchor }) =>
 			openLabelsPopup(anchor, {
-				labels: () => this.boardLabels(),
-				applied: (lid) => this.labelApplied(lid),
-				onToggle: (lid) => this.toggleLabel(lid),
-				onCreate: (name) => this.createLabel(name),
-				onDelete: (lid) => this.deleteLabel(lid),
+				labels: () => this.a.labels.boardLabels(),
+				applied: (lid) => this.a.labels.labelApplied(lid),
+				onToggle: (lid) => this.a.labels.toggleLabel(lid),
+				onCreate: (name) => this.a.labels.createLabel(name),
+				onDelete: (lid) => this.a.labels.deleteLabel(lid),
 			}),
 		reactions: ({ anchor }) =>
 			openReactionsPopup(
 				anchor,
-				() => this.activeReactions(),
-				(e) => this.toggleReaction(e),
+				() => this.a.labels.activeReactions(),
+				(e) => this.a.labels.toggleReaction(e),
 			),
-		comment: ({ el }) => this.addCommentTo(el.id),
+		comment: ({ el }) => this.a.comments.addCommentTo(el.id),
 		title: ({ el }) => this.titleTool(el),
 		more: ({ sel, anchor }) => {
 			const editing = this.a.editing.editingEl();
@@ -156,34 +144,34 @@ export class RailTools {
 		assign: () => this.todoTool("toggleAssign"),
 		align: ({ anchor }) =>
 			openMenuPopup(anchor, [
-				{ label: t("alignLeft"), onPick: () => this.alignSel("left") },
-				{ label: t("alignCenterH"), onPick: () => this.alignSel("center-h") },
-				{ label: t("alignRight"), onPick: () => this.alignSel("right") },
-				{ label: t("alignTop"), onPick: () => this.alignSel("top") },
-				{ label: t("alignMiddleV"), onPick: () => this.alignSel("middle-v") },
-				{ label: t("alignBottom"), onPick: () => this.alignSel("bottom") },
+				{ label: t("alignLeft"), onPick: () => this.a.cardops.alignSel("left") },
+				{ label: t("alignCenterH"), onPick: () => this.a.cardops.alignSel("center-h") },
+				{ label: t("alignRight"), onPick: () => this.a.cardops.alignSel("right") },
+				{ label: t("alignTop"), onPick: () => this.a.cardops.alignSel("top") },
+				{ label: t("alignMiddleV"), onPick: () => this.a.cardops.alignSel("middle-v") },
+				{ label: t("alignBottom"), onPick: () => this.a.cardops.alignSel("bottom") },
 			]),
 		distribute: ({ anchor }) =>
 			openMenuPopup(anchor, [
-				{ label: t("distH"), onPick: () => this.distributeSel("h") },
-				{ label: t("distV"), onPick: () => this.distributeSel("v") },
+				{ label: t("distH"), onPick: () => this.a.cardops.distributeSel("h") },
+				{ label: t("distV"), onPick: () => this.a.cardops.distributeSel("v") },
 			]),
-		"line-start": ({ el }) => this.cycleMarker(el, "from"),
-		"line-end": ({ el }) => this.cycleMarker(el, "to"),
+		"line-start": ({ el }) => this.a.cardops.cycleMarker(el, "from"),
+		"line-end": ({ el }) => this.a.cardops.cycleMarker(el, "to"),
 		"line-label": ({ el }) => this.a.overlays.startLabelEdit(el.id),
-		"line-dashed": ({ el }) => this.toggleDashed(el),
-		"line-route": ({ el, anchor }) => openMenuPopup(anchor, this.routeItems(el)),
-		"line-weight": ({ el, anchor }) => openMenuPopup(anchor, this.weightItems(el)),
-		"show-value": ({ el }) => this.toggleShowValue(el),
-		"to-board": ({ el }) => this.convertColumn(el),
-		preview: ({ el }) => this.togglePreview(el),
+		"line-dashed": ({ el }) => this.a.cardops.toggleDashed(el),
+		"line-route": ({ el, anchor }) => openMenuPopup(anchor, this.a.cardops.routeItems(el)),
+		"line-weight": ({ el, anchor }) => openMenuPopup(anchor, this.a.cardops.weightItems(el)),
+		"show-value": ({ el }) => this.a.cardops.toggleShowValue(el),
+		"to-board": ({ el }) => this.a.converts.convertColumn(el),
+		preview: ({ el }) => this.a.cardops.togglePreview(el),
 		"link-info": ({ el, anchor }) => {
 			const url = linkDoc(el)?.url ?? embedDoc(el)?.url ?? "";
 			if (url) openLinkInfoPopup(anchor, url, () => void copyTextToClipboard(url));
 		},
 		icon: ({ el, anchor }) => {
 			const ref = boardRefOf(el);
-			if (ref) this.a.panels.iconPickerFor(ref, anchor);
+			if (ref) this.a.boards.iconPickerFor(ref, anchor);
 		},
 		rename: ({ el }) => this.a.editing.beginEdit(el.id, undefined, "title"),
 		caption: ({ el }) => this.a.editing.beginEdit(el.id, undefined, "caption"),
@@ -256,7 +244,7 @@ export class RailTools {
 
 	onTool(id: ToolId, anchor: HTMLElement | DOMRect) {
 		if (this.a.lockedView()) return;
-		const sel = this.a.selectedEls();
+		const sel = this.a.selection.selectedEls();
 		const el = sel[0];
 		if (!el) return;
 		this.handlers[id]?.({ sel, el, anchor });
@@ -309,8 +297,8 @@ export class RailTools {
 			if (hit) id = hit.id;
 		}
 		if (!id) return;
-		if (!this.a.sel.has(id)) this.a.selectOnly(id);
-		const sel = this.a.selectedEls();
+		if (!this.a.sel.has(id)) this.a.selection.selectOnly(id);
+		const sel = this.a.selection.selectedEls();
 		if (!sel.length) return;
 		// Nested popups (colour, labels, submenus) re-anchor to the pointer
 		// spot: the DOMRect stays valid after the menu itself closes.
@@ -385,7 +373,7 @@ export class RailTools {
 
 	setColor(color: string | undefined) {
 		this.colorBurst(() => {
-			const actions: Action[] = this.a.selectedEls().map((e) => {
+			const actions: Action[] = this.a.selection.selectedEls().map((e) => {
 				// A swatch's colour is its content: el.color never renders.
 				const c = swatchDoc(e);
 				return c
@@ -398,109 +386,6 @@ export class RailTools {
 			});
 			if (actions.length) this.a.store.dispatch({ type: "batch", actions });
 		});
-	}
-
-	boardLabels(): Label[] {
-		return Object.values(this.a.doc.labels)
-			.filter((l) => l.boardId === this.a.boardId)
-			.sort((a, b) => a.name.localeCompare(b.name));
-	}
-
-	labelTargets(): Element[] {
-		return this.a.selectedEls().filter((e) => e.type !== "line");
-	}
-
-	labelApplied(lid: ID): "all" | "some" | "none" {
-		const els = this.labelTargets();
-		if (!els.length) return "none";
-		const n = els.filter((e) => e.labels.includes(lid)).length;
-		return n === 0 ? "none" : n === els.length ? "all" : "some";
-	}
-
-	toggleLabel(lid: ID) {
-		const apply = this.labelApplied(lid) !== "all";
-		const actions: Action[] = this.labelTargets().map((e) => ({
-			type: "element.patch",
-			id: e.id,
-			patch: {
-				labels: apply
-					? e.labels.includes(lid)
-						? e.labels
-						: [...e.labels, lid]
-					: e.labels.filter((l) => l !== lid),
-			},
-		}));
-		if (actions.length) this.a.store.dispatch({ type: "batch", actions });
-	}
-
-	createLabel(name: string) {
-		if (!this.a.boardId) return;
-		const color = LABEL_COLORS[this.boardLabels().length % LABEL_COLORS.length]!;
-		const label = createLabel(this.a.boardId, name, color);
-		const actions: Action[] = [{ type: "label.create", label }];
-		for (const e of this.labelTargets()) {
-			actions.push({ type: "element.patch", id: e.id, patch: { labels: [...e.labels, label.id] } });
-		}
-		this.a.store.dispatch({ type: "batch", actions });
-	}
-
-	deleteLabel(lid: ID) {
-		const label = this.a.doc.labels[lid];
-		if (!label) return;
-		const actions: Action[] = [{ type: "label.delete", label }];
-		for (const e of Object.values(this.a.doc.elements)) {
-			if (e.labels.includes(lid)) {
-				actions.push({
-					type: "element.patch",
-					id: e.id,
-					patch: { labels: e.labels.filter((l) => l !== lid) },
-				});
-			}
-		}
-		this.a.store.dispatch({ type: "batch", actions });
-	}
-
-	activeReactions(): Set<string> {
-		const els = this.labelTargets();
-		const first = els[0];
-		if (!first) return new Set();
-		const out = new Set(first.reactions ?? []);
-		for (const e of els.slice(1)) {
-			for (const r of [...out]) if (!(e.reactions ?? []).includes(r)) out.delete(r);
-		}
-		return out;
-	}
-
-	toggleReaction(emoji: string) {
-		const on = !this.activeReactions().has(emoji);
-		const actions: Action[] = this.labelTargets().map((e) => {
-			const cur = e.reactions ?? [];
-			const has = cur.includes(emoji);
-			const next = on ? (has ? cur : [...cur, emoji]) : cur.filter((r) => r !== emoji);
-			return {
-				type: "element.patch" as const,
-				id: e.id,
-				patch: { reactions: next.length ? next : undefined },
-			};
-		});
-		if (actions.length) this.a.store.dispatch({ type: "batch", actions });
-	}
-
-	addCommentTo(cardId: ID, anchorOverride?: HTMLElement) {
-		const anchor = this.a.doc.elements[cardId];
-		if (!anchor || !this.a.boardId) return;
-		const r = this.a.layer.rectOf(anchor);
-		const el = createComment(
-			this.a.doc,
-			this.a.boardId,
-			Math.round(r.x + r.w + 24),
-			Math.round(r.y),
-			cardId,
-		);
-		this.a.store.dispatch({ type: "element.create", el });
-		this.a.selectOnly(el.id);
-		const s = this.a.vp.toScreen(r.x + r.w, r.y);
-		this.a.comments.openThread(el.id, anchorOverride ?? new DOMRect(s.x - 12, s.y - 12, 24, 24));
 	}
 
 	titleTool(el: Element) {
@@ -556,7 +441,11 @@ export class RailTools {
 			];
 		}
 		if (sel.length > 1)
-			items.push({ label: t("connectLines"), icon: ICONS.line, onPick: () => this.connectSel() });
+			items.push({
+				label: t("connectLines"),
+				icon: ICONS.line,
+				onPick: () => this.a.cardops.connectSel(),
+			});
 		if (only) {
 			const el = only;
 			const c = el.content;
@@ -576,7 +465,11 @@ export class RailTools {
 						icon: ICONS.download,
 						onPick: () => void downloadBlobRef(c.image.blobRef, c.image.name || "image"),
 					},
-					{ label: t("replaceImage"), icon: ICONS.image, onPick: () => this.a.ingest.replaceImage(el) },
+					{
+						label: t("replaceImage"),
+						icon: ICONS.image,
+						onPick: () => this.a.ingest.replaceImage(el),
+					},
 					{
 						label: t("cropToGrid"),
 						icon: ICONS.crop,
@@ -624,7 +517,7 @@ export class RailTools {
 				items.push({
 					label: t("convertToDocument"),
 					icon: ICONS.document,
-					onPick: () => this.convertToDocument(el),
+					onPick: () => this.a.converts.convertToDocument(el),
 				});
 			}
 			if ("table" in c) {
@@ -655,7 +548,7 @@ export class RailTools {
 				items.push({
 					label: t("convertToNote"),
 					icon: ICONS.note,
-					onPick: () => this.convertToNote(el),
+					onPick: () => this.a.converts.convertToNote(el),
 				});
 			}
 			if ("annotation" in c) {
@@ -663,12 +556,12 @@ export class RailTools {
 					{
 						label: t("downloadSvg"),
 						icon: ICONS.download,
-						onPick: () => this.downloadAnnotation(el),
+						onPick: () => this.a.converts.downloadAnnotation(el),
 					},
 					{
 						label: t("convertToSketch"),
 						icon: ICONS.sketch,
-						onPick: () => this.convertToSketch(el),
+						onPick: () => this.a.converts.convertToSketch(el),
 					},
 				);
 			}
@@ -678,29 +571,29 @@ export class RailTools {
 					{
 						label: t("openNewTab"),
 						icon: ICONS.ext,
-						onPick: () => window.open(this.a.boardUrl(ref), "_blank", "noopener"),
+						onPick: () => window.open(this.a.routing.boardUrl(ref), "_blank", "noopener"),
 					},
 					{
 						label: t("copyLinkBoard"),
 						icon: ICONS.copy,
-						onPick: () => void copyTextToClipboard(this.a.boardUrl(ref)),
+						onPick: () => void copyTextToClipboard(this.a.routing.boardUrl(ref)),
 					},
 					{
 						label: t("createShortcut"),
 						icon: ICONS.board,
-						onPick: () => this.a.panels.createShortcut(el),
+						onPick: () => this.a.boards.createShortcut(el),
 					},
 					{
 						label: t("convertToTemplate"),
 						icon: ICONS.template,
-						onPick: () => this.a.panels.saveAsTemplate(ref),
+						onPick: () => this.a.boards.saveAsTemplate(ref),
 					},
 				);
 			}
 		}
 		if (only) {
 			const el = only;
-			const url = new URL(this.a.boardUrl(el.boardId));
+			const url = new URL(this.a.routing.boardUrl(el.boardId));
 			url.hash = `/b/${el.boardId}?filter_ids=${el.id}`;
 			items.push({
 				label: t("copyLinkCard"),
@@ -719,13 +612,17 @@ export class RailTools {
 				label: t("lockPosition"),
 				icon: ICONS.lock,
 				checked: allLocked,
-				onPick: () => this.toggleLock(!allLocked),
+				onPick: () => this.a.cardops.toggleLock(!allLocked),
 			},
-			{ label: t("bringToFront"), icon: ICONS.bringFront, onPick: () => this.zOrder("front") },
-			{ label: t("sendToBack"), icon: ICONS.sendBack, onPick: () => this.zOrder("back") },
+			{
+				label: t("bringToFront"),
+				icon: ICONS.bringFront,
+				onPick: () => this.a.cardops.zOrder("front"),
+			},
+			{ label: t("sendToBack"), icon: ICONS.sendBack, onPick: () => this.a.cardops.zOrder("back") },
 		);
 		// Keyboard/discoverability parity for the Opt+` filing shortcut.
-		if (this.a.movableCards().length) {
+		if (this.a.selection.movableCards().length) {
 			items.push({
 				label: t("sendToUnsorted"),
 				icon: ICONS.inbox,
@@ -780,367 +677,5 @@ export class RailTools {
 		} catch {
 			toast(t("copyFail"), "err");
 		}
-	}
-
-	toggleLock(locked: boolean) {
-		const actions: Action[] = this.a.selectedEls().map((e) => ({
-			type: "element.patch",
-			id: e.id,
-			patch: { locked },
-		}));
-		if (actions.length) this.a.store.dispatch({ type: "batch", actions });
-	}
-
-	zOrder(dir: "front" | "back") {
-		if (this.a.lockedView()) return;
-		const els = [...this.a.selectedEls()].sort((a, b) => a.z - b.z);
-		if (!els.length) return;
-		let actions: Action[];
-		if (dir === "front") {
-			actions = els.map((e) => ({
-				type: "element.patch" as const,
-				id: e.id,
-				patch: { z: nextZ(this.a.doc) },
-			}));
-		} else {
-			const min = Math.min(...this.a.layer.elements().map((e) => e.z));
-			actions = els.map((e, i) => ({
-				type: "element.patch" as const,
-				id: e.id,
-				patch: { z: min - els.length + i },
-			}));
-		}
-		this.a.store.dispatch({ type: "batch", actions });
-	}
-
-	alignSel(mode: "left" | "center-h" | "right" | "top" | "middle-v" | "bottom") {
-		const els = this.a.movableCards().filter((e) => !e.locked);
-		if (els.length < 2) return;
-		const rects = new Map(els.map((e) => [e.id, this.a.layer.rectOf(e)]));
-		const u = unionRect([...rects.values()])!;
-		const actions: Action[] = els.map((e) => {
-			const r = rects.get(e.id)!;
-			const patch =
-				mode === "left"
-					? { x: Math.round(u.x) }
-					: mode === "center-h"
-						? { x: Math.round(u.x + (u.w - r.w) / 2) }
-						: mode === "right"
-							? { x: Math.round(u.x + u.w - r.w) }
-							: mode === "top"
-								? { y: Math.round(u.y) }
-								: mode === "middle-v"
-									? { y: Math.round(u.y + (u.h - r.h) / 2) }
-									: { y: Math.round(u.y + u.h - r.h) };
-			return { type: "element.patch" as const, id: e.id, patch };
-		});
-		this.a.store.dispatch({ type: "batch", actions });
-	}
-
-	distributeSel(axis: "h" | "v") {
-		const els = this.a.movableCards().filter((e) => !e.locked);
-		if (els.length < 3) return;
-		const rects = new Map(els.map((e) => [e.id, this.a.layer.rectOf(e)]));
-		const sorted = [...els].sort((a, b) => {
-			const ra = rects.get(a.id)!;
-			const rb = rects.get(b.id)!;
-			return axis === "h" ? ra.x - rb.x : ra.y - rb.y;
-		});
-		const u = unionRect([...rects.values()])!;
-		const span = axis === "h" ? u.w : u.h;
-		const total = sorted.reduce(
-			(n, e) => n + (axis === "h" ? rects.get(e.id)!.w : rects.get(e.id)!.h),
-			0,
-		);
-		const gap = (span - total) / (sorted.length - 1);
-		let pos = axis === "h" ? u.x : u.y;
-		const actions: Action[] = [];
-		for (const e of sorted) {
-			const r = rects.get(e.id)!;
-			actions.push({
-				type: "element.patch",
-				id: e.id,
-				patch: axis === "h" ? { x: Math.round(pos) } : { y: Math.round(pos) },
-			});
-			pos += (axis === "h" ? r.w : r.h) + gap;
-		}
-		this.a.store.dispatch({ type: "batch", actions });
-	}
-
-	connectSel() {
-		const els = this.a.movableCards();
-		if (els.length < 2 || !this.a.boardId) return;
-		const sorted = [...els].sort((a, b) => (a.x === b.x ? a.y - b.y : a.x - b.x));
-		const actions: Action[] = [];
-		for (let i = 0; i + 1 < sorted.length; i++) {
-			const ra = this.a.layer.rectOf(sorted[i]!);
-			const rb = this.a.layer.rectOf(sorted[i + 1]!);
-			const line = createLine(
-				this.a.doc,
-				this.a.boardId,
-				{ el: sorted[i]!.id, x: ra.x + ra.w / 2, y: ra.y + ra.h / 2 },
-				{ el: sorted[i + 1]!.id, x: rb.x + rb.w / 2, y: rb.y + rb.h / 2 },
-			);
-			actions.push({ type: "element.create", el: line });
-		}
-		this.a.store.dispatch({ type: "batch", actions });
-	}
-
-	cycleMarker(el: Element, which: "from" | "to") {
-		const c = lineDoc(el);
-		if (!c) return;
-		const cur = which === "from" ? c.fromMarker : c.toMarker;
-		const next = nextMarker(cur);
-		this.a.store.dispatch({
-			type: "element.patch",
-			id: el.id,
-			patch: {
-				content: { line: which === "from" ? { ...c, fromMarker: next } : { ...c, toMarker: next } },
-			},
-		});
-	}
-
-	toggleDashed(el: Element) {
-		const c = lineDoc(el);
-		if (!c) return;
-		this.a.store.dispatch({
-			type: "element.patch",
-			id: el.id,
-			patch: { content: { line: { ...c, dashed: !c.dashed } } },
-		});
-	}
-
-	weightItems(el: Element): MenuItem[] {
-		const c = lineDoc(el);
-		const set = (weight: LineWeight) => {
-			if (this.a.lockedView()) return;
-			const e = this.a.doc.elements[el.id];
-			const cur = e ? lineDoc(e) : null;
-			if (!cur) return;
-			this.a.store.dispatch({
-				type: "element.patch",
-				id: el.id,
-				patch: { content: { line: { ...cur, weight } } },
-			});
-		};
-		const opts: [LineWeight, string][] = [
-			["thin", t("weightThin")],
-			["medium", t("weightMedium")],
-			["thick", t("weightThick")],
-		];
-		return opts.map(([w, label]) => ({ label, checked: c?.weight === w, onPick: () => set(w) }));
-	}
-
-	routeItems(el: Element): MenuItem[] {
-		const c = lineDoc(el);
-		const set = (route: LineRoute) => {
-			if (this.a.lockedView()) return;
-			const e = this.a.doc.elements[el.id];
-			const cur = e ? lineDoc(e) : null;
-			if (!cur) return;
-			this.a.store.dispatch({
-				type: "element.patch",
-				id: el.id,
-				patch: { content: { line: { ...cur, route } } },
-			});
-		};
-		const opts: [LineRoute, string][] = [
-			["straight", t("routeStraight")],
-			["elbow", t("routeElbow")],
-		];
-		return opts.map(([r, label]) => ({
-			label,
-			checked: (c?.route ?? "straight") === r,
-			onPick: () => set(r),
-		}));
-	}
-
-	toggleShowValue(el: Element) {
-		const c = swatchDoc(el);
-		if (!c) return;
-		this.a.store.dispatch({
-			type: "element.patch",
-			id: el.id,
-			patch: { content: { swatch: { ...c, showValue: !c.showValue } } },
-		});
-	}
-
-	togglePreview(el: Element) {
-		const c = el.content;
-		if ("link" in c) {
-			this.a.store.dispatch({
-				type: "element.patch",
-				id: el.id,
-				patch: { content: { link: { ...c.link, showPreview: !c.link.showPreview } } },
-			});
-		} else if ("embed" in c) {
-			this.a.store.dispatch({
-				type: "element.patch",
-				id: el.id,
-				patch: { content: { embed: { ...c.embed, showPreview: !c.embed.showPreview } } },
-			});
-		}
-	}
-
-	// Column -> nested board: members re-file to the new board, the column
-	// is replaced by a board card in place. One batch, one undo.
-	convertColumn(el: Element) {
-		if (el.type !== "column" || !this.a.boardId) return;
-		const members = this.a.layer.members(el.id);
-		// Nested members (a column inside the column) ride along: their
-		// boardId has to move with the parent or they vanish from both boards.
-		const memberIds = new Set(members.map((m) => m.id));
-		const nested: Element[] = [];
-		const collect = (id: ID) => {
-			for (const m of this.a.layer.members(id)) {
-				if (memberIds.has(m.id)) continue;
-				memberIds.add(m.id);
-				nested.push(m);
-				collect(m.id);
-			}
-		};
-		for (const m of members) collect(m.id);
-		// Lines pinned to members would point into the child board: detach
-		// to their resolved spot. Comment pins follow their member instead.
-		const memberPins = Object.values(this.a.doc.elements).filter(
-			(e) => e.type === "comment" && e.anchorId !== undefined && memberIds.has(e.anchorId),
-		);
-		const board = createBoard({
-			parentId: this.a.boardId,
-			title: columnTitle(el) || t("untitled"),
-		});
-		const card = createBoardCard(this.a.doc, this.a.boardId, board.id, el.x, el.y);
-		// The child board starts with no labels and owns no syncGroups:
-		// clear refs that would dangle there, and drop a comment's
-		// anchorId when its anchor is not moving with it.
-		const movePatch = (m: Element): ElementPatch => {
-			const p: ElementPatch = { boardId: board.id, labels: [] };
-			if (m.syncGroup !== undefined) p.syncGroup = undefined;
-			if (m.anchorId !== undefined && !memberIds.has(m.anchorId)) p.anchorId = undefined;
-			return p;
-		};
-		const actions: Action[] = [
-			{ type: "board.create", board },
-			{ type: "element.create", el: card },
-			...this.a.deletion.retargetAttachActions(el.id, card.id),
-			...this.a.deletion.detachLineActions(memberIds),
-			...memberPins.map((c): Action => ({ type: "element.patch", id: c.id, patch: movePatch(c) })),
-			...members.map(
-				(m, i): Action => ({
-					type: "element.patch",
-					id: m.id,
-					patch: {
-						...movePatch(m),
-						parentId: null,
-						x: 80 + (i % 4) * 280,
-						y: 80 + Math.floor(i / 4) * 200,
-					},
-				}),
-			),
-			...nested.map((m): Action => ({ type: "element.patch", id: m.id, patch: movePatch(m) })),
-			{ type: "element.delete", el },
-		];
-		this.a.store.dispatch({ type: "batch", actions });
-		this.a.sel.delete(el.id);
-		this.a.sel.add(card.id);
-		this.a.requestRender();
-	}
-
-	// Converts carry the card's frame fields onto the replacement:
-	// position, lock, colour, labels and reactions survive the type swap.
-	private carryCardFields(src: Element, dst: Element) {
-		dst.z = src.z;
-		dst.parentId = src.parentId;
-		dst.locked = src.locked;
-		if (src.color !== undefined) dst.color = src.color;
-		dst.labels = [...src.labels];
-		if (src.reactions) dst.reactions = [...src.reactions];
-	}
-
-	// The convert batch: create the replacement, retarget lines and
-	// comment anchors onto it, delete the original. One undo entry.
-	private replaceElementActions(src: Element, dst: Element): Action[] {
-		return [
-			{ type: "element.create", el: dst },
-			...this.a.deletion.retargetAttachActions(src.id, dst.id),
-			{ type: "element.delete", el: src },
-		];
-	}
-
-	// Note -> Document: the note's text/html becomes the doc body, the
-	// card swaps type in place. One batch, one undo.
-	convertToDocument(el: Element) {
-		if (!("note" in el.content) || !this.a.boardId) return;
-		const n = el.content.note;
-		const doc = createDocument(this.a.doc, this.a.boardId, el.x, el.y);
-		if (el.w !== undefined) doc.w = el.w;
-		this.carryCardFields(el, doc);
-		doc.content = {
-			document: {
-				title: "",
-				text: n.text,
-				...(n.html !== undefined ? { html: n.html } : {}),
-				displayMode: "detail",
-				caption: "",
-			},
-		};
-		this.a.store.dispatch({ type: "batch", actions: this.replaceElementActions(el, doc) });
-		this.a.setSelection([doc.id]);
-	}
-
-	// Document -> Note: the doc body becomes note text/html, same swap.
-	convertToNote(el: Element) {
-		const c = documentDoc(el);
-		if (!c || !this.a.boardId) return;
-		// Title and caption have no note fields: fold both into the body
-		// (text and html) so they survive the swap.
-		const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-		const head = [c.title, c.caption].filter(Boolean).join("\n");
-		const text = head ? `${head}\n${c.text}` : c.text;
-		const html =
-			head && c.html !== undefined
-				? `${c.title ? `<h1>${esc(c.title)}</h1>` : ""}${c.caption ? `<p>${esc(c.caption)}</p>` : ""}${c.html}`
-				: c.html;
-		const note = createNote(this.a.doc, this.a.boardId, el.x, el.y, text);
-		if (el.w !== undefined) note.w = el.w;
-		this.carryCardFields(el, note);
-		note.content = { note: html !== undefined ? { text, html } : { text } };
-		this.a.store.dispatch({ type: "batch", actions: this.replaceElementActions(el, note) });
-		this.a.setSelection([note.id]);
-	}
-
-	downloadAnnotation(el: Element) {
-		const c = annotationDoc(el);
-		if (!c) return;
-		downloadTextFile("annotation.svg", strokesToSvgFile(c.strokes), "image/svg+xml");
-	}
-
-	// Annotation -> Sketch card: board-space strokes are rescaled into the
-	// sketch pad's fixed 600x450 space, centered. One batch.
-	convertToSketch(el: Element) {
-		const c = annotationDoc(el);
-		if (!c || !this.a.boardId) return;
-		const box = strokesBBox(c.strokes);
-		const s = Math.min(
-			4,
-			(SKETCH_PAD_W - 40) / Math.max(1, box.w),
-			(SKETCH_PAD_H - 40) / Math.max(1, box.h),
-		);
-		const ox = (SKETCH_PAD_W - box.w * s) / 2;
-		const oy = (SKETCH_PAD_H - box.h * s) / 2;
-		const strokes: Stroke[] = c.strokes.map((st) => ({
-			color: st.color,
-			size: Math.max(1, st.size * s),
-			pts: st.pts.map(([px, py]): [number, number] => [
-				(px - box.x) * s + ox,
-				(py - box.y) * s + oy,
-			]),
-		}));
-		const sk = createSketch(this.a.doc, this.a.boardId, el.x, el.y);
-		sk.w = Math.max(el.w ?? 0, 220);
-		this.carryCardFields(el, sk);
-		sk.content = { sketch: { strokes } };
-		this.a.store.dispatch({ type: "batch", actions: this.replaceElementActions(el, sk) });
-		this.a.setSelection([sk.id]);
 	}
 }

@@ -1,6 +1,6 @@
 import type { PresentOpts } from "../state/schema";
-import { fail, vBool, vBoolOpt, vElId, vEnum, vNum, vNumOpt, vObj, type Dict } from "./validate";
 import type { CmdCtx } from "./cmdctx";
+import { type Dict, fail, vBool, vBoolOpt, vElId, vEnum, vNum, vNumOpt, vObj } from "./validate";
 
 const PRESENT_KEYS = new Set(["on", "focus", "comments", "edit"]);
 
@@ -38,7 +38,7 @@ export function select({ app, doc }: CmdCtx, params: unknown) {
 	if (!Array.isArray(arr)) fail("bad_params", "ids must be an array");
 	const ids = arr.map((i) => vElId(doc(), i, "ids[]"));
 	return () => {
-		app.setSelection(ids);
+		app.selection.setSelection(ids);
 		return { selected: ids.length };
 	};
 }

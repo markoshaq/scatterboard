@@ -1,6 +1,20 @@
 // @vitest-environment happy-dom
-import { describe, expect, it, vi } from "vitest";
+
 import * as fs from "node:fs";
+import { describe, expect, it, vi } from "vitest";
+import { type AgentHost, createAgentApi } from "../src/agent/api";
+import type { App } from "../src/app";
+import { Deletion } from "../src/app/deletion";
+import { Editing } from "../src/app/editing";
+import { Gestures } from "../src/app/gestures";
+import { Panels } from "../src/app/panels";
+import { Selection } from "../src/app/selection";
+import { Trash } from "../src/app/trash";
+import type { Rect } from "../src/canvas/viewport";
+import de from "../src/lang/de";
+import es from "../src/lang/es";
+import fr from "../src/lang/fr";
+import pt from "../src/lang/pt";
 import {
 	createBoard,
 	createBoardCard,
@@ -9,26 +23,15 @@ import {
 	createLabel,
 	createLine,
 	createNote,
+	type Doc,
+	type Element,
 	emptyDoc,
+	type ID,
 	migrateDoc,
 	nextZ,
 	survivingBoard,
-	type Doc,
-	type Element,
-	type ID,
 } from "../src/state/schema";
 import { Store } from "../src/state/store";
-import { Deletion } from "../src/app/deletion";
-import { Gestures } from "../src/app/gestures";
-import { Editing } from "../src/app/editing";
-import { Panels } from "../src/app/panels";
-import { createAgentApi, type AgentHost } from "../src/agent/api";
-import type { Rect } from "../src/canvas/viewport";
-import { App } from "../src/app";
-import de from "../src/lang/de";
-import es from "../src/lang/es";
-import fr from "../src/lang/fr";
-import pt from "../src/lang/pt";
 
 // Key-parity: every en string must exist in every locale table.
 const enSrc = fs.readFileSync("src/strings.ts", "utf8");
@@ -88,6 +91,7 @@ function appFor(store: Store, sel: Set<ID>): App {
 		filterIds: new Set<ID>(),
 		lockedView: () => false,
 		editing: { endEdit: () => {} },
+		requestRender: () => {},
 		layer: {
 			rectOf: (e: Element) => ({ x: e.x, y: e.y, w: e.w ?? 240, h: 200 }),
 			members: () => [],
@@ -184,10 +188,7 @@ describe("Deletion.deleteSelection cascade", () => {
 		(app.layer as unknown as { elements: () => Element[] }).elements = () => [col, free];
 		(app.layer.members as unknown as (id: ID) => Element[]) = (id) =>
 			id === col.id ? [inner] : id === inner.id ? [deep] : [];
-		(app.setSelection as unknown as (ids: Iterable<ID>) => void) = (ids) => {
-			app.sel = new Set(ids);
-		};
-		App.prototype.selectAll.call(app);
+		new Selection(app).selectAll();
 		expect([...app.sel].sort()).toEqual([col.id, inner.id, deep.id, free.id].sort());
 	});
 });
@@ -217,9 +218,11 @@ function gestureHarness() {
 			heightOf: (e: Element) => rects.get(e.id)?.h ?? 80,
 		},
 		deletion: { deleteSelection: () => {} },
-		selectedEls: () => [...app.sel].map((id) => d.elements[id]!).filter(Boolean),
-		setSelection: (ids: Iterable<ID>) => {
-			app.sel = new Set(ids);
+		selection: {
+			selectedEls: () => [...app.sel].map((id) => d.elements[id]!).filter(Boolean),
+			setSelection: (ids: Iterable<ID>) => {
+				app.sel = new Set(ids);
+			},
 		},
 		requestRender: () => {},
 	};
@@ -452,17 +455,19 @@ function agentHost(d: Doc, boardId: ID): AgentHost {
 		agentConnected: false,
 		doc: d,
 		lockedView: () => false,
-		openBoard: () => {},
+		routing: { openBoard: () => {} },
 		sel,
-		setSelection: () => {},
+		selection: { setSelection: () => {} },
 		deletion: { deleteSelection: () => {} },
-		stampBoardColor: (el: Element) => {
-			el.color = "#123";
+		creation: {
+			stampBoardColor: (el: Element) => {
+				el.color = "#123";
+			},
 		},
 		saver: { scheduleSave: () => {}, flush: async () => {} },
 		editing: { endEdit: () => {} },
 		layer: { rectOf: (e: Element) => ({ x: e.x, y: e.y, w: e.w ?? 240, h: 80 }) },
-		panels: { deleteBoardCascade: () => {} },
+		boards: { deleteBoardCascade: () => {} },
 		settings: { applyPrefs: () => {} },
 		exporter: {
 			snapshotPng: async () => null,
@@ -511,10 +516,10 @@ describe("trash restore fixups", () => {
 			boardId: "b2",
 			lockedView: () => false,
 			ingest: { columnAt: () => null },
-			stampBoardColor: () => {},
-			setSelection: () => {},
+			creation: { stampBoardColor: () => {} },
+			selection: { setSelection: () => {} },
 		};
-		new Panels(papp as unknown as App).restoreTrash(panelRun.trashId, { x: 10, y: 20 });
+		new Trash(papp as unknown as App).restoreTrash(panelRun.trashId, { x: 10, y: 20 });
 		const viaPanel = panelRun.d.elements[panelRun.trashId]!;
 
 		const agentRun = trashedFixture();

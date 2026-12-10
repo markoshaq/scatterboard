@@ -1,7 +1,5 @@
 import type { App } from "../app";
-import { builtinTemplates } from "../state/templates";
-import { migrateDoc, survivingBoard, type Element, type ID } from "../state/schema";
-import type { Lang } from "../persist/storage";
+import { fmtDate, setFormatting } from "../locale";
 import { blobTotalSize, rekeyBlobs } from "../persist/blobs";
 import {
 	clearEncMeta,
@@ -13,30 +11,39 @@ import {
 	unlockWithPassphrase,
 } from "../persist/crypto";
 import {
-	rekeySnapshots,
 	createSnapshot,
 	deleteSnapshot,
 	listSnapshots,
 	readSnapshot,
+	rekeySnapshots,
 } from "../persist/snapshots";
+import type { Lang } from "../persist/storage";
 import { syncDirSupported } from "../persist/syncdir";
+import { type Element, type ID, migrateDoc, survivingBoard } from "../state/schema";
+import { builtinTemplates } from "../state/templates";
 import { lang as activeLang, t } from "../strings";
-import { setFormatting, fmtDate } from "../locale";
-import { choice, hint, toast } from "../ui/toast";
-import { openNewBoardPicker } from "../ui/newboard";
-import { openAboutPopup, openAgentPopup, openSettings, SCALE_KEY_STEP, SCALE_MAX, SCALE_MIN } from "../ui/settings";
 import { openEncryptPopup } from "../ui/encryptpop";
-import { openSnapshotsPanel } from "../ui/snapshotpanel";
+import { installAvailable, runInstall } from "../ui/install";
+import { openNewBoardPicker } from "../ui/newboard";
+import { CREATE_ITEMS } from "../ui/rail";
+import {
+	openAboutPopup,
+	openAgentPopup,
+	openSettings,
+	SCALE_KEY_STEP,
+	SCALE_MAX,
+	SCALE_MIN,
+} from "../ui/settings";
+import { openShortcutsPanel } from "../ui/shortcutpanel";
 import {
 	openSnapBrowsePanel,
 	restoreSnapshotBoardActions,
 	restoreSnapshotCardActions,
 } from "../ui/snapbrowse";
-import { openHelpMenu } from "../ui/toolpopups";
-import { openShortcutsPanel } from "../ui/shortcutpanel";
-import { installAvailable, runInstall } from "../ui/install";
+import { openSnapshotsPanel } from "../ui/snapshotpanel";
 import { isDark, setTheme, setUiScale, systemDark } from "../ui/theme";
-import { CREATE_ITEMS } from "../ui/rail";
+import { choice, hint, toast } from "../ui/toast";
+import { openHelpMenu } from "../ui/toolpopups";
 
 export class Preferences {
 	constructor(private a: App) {}
@@ -197,7 +204,7 @@ export class Preferences {
 					builtins: () => builtinTemplates(),
 					customs: () =>
 						Object.values(this.a.doc.templates).sort((a, b) => b.createdAt - a.createdAt),
-					onPick: (tpl) => this.a.panels.placeBoard(boardId, this.a.viewCenter(), tpl),
+					onPick: (tpl) => this.a.boards.placeBoard(boardId, this.a.view.viewCenter(), tpl),
 					onRename: (id, name) =>
 						this.a.store.dispatch({ type: "template.patch", id, patch: { name } }),
 					onDelete: (id) => {
@@ -353,7 +360,7 @@ export class Preferences {
 					return;
 				}
 				this.a.store.dispatch({ type: "batch", actions: res.actions });
-				this.a.openBoard(res.boardId);
+				this.a.routing.openBoard(res.boardId);
 				toast(t("snapRestored"), "ok");
 			},
 			onRestoreCard: (el: Element) => {
@@ -365,8 +372,8 @@ export class Preferences {
 					return;
 				}
 				this.a.store.dispatch({ type: "batch", actions: res.actions });
-				if (this.a.boardId !== host) this.a.openBoard(host);
-				this.a.setSelection([res.id]);
+				if (this.a.boardId !== host) this.a.routing.openBoard(host);
+				this.a.selection.setSelection([res.id]);
 				toast(t("snapRestored"), "ok");
 			},
 		});

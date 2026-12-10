@@ -1,32 +1,32 @@
 import type { App } from "../app";
+import { pointInRect } from "../canvas/hit";
+import { canvasBlob, cropImage, loadBitmap } from "../editor/imgops";
+import { type IngestApi, ingestFiles, ingestPaste, prepareImage } from "../ingest/files";
+import { embedSrc, hostOf, urlTitle } from "../net/embeds";
+import { putBlob } from "../persist/blobs";
+import type { ElementPatch } from "../state/actions";
+import { getClipboard } from "../state/clipboard";
 import {
 	createLink,
+	type Element,
+	type ElementType,
+	GRID,
+	type ID,
+	IMAGE_W,
+	type ImageDoc,
 	imageDoc,
 	linkDoc,
 	uid,
-	GRID,
-	IMAGE_W,
-	type Element,
-	type ElementType,
-	type ID,
-	type ImageDoc,
 } from "../state/schema";
-import type { ElementPatch } from "../state/actions";
-import { putBlob } from "../persist/blobs";
-import { ingestFiles, ingestPaste, prepareImage, type IngestApi } from "../ingest/files";
-import { embedSrc, hostOf, urlTitle } from "../net/embeds";
-import { pointInRect } from "../canvas/hit";
 import { t } from "../strings";
 import { toast } from "../ui/toast";
-import { loadBitmap, cropImage, canvasBlob } from "../editor/imgops";
 import { DROP_EXCLUDE } from "../ui/util";
-import { getClipboard } from "../state/clipboard";
 
 export class Ingest {
 	constructor(private a: App) {}
 
 	private pastePoint() {
-		return this.a.pointer ?? this.a.viewCenter();
+		return this.a.pointer ?? this.a.view.viewCenter();
 	}
 
 	// Palette drags share the card-drag drop ring so a new card can be seen
@@ -62,7 +62,7 @@ export class Ingest {
 			// Async ingest resolves after the user may have switched boards:
 			// only select when still on the board the files landed on.
 			select: (ids) => {
-				if (this.a.boardId === boardId) this.a.setSelection(ids);
+				if (this.a.boardId === boardId) this.a.selection.setSelection(ids);
 			},
 			parentFor: (pt) => this.columnAt(pt),
 		};
@@ -80,7 +80,7 @@ export class Ingest {
 		input.accept = accept;
 		input.multiple = true;
 		input.addEventListener("change", () => {
-			if (input.files?.length) this.ingestFileList([...input.files], this.a.viewCenter());
+			if (input.files?.length) this.ingestFileList([...input.files], this.a.view.viewCenter());
 		});
 		input.click();
 	}
@@ -255,9 +255,9 @@ export class Ingest {
 		const el = createLink(this.a.doc, this.a.boardId, Math.round(pt.x), Math.round(pt.y));
 		const c = linkDoc(el)!;
 		el.content = { link: { ...c, url, title: urlTitle(url) ?? hostOf(url) } };
-		this.a.stampBoardColor(el);
+		this.a.creation.stampBoardColor(el);
 		this.a.store.dispatch({ type: "element.create", el });
-		this.a.setSelection([el.id]);
+		this.a.selection.setSelection([el.id]);
 		this.a.editing.enrichLink(el.id, url);
 	}
 }

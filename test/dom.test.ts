@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from "vitest";
-import { sanitizeHtml } from "../src/ui/sanitize";
-import { embedSrc, hostOf } from "../src/net/embeds";
-import { attachPointer } from "../src/canvas/input";
 import type { App } from "../src/app";
+import { attachPointer } from "../src/canvas/input";
+import { embedSrc, hostOf } from "../src/net/embeds";
+import { sanitizeHtml } from "../src/ui/sanitize";
 
 describe("sanitizeHtml", () => {
 	it("keeps editor-produced markup intact", () => {
@@ -138,11 +138,13 @@ function pointerApp() {
 		gestures: {
 			trackGesture: vi.fn(() => vi.fn()),
 			startPan: vi.fn(),
-			startLineDrag: vi.fn(),
-			startEndpointGesture: vi.fn(),
 			dragMove: vi.fn(),
 			abortDrag: vi.fn(),
 			endDrag: vi.fn(),
+		},
+		linegestures: {
+			startLineDrag: vi.fn(),
+			startEndpointGesture: vi.fn(),
 		},
 		ingest: { ingestFileList: vi.fn(), pasteExternal: vi.fn() },
 		clipboard: { cloneForDrag: vi.fn() },
@@ -154,17 +156,18 @@ function pointerApp() {
 		spaceDown: false,
 		sel: new Set(),
 		doc: { elements: {} },
-		setMarquee: vi.fn(),
-		marqueeSelect: vi.fn(),
-		clearSelection: vi.fn(),
-		selectOnly: vi.fn(),
-		toggleSelect: vi.fn(),
+		selection: {
+			setMarquee: vi.fn(),
+			marqueeSelect: vi.fn(),
+			clearSelection: vi.fn(),
+			selectOnly: vi.fn(),
+			toggleSelect: vi.fn(),
+		},
+		routing: { cardDblClick: vi.fn(), boardUrl: vi.fn() },
+		creation: { createNoteAt: vi.fn() },
 		isTextTarget: () => false,
 		layer: { view: () => undefined },
 		pointerClient: null,
-		createNoteAt: vi.fn(),
-		cardDblClick: vi.fn(),
-		boardUrl: vi.fn(),
 		cardOrigin: vi.fn(),
 		clickEdits: () => false,
 		store: { beginGroup: vi.fn(), endGroup: vi.fn() },
@@ -241,10 +244,10 @@ describe("pointer gestures", () => {
 		window.dispatchEvent(
 			new PointerEvent("pointermove", { pointerId: 9, buttons: 1, clientX: 40, clientY: 40 }),
 		);
-		expect(app.setMarquee).toHaveBeenCalledWith({ x1: 10, y1: 10, x2: 40, y2: 40 });
+		expect(app.selection.setMarquee).toHaveBeenCalledWith({ x1: 10, y1: 10, x2: 40, y2: 40 });
 		window.dispatchEvent(new PointerEvent("pointerup", { button: 0, pointerId: 9, buttons: 0 }));
-		expect(app.marqueeSelect).toHaveBeenCalledWith(false);
-		expect(app.setMarquee).toHaveBeenLastCalledWith(null);
+		expect(app.selection.marqueeSelect).toHaveBeenCalledWith(false);
+		expect(app.selection.setMarquee).toHaveBeenLastCalledWith(null);
 	});
 
 	it("a second finger switches the session into pinch zoom + pan", () => {

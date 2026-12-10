@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from "vitest";
+import { LocalStorageAdapter } from "../src/persist/local";
 import { createBoard, createNote, createTodo, emptyDoc } from "../src/state/schema";
 import { Store } from "../src/state/store";
-import { LocalStorageAdapter } from "../src/persist/local";
 
 // Mount the real App against happy-dom. Canvas contexts are no-op
 // proxies (the DOM card layer is what we assert on), media queries all
@@ -81,7 +81,7 @@ describe("app smoke", () => {
 		const root = document.createElement("div");
 		document.body.appendChild(root);
 		const app = new App(root, store, new LocalStorageAdapter());
-		app.openBoard("home");
+		app.routing.openBoard("home");
 		app.render();
 		expect(app.boardId).toBe("home");
 		expect(app.docEl.querySelectorAll(".card")).toHaveLength(0);
@@ -101,7 +101,7 @@ describe("app smoke", () => {
 		expect(doc.elements[todo.id]).toBeUndefined();
 		expect(doc.elements[note.id]).toBeTruthy();
 
-		app.selectOnly(note.id);
+		app.selection.selectOnly(note.id);
 		expect(app.sel.has(note.id)).toBe(true);
 	});
 });

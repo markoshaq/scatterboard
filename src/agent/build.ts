@@ -1,5 +1,6 @@
 import type { Action, ElementPatch } from "../state/actions";
 import {
+	type CellType,
 	createAnnotation,
 	createBoard,
 	createBoardCard,
@@ -8,16 +9,13 @@ import {
 	createDocument,
 	createEmbed,
 	createHeading,
-	createLink,
 	createLine,
+	createLink,
 	createNote,
 	createSketch,
 	createSwatch,
 	createTable,
 	createTodo,
-	strokesBBox,
-	uid,
-	type CellType,
 	type Doc,
 	type Element,
 	type ElementType,
@@ -27,12 +25,16 @@ import {
 	type LineRoute,
 	type LineWeight,
 	type RecurFreq,
+	strokesBBox,
 	type TableCell,
 	type TodoItem,
 	type TypeContent,
+	uid,
 } from "../state/schema";
 import { t } from "../strings";
+import type { AgentHost } from "./api";
 import {
+	type Dict,
 	fail,
 	vAnchorId,
 	vBoardId,
@@ -53,9 +55,7 @@ import {
 	vUrl,
 	vUrlOpt,
 	vWidth,
-	type Dict,
 } from "./validate";
-import type { AgentHost } from "./api";
 
 const EMBED_KINDS = new Set(["audio", "map", "video"]);
 const LINE_MARKERS = new Set(["none", "arrow", "dot"]);
@@ -455,7 +455,7 @@ export function buildElement(
 		default:
 			fail("bad_type", `unknown card type ${type}`);
 	}
-	app.stampBoardColor(el);
+	app.creation.stampBoardColor(el);
 	if (p.w !== undefined) el.w = vWidth(p.w);
 	if (p.color !== undefined && type !== "swatch") el.color = vStr(p.color, "color", 64);
 	el.parentId = parentId;

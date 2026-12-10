@@ -1,5 +1,5 @@
-import { fail, vBoardId, vBoolOpt, vId, vObj, vStr } from "./validate";
 import type { CmdCtx } from "./cmdctx";
+import { fail, vBoardId, vBoolOpt, vId, vObj, vStr } from "./validate";
 
 function checkKeys(o: Record<string, unknown>, allowed: Set<string>) {
 	for (const k of Object.keys(o)) {
@@ -29,7 +29,7 @@ export function openBoard({ app, doc }: CmdCtx, params: unknown) {
 		params !== null && typeof params === "object" ? vObj(params, "params").id : params,
 	);
 	return () => {
-		app.openBoard(id);
+		app.routing.openBoard(id);
 		return { ok: true };
 	};
 }
