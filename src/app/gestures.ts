@@ -7,6 +7,7 @@ import {
 	type Element,
 	type ID,
 	type LineEnd,
+	hasAncestor,
 } from "../state/schema";
 import type { Action } from "../state/actions";
 import { pointInRect, unionRect } from "../canvas/hit";
@@ -20,6 +21,13 @@ import { NOTE_MAX_W, NOTE_MIN_W } from "../state/schema";
 // the view starts scrolling, so a drag passing over an edge (or aiming
 // for the trash in the corner) never pans by accident.
 const EDGE_DWELL = 450;
+
+function slotZ(prev: Element | undefined, next: Element | undefined): number {
+	if (prev === undefined) return (next?.z ?? 0) - 1;
+	if (next === undefined) return prev.z + 1;
+	return (prev.z + next.z) / 2;
+}
+
 export class Gestures {
 	constructor(private a: App) {}
 
@@ -294,7 +302,7 @@ export class Gestures {
 			for (const e of this.a.layer.elements()) {
 				if (e.type === "line" || e.type === "annotation" || dragged.includes(e.id)) continue;
 				if (e.type === "comment" && e.anchorId !== undefined) continue;
-				if (dragged.some((id) => this.a.hasAncestor(e.id, id))) continue;
+				if (dragged.some((id) => hasAncestor(this.a.doc, e.id, id))) continue;
 				if (!pointInRect(pt.x, pt.y, this.a.layer.rectOf(e))) continue;
 				if (!top || e.z > top.z) top = e;
 			}
@@ -338,12 +346,7 @@ export class Gestures {
 		}
 		const prev = others[insert - 1];
 		const next = others[insert];
-		const z =
-			prev === undefined
-				? (next?.z ?? 0) - 1
-				: next === undefined
-					? prev.z + 1
-					: (prev.z + next.z) / 2;
+		const z = slotZ(prev, next);
 		return { z, beforeId: next?.id ?? null, prevZ: prev?.z, nextZ: next?.z };
 	}
 
@@ -429,7 +432,7 @@ export class Gestures {
 				this.clearDropHint();
 				this.clearMemberReorder();
 				this.a.guides = [];
-				this.a.deleteSelection();
+				this.a.deletion.deleteSelection();
 				this.a.requestRender();
 				return;
 			}

@@ -40,20 +40,25 @@ function harness() {
 			sel.clear();
 			for (const i of ids) sel.add(i);
 		},
-		deleteSelection: () => {
-			const now = Date.now();
-			const actions: Action[] = [];
-			for (const id of sel) {
-				const el = doc.elements[id];
-				if (!el) continue;
-				actions.push({ type: "element.delete", el });
-				actions.push({ type: "trash.add", id, entry: { el, deletedAt: now } });
-			}
-			if (actions.length) store.dispatch({ type: "batch", actions });
-			sel.clear();
+		deletion: {
+			deleteSelection: () => {
+				const now = Date.now();
+				const actions: Action[] = [];
+				for (const id of sel) {
+					const el = doc.elements[id];
+					if (!el) continue;
+					actions.push({ type: "element.delete", el });
+					actions.push({ type: "trash.add", id, entry: { el, deletedAt: now } });
+				}
+				if (actions.length) store.dispatch({ type: "batch", actions });
+				sel.clear();
+			},
 		},
 		stampBoardColor: () => {},
-		scheduleSave: () => {},
+		saver: {
+			scheduleSave: () => {},
+			flush: async () => {},
+		},
 		editing: { endEdit: () => {} },
 		layer: { rectOf: (el: Element) => ({ x: el.x, y: el.y, w: el.w ?? 240, h: 80 }) },
 		panels: {
@@ -71,7 +76,7 @@ function harness() {
 				if (actions.length) store.dispatch({ type: "batch", actions });
 			},
 		},
-		applyPrefs: () => {},
+		settings: { applyPrefs: () => {} },
 		exporter: {
 			snapshotPng: async () => new Blob(["png"], { type: "image/png" }),
 			boardRaster: async () => null,
@@ -82,17 +87,18 @@ function harness() {
 				blobs.push({ id, blob });
 			},
 		},
-		flush: async () => {},
 		presenting: false,
-		enterPresent: () => {
-			host.presenting = true;
-		},
-		exitPresent: () => {
-			host.presenting = false;
-		},
-		setPresentOpts: (o) => {
-			const b = host.boardId ? doc.boards[host.boardId] : undefined;
-			if (b) b.presentOpts = { ...b.presentOpts, ...o };
+		present: {
+			enter: () => {
+				host.presenting = true;
+			},
+			exit: () => {
+				host.presenting = false;
+			},
+			setOpts: (o) => {
+				const b = host.boardId ? doc.boards[host.boardId] : undefined;
+				if (b) b.presentOpts = { ...b.presentOpts, ...o };
+			},
 		},
 	};
 	return { doc, store, sel, state, blobs, host, api: createAgentApi(host) };

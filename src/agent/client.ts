@@ -160,7 +160,7 @@ export function startClient(
 				app.prefs.agentBridge = { id: msg.bridgeId, key: msg.key };
 			}
 			app.prefs.agent = true;
-			app.scheduleSave();
+			app.saver.scheduleSave();
 		}
 		if (first) toast(t("agentConnected"), "ok");
 	};

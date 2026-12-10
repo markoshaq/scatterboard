@@ -153,7 +153,7 @@ export class Preferences {
 					localStorage.removeItem("scatterboard:lang");
 				}
 				this.a.scheduleSave();
-				void this.a.flush().then(() => location.reload());
+				void this.a.saver.flush().then(() => location.reload());
 			},
 			browserLang: () => this.a.prefs.browserLang ?? true,
 			onBrowserLang: (v) => {
@@ -301,9 +301,9 @@ export class Preferences {
 	}
 
 	private async lockNow() {
-		await this.a.flush();
+		await this.a.saver.flush();
 		setBox(null);
-		this.a.reloadDiscarding();
+		this.a.saver.reloadDiscarding();
 	}
 
 	// Settings "Version history" row: named workspace snapshots stored
@@ -380,21 +380,21 @@ export class Preferences {
 		}
 		// Freeze autosave before the restore write: a pending saveNow
 		// landing after it would silently overwrite the restored doc.
-		this.a.beginExternalSave();
+		this.a.saver.beginExternalSave();
 		try {
-			await this.a.saveExternal({
+			await this.a.saver.saveExternal({
 				version: 1,
 				doc: migrateDoc(w.doc),
 				savedAt: Date.now(),
 				prefs: w.prefs ?? this.a.prefs,
 			});
 		} catch {
-			this.a.endExternalSave();
+			this.a.saver.endExternalSave();
 			toast(t("snapFail"), "err");
 			return;
 		}
-		this.a.notifyExternalSave();
-		this.a.reloadDiscarding();
+		this.a.saver.notifyExternalSave();
+		this.a.saver.reloadDiscarding();
 	}
 
 	// First run only: one quiet dismissible hint, then never again.

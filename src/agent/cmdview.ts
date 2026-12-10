@@ -78,9 +78,9 @@ export function present({ app, doc }: CmdCtx, params: unknown) {
 	if (o.comments !== undefined) opts.comments = vBool(o.comments, "comments");
 	if (o.edit !== undefined) opts.edit = vBool(o.edit, "edit");
 	return () => {
-		if (Object.keys(opts).length) app.setPresentOpts(opts);
-		if (on === true) app.enterPresent();
-		else if (on === false) app.exitPresent();
+		if (Object.keys(opts).length) app.present.setOpts(opts);
+		if (on === true) app.present.enter();
+		else if (on === false) app.present.exit();
 		const board = app.boardId ? doc().boards[app.boardId] : undefined;
 		return { presenting: app.presenting, presentOpts: board?.presentOpts ?? {} };
 	};
@@ -103,8 +103,8 @@ export function prefs({ app, guard }: CmdCtx, params: unknown) {
 	return () => {
 		guard();
 		for (const [k, v] of writes) (app.prefs as Dict)[k] = v;
-		app.scheduleSave();
-		app.applyPrefs();
+		app.saver.scheduleSave();
+		app.settings.applyPrefs();
 		return { ok: true };
 	};
 }

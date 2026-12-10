@@ -79,14 +79,14 @@ export class Reminders {
 					const n = new Notification(msg, { body: d.boardTitle || t("untitled") });
 					n.onclick = () => {
 						window.focus();
-						this.a.jumpToDue(d);
+						this.a.panels.jumpToDue(d);
 					};
 					continue;
 				} catch {
 					// Fall back to in-app hint.
 				}
 			}
-			hint(msg, undefined, () => this.a.jumpToDue(d));
+			hint(msg, undefined, () => this.a.panels.jumpToDue(d));
 		}
 	}
 }

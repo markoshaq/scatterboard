@@ -7,6 +7,7 @@ import {
 	UNSORTED,
 	type Element,
 	type ID,
+	hasAncestor,
 } from "../state/schema";
 import type { Rect } from "../canvas/viewport";
 import { pointInRect, rectsIntersect } from "../canvas/hit";
@@ -55,7 +56,7 @@ export class Overlays {
 			e.stopPropagation();
 			e.preventDefault();
 			const id = this.connectHandle.dataset.id;
-			if (id) this.a.startConnect(id, e);
+			if (id) this.a.gestures.startConnect(id, e);
 		});
 		this.chips = new ChipsLayer(a.doc, {
 			onChip: (id, kind, chip) => {
@@ -217,7 +218,7 @@ export class Overlays {
 			const lift = this.a.gestures.liftDelta(el.id);
 			const rect = lift ? { x: r0.x + lift.dx, y: r0.y + lift.dy, w: r0.w, h: r0.h } : r0;
 			if (!visible || rectsIntersect(rect, visible))
-				out.push({ el, rect, dim: this.a.dims(el.id) });
+				out.push({ el, rect, dim: this.a.present.dims(el.id) });
 		};
 		const lift = this.a.gestures.liftMember();
 		for (const el of layer.elements()) {
@@ -337,7 +338,7 @@ export class Overlays {
 				const r = { x: e.x + b.x, y: e.y + b.y, w: Math.max(1, b.w), h: Math.max(1, b.h) };
 				if (!rectsIntersect(r, visible)) continue;
 			}
-			out.push({ el: e, selected: this.a.sel.has(e.id), dim: this.a.dims(e.id) });
+			out.push({ el: e, selected: this.a.sel.has(e.id), dim: this.a.present.dims(e.id) });
 		}
 		return out;
 	}
@@ -414,7 +415,7 @@ export class Overlays {
 			const e = this.a.doc.elements[v.id];
 			if (!e || e.id === excludeId) continue;
 			if (e.type === "comment" && e.anchorId !== undefined) continue;
-			if (excludeId && this.a.hasAncestor(excludeId, e.id)) continue;
+			if (excludeId && hasAncestor(this.a.doc, excludeId, e.id)) continue;
 			if (pointInRect(x, y, this.a.layer.rectOf(e))) return true;
 		}
 		return false;

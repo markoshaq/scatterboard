@@ -111,7 +111,10 @@ export function vAction(d: Doc, raw: unknown, depth: number): Action {
 			const board = createBoard({
 				...(b.id !== undefined ? { id: vId(b.id, "board.id") } : {}),
 				title: b.title === undefined ? t("untitled") : vStr(b.title, "board.title"),
-				parentId: b.parentId === undefined || b.parentId === null ? null : vBoardId(d, b.parentId),
+				parentId:
+					b.parentId === undefined || b.parentId === null
+						? null
+						: vParentId(d, b.parentId),
 				...(b.grid !== undefined ? { grid: vBool(b.grid, "board.grid") } : {}),
 				...(b.icon !== undefined ? { icon: vStr(b.icon, "board.icon", 256) } : {}),
 				...(b.color !== undefined ? { color: vStr(b.color, "board.color", 64) } : {}),

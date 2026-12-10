@@ -144,7 +144,7 @@ export function remove({ app, doc, guard }: CmdCtx, params: unknown) {
 		guard();
 		if (!doc().elements[id]) fail("not_found", `no element ${id}`);
 		app.setSelection([id]);
-		app.deleteSelection();
+		app.deletion.deleteSelection();
 		return { ok: true };
 	};
 }

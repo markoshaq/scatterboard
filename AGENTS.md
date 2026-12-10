@@ -198,8 +198,12 @@ calls; fully offline.
     tabindex -1 role=group, an arrow key with no selection runs
     `App.stepCard(0)` (nearest to view centre), Tab/Shift+Tab steps
     cards in reading order, Enter begins the edit, and while
-    presenting plain arrows run `App.presentStep` (Shift+arrow still
-    nudges); `unfurl.ts` is the
+    presenting plain arrows run `present.step` (Shift+arrow still
+    nudges); `palette.ts` is the Cmd+K command palette (centered
+    modal, sheet on phones): fuzzy board match with crumb-path
+    context, card hits via `searchDoc`, and the declarative command
+    registry in `app/commands.ts`; mutating commands drop out while
+    presenting with 'prevent editing' on; `unfurl.ts` is the
     link-preview fetch through api.allorigins.win, the only fetch in
     the codebase besides embed iframes. Embed cards fetch their page
     title without the unfurl pref; link cards only with it.
@@ -260,8 +264,9 @@ calls; fully offline.
   deleteSelection), `comments.ts` (comment thread ops),
   `tools.ts` (rail tool dispatch + card ops incl. converts),
   `panels.ts` (side panels: unsorted/trash/search/boards/due incl.
-  unsorted sort + trash restore-all, board ops, icons, templates,
-  route filters), `gestures.ts` (drag/drop, trash +
+  unsorted sort, trash restore-all + bulk check/restore/delete with
+  the slim action bar, board ops, icons, templates,
+  route filters, crumb jump menu), `gestures.ts` (drag/drop, trash +
   column drop hints, resize, pan, overlap push), `export.ts` (PNG/PDF/
   linear/zip/JSON export + import + selection raster to clipboard),
   `syncdir.ts` (FolderSync: stored directory handle, post-save mirror
@@ -279,9 +284,15 @@ calls; fully offline.
   Agent popups, encryption transitions, snapshots, welcomeHint),
   `ingest.ts` (file picker/drop ingest, columnAt, image replace +
   crop-to-grid, pasteExternal + link repoint), `clipboard.ts`
-  (copy/cut/paste, pasteStyles, duplicate, cloneForDrag). Delegates
-  reach App internals via
-  an `App` back-reference; App keeps public shims for outside callers.
+  (copy/cut/paste, pasteStyles, duplicate, cloneForDrag),
+  `commands.ts` (declarative Cmd+K command registry + fuzzyScore).
+  Collaborators reach App internals via
+  an `App` back-reference; outside callers (shortcuts, canvas input,
+  agent, boot) call collaborators directly (`app.panels.openSearch()`,
+  `app.gestures.startPan(e)`, ...) instead of through App shims, and
+  App keeps only its own concerns: selection, render loop, routing,
+  viewport, creation, and the central `lockedView`/`scheduleSave`
+  gates.
 - `src/main.ts` + `src/boot.ts`: entry. main.ts loads the boot locale
   (`strings.loadLang`) before importing boot so module-level label
   tables capture the right strings, then registers `sw.js` in prod
@@ -427,3 +438,32 @@ calls; fully offline.
   or tool references in commit messages, tags, PRs, code, or comments.
 - Commit only when the user asks. Commit messages use a short
   imperative subject, no trailers, no boilerplate.
+
+## Session handoff
+
+Long sessions degrade before they fail: context runs out, compaction
+drops details, and fixes start thrashing. Hand off early instead of
+pushing through.
+
+Warn the user and write a handoff as soon as any of these show up:
+- Compaction has fired, or the remaining context is clearly small.
+- The same error or failing test survives two real fix attempts.
+- You re-read files you just read, or new edits rework what you just
+  wrote.
+- You catch yourself guessing at code you have not read.
+- The todo list no longer matches the work, or the request clearly
+  needs more room than the session has left.
+
+When that happens:
+1. Say plainly what is degrading and recommend starting a new session.
+2. Write the handoff to `HANDOFF.md` in the repo root without being
+   asked, and say that you did. It is a working file, not docs: never
+   commit it.
+3. Keep it short and concrete: the goal in one line; what is done and
+   how it was verified (typecheck, lint, test status); uncommitted
+   files and work in flight; exact next steps; dead ends already
+   tried; the verify commands; open questions only the user can
+   answer.
+4. A fresh session reads `HANDOFF.md` first when it exists, confirms
+   the plan with the user, and deletes the file once its plan is done
+   or clearly stale, so an old handoff never misleads.

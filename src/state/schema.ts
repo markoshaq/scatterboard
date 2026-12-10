@@ -379,6 +379,18 @@ export function nextZ(doc: Doc): number {
 	return ++doc.seq;
 }
 
+// True when id sits anywhere inside ancestor's subtree: a parent-chain
+// walk, guarded against the cycles a corrupted import could contain.
+export function hasAncestor(doc: Doc, id: ID, ancestor: ID): boolean {
+	let cur = doc.elements[id];
+	let guard = 0;
+	while (cur?.parentId && guard++ < 64) {
+		if (cur.parentId === ancestor) return true;
+		cur = doc.elements[cur.parentId];
+	}
+	return false;
+}
+
 // Where a delete, import or boot lands when the intended board is gone:
 // 'home' when it survives, else the first surviving root board in
 // createdAt order, else `fallback`, else any board still alive.

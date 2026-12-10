@@ -111,7 +111,10 @@ describe("tilt-wheel suppression", () => {
 	it("swallows wheel deltas while the middle button pans and strays after release", () => {
 		const root = document.createElement("div");
 		const panBy = vi.fn();
-		const app = { vp: { panBy, zoomAt: vi.fn() }, startPan: vi.fn() } as unknown as App;
+		const app = {
+			vp: { panBy, zoomAt: vi.fn() },
+			gestures: { startPan: vi.fn() },
+		} as unknown as App;
 		attachPointer(root, app);
 		root.dispatchEvent(new PointerEvent("pointerdown", { button: 1, pointerId: 1, buttons: 4 }));
 		// Both axes die while the button is held: the pressing finger cannot
@@ -132,7 +135,18 @@ describe("tilt-wheel suppression", () => {
 function pointerApp() {
 	return {
 		vp: { zoomAt: vi.fn(), panBy: vi.fn() },
-		startPan: vi.fn(),
+		gestures: {
+			trackGesture: vi.fn(() => vi.fn()),
+			startPan: vi.fn(),
+			startLineDrag: vi.fn(),
+			startEndpointGesture: vi.fn(),
+			dragMove: vi.fn(),
+			abortDrag: vi.fn(),
+			endDrag: vi.fn(),
+		},
+		ingest: { ingestFileList: vi.fn(), pasteExternal: vi.fn() },
+		clipboard: { cloneForDrag: vi.fn() },
+		editing: { beginEdit: vi.fn(), endEdit: vi.fn() },
 		boardPoint: (e: PointerEvent) => ({ x: e.clientX, y: e.clientY }),
 		lineHit: () => null,
 		cardIdAt: () => null,
@@ -140,30 +154,19 @@ function pointerApp() {
 		spaceDown: false,
 		sel: new Set(),
 		doc: { elements: {} },
-		gestures: { trackGesture: vi.fn(() => vi.fn()) },
 		setMarquee: vi.fn(),
 		marqueeSelect: vi.fn(),
 		clearSelection: vi.fn(),
 		selectOnly: vi.fn(),
 		toggleSelect: vi.fn(),
-		startLineDrag: vi.fn(),
-		startEndpointGesture: vi.fn(),
-		endEdit: vi.fn(),
 		isTextTarget: () => false,
 		layer: { view: () => undefined },
 		pointerClient: null,
-		ingestFileList: vi.fn(),
-		pasteExternal: vi.fn(),
 		createNoteAt: vi.fn(),
 		cardDblClick: vi.fn(),
 		boardUrl: vi.fn(),
-		cloneForDrag: vi.fn(),
 		cardOrigin: vi.fn(),
-		dragMove: vi.fn(),
-		abortDrag: vi.fn(),
-		endDrag: vi.fn(),
 		clickEdits: () => false,
-		beginEdit: vi.fn(),
 		store: { beginGroup: vi.fn(), endGroup: vi.fn() },
 		tools: { contextMenu: vi.fn() },
 		overlays: {},
@@ -176,10 +179,10 @@ describe("pointer gestures", () => {
 		const app = pointerApp();
 		attachPointer(root, app);
 		root.dispatchEvent(new PointerEvent("pointerdown", { button: 1, pointerId: 1, buttons: 4 }));
-		expect(app.startPan).toHaveBeenCalledTimes(1);
+		expect(app.gestures.startPan).toHaveBeenCalledTimes(1);
 		window.dispatchEvent(new PointerEvent("pointerup", { button: 1, pointerId: 1, buttons: 0 }));
 		root.dispatchEvent(new PointerEvent("pointerdown", { button: 2, pointerId: 2, buttons: 2 }));
-		expect(app.startPan).toHaveBeenCalledTimes(1);
+		expect(app.gestures.startPan).toHaveBeenCalledTimes(1);
 		expect(app.gestures.trackGesture).not.toHaveBeenCalled();
 	});
 

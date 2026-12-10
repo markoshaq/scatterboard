@@ -50,7 +50,7 @@ export async function runCommandUrl(app: AgentHost, api: AgentApi, raw: string) 
 	const run = async () => {
 		try {
 			await api.runCommands(commands);
-			void app.flush();
+			void app.saver.flush();
 		} catch {
 			toast(t("agentCmdFailed"), "err");
 		}

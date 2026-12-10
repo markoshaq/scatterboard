@@ -260,16 +260,18 @@ function fakeApp(doc: Doc) {
 		doc,
 		prefs: {},
 		lastSavedAt: 0,
-		beginExternalSave: () => calls.begin++,
-		endExternalSave: () => calls.end++,
-		saveExternal: (w: PersistedWorkspace) => {
-			saved.push(w);
-			return Promise.resolve();
+		saver: {
+			beginExternalSave: () => calls.begin++,
+			endExternalSave: () => calls.end++,
+			saveExternal: (w: PersistedWorkspace) => {
+				saved.push(w);
+				return Promise.resolve();
+			},
+			notifyExternalSave: () => calls.notify++,
+			reloadDiscarding: () => calls.reload++,
+			scheduleSave: () => {},
 		},
-		notifyExternalSave: () => calls.notify++,
-		reloadDiscarding: () => calls.reload++,
 		exporter: { exportJson: () => Promise.resolve() },
-		scheduleSave: () => {},
 	} as unknown as App;
 	return { app, saved, calls };
 }

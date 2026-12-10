@@ -261,7 +261,7 @@ export class BoardExport {
 	// members ride along inside their column) and put a png on the OS
 	// clipboard.
 	async copySelectionImage() {
-		const set = this.a.copySet();
+		const set = this.a.clipboard.copySet();
 		if (!set.length) return;
 		const done = busy(t("copyBusy"));
 		try {
@@ -291,7 +291,7 @@ export class BoardExport {
 			}
 			downloadBlob(`${this.exportFileBase()}.png`, blob);
 			toast(t("exDone"), "ok");
-			this.a.markExported();
+			this.a.saver.markExported();
 		} finally {
 			done();
 		}
@@ -320,7 +320,7 @@ export class BoardExport {
 			);
 			downloadBlob(`${this.exportFileBase()}.pdf`, pdf);
 			toast(t("exDone"), "ok");
-			this.a.markExported();
+			this.a.saver.markExported();
 		} finally {
 			done();
 		}
@@ -336,7 +336,7 @@ export class BoardExport {
 		else if (kind === "txt") downloadTextFile(`${base}.txt`, toPlain(title, items));
 		else downloadTextFile(`${base}.doc`, toWordHtml(title, items), "application/msword");
 		toast(t("exDone"), "ok");
-		this.a.markExported();
+		this.a.saver.markExported();
 	}
 
 	// The export menu wraps this in a download; the agent surface calls
@@ -387,7 +387,7 @@ export class BoardExport {
 			}
 			downloadBlob(`${this.exportFileBase()}-files.zip`, blob);
 			toast(t("exDone"), "ok");
-			this.a.markExported();
+			this.a.saver.markExported();
 		} finally {
 			done();
 		}
@@ -405,7 +405,7 @@ export class BoardExport {
 		}
 		downloadTextFile(`${this.exportFileBase()}.json`, text, "application/json");
 		toast(t("exDone"), "ok");
-		this.a.markExported();
+		this.a.saver.markExported();
 	}
 
 	importJson() {

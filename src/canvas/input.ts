@@ -156,17 +156,17 @@ export function attachPointer(root: HTMLElement, app: App) {
 	root.addEventListener("drop", (e) => {
 		e.preventDefault();
 		const files = e.dataTransfer?.files;
-		if (files?.length) app.ingestFileList([...files], app.boardPoint(e));
+		if (files?.length) app.ingest.ingestFileList([...files], app.boardPoint(e));
 	});
 	// OS clipboard paste (Cmd+V): internal clipboard -> files -> URL text.
-	window.addEventListener("paste", (e) => app.pasteExternal(e));
+	window.addEventListener("paste", (e) => app.ingest.pasteExternal(e));
 	attachGesture(root, app);
 }
 
 function onDown(e: PointerEvent, app: App) {
 	if (e.button === 1) {
 		e.preventDefault();
-		app.startPan(e);
+		app.gestures.startPan(e);
 		return;
 	}
 	if (e.button !== 0) return;
@@ -176,15 +176,15 @@ function onDown(e: PointerEvent, app: App) {
 		if (editingCard?.contains(e.target as Node)) {
 			if (app.isTextTarget(e)) return;
 			if ((e.target as HTMLElement).closest?.("[data-noclick]")) return;
-			app.endEdit();
+			app.editing.endEdit();
 		} else {
-			app.endEdit();
+			app.editing.endEdit();
 		}
 	}
 
 	if (app.spaceDown) {
 		e.preventDefault();
-		app.startPan(e);
+		app.gestures.startPan(e);
 		return;
 	}
 
@@ -192,7 +192,7 @@ function onDown(e: PointerEvent, app: App) {
 	// win over whatever card happens to be underneath too.
 	const hit = app.lineHit(app.boardPoint(e));
 	if (hit?.kind === "end" && hit.which) {
-		app.startEndpointGesture(hit.id, hit.which, e);
+		app.gestures.startEndpointGesture(hit.id, hit.which, e);
 		return;
 	}
 
@@ -238,7 +238,7 @@ export function startElementDrag(e: PointerEvent, app: App, cardId: ID) {
 			if (ev.pointerId !== pid || guard.lost(ev)) return;
 			if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < DRAG_SLOP + 5) return;
 			cleanup();
-			app.startPan(ev);
+			app.gestures.startPan(ev);
 		};
 		const done = (ev: PointerEvent) => {
 			if (ev.pointerId !== pid) return;
@@ -292,14 +292,14 @@ export function startElementDrag(e: PointerEvent, app: App, cardId: ID) {
 			grouped = true;
 			if (wantClone) {
 				wantClone = false;
-				const r = app.cloneForDrag(dragIds);
+				const r = app.clipboard.cloneForDrag(dragIds);
 				if (r) {
 					dragIds = r.ids;
 					origins = r.origins;
 				}
 			}
 		}
-		app.dragMove(dragIds, origins, start, ev);
+		app.gestures.dragMove(dragIds, origins, start, ev);
 	};
 	const cleanup = () => {
 		untrack();
@@ -311,13 +311,13 @@ export function startElementDrag(e: PointerEvent, app: App, cardId: ID) {
 	const cancel = (ev: PointerEvent) => {
 		if (ev.pointerId !== pid) return;
 		cleanup();
-		app.abortDrag();
+		app.gestures.abortDrag();
 		if (grouped) app.store.endGroup("move");
 	};
 	const up = (ev: PointerEvent) => {
 		if (ev.pointerId !== pid) return;
 		cleanup();
-		if (moved) app.endDrag(ev);
+		if (moved) app.gestures.endDrag(ev);
 		if (grouped) app.store.endGroup("move");
 		if (!moved && wasSelected) {
 			if (app.sel.size > 1) app.selectOnly(cardId);
@@ -325,7 +325,7 @@ export function startElementDrag(e: PointerEvent, app: App, cardId: ID) {
 				app.clickEdits(cardId) &&
 				!(ev.target as HTMLElement).closest?.("[data-noclick], a[href]")
 			) {
-				app.beginEdit(cardId, { x: ev.clientX, y: ev.clientY });
+				app.editing.beginEdit(cardId, { x: ev.clientX, y: ev.clientY });
 			}
 		}
 	};
@@ -339,14 +339,14 @@ export function startElementDrag(e: PointerEvent, app: App, cardId: ID) {
 function onBackgroundDown(e: PointerEvent, app: App, hit: LineHit | null) {
 	const pt = app.boardPoint(e);
 	if (hit?.kind === "end" && hit.which) {
-		app.startEndpointGesture(hit.id, hit.which, e);
+		app.gestures.startEndpointGesture(hit.id, hit.which, e);
 		return;
 	}
 	if (hit?.kind === "body") {
 		if (e.shiftKey) app.toggleSelect(hit.id);
 		else {
 			app.selectOnly(hit.id);
-			app.startLineDrag(hit.id, e);
+			app.gestures.startLineDrag(hit.id, e);
 		}
 		return;
 	}
@@ -376,7 +376,7 @@ function onBackgroundDown(e: PointerEvent, app: App, hit: LineHit | null) {
 			window.clearTimeout(longPress);
 			panned = true;
 			cleanup();
-			app.startPan(ev);
+			app.gestures.startPan(ev);
 		};
 		const done = (ev: PointerEvent) => {
 			if (ev.pointerId !== pid) return;

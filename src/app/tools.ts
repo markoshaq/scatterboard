@@ -461,8 +461,9 @@ export class RailTools {
 
 	activeReactions(): Set<string> {
 		const els = this.labelTargets();
-		if (!els.length) return new Set();
-		const out = new Set(els[0]!.reactions ?? []);
+		const first = els[0];
+		if (!first) return new Set();
+		const out = new Set(first.reactions ?? []);
 		for (const e of els.slice(1)) {
 			for (const r of [...out]) if (!(e.reactions ?? []).includes(r)) out.delete(r);
 		}
@@ -573,11 +574,11 @@ export class RailTools {
 						icon: ICONS.download,
 						onPick: () => void downloadBlobRef(c.image.blobRef, c.image.name || "image"),
 					},
-					{ label: t("replaceImage"), icon: ICONS.image, onPick: () => this.a.replaceImage(el) },
+					{ label: t("replaceImage"), icon: ICONS.image, onPick: () => this.a.ingest.replaceImage(el) },
 					{
 						label: t("cropToGrid"),
 						icon: ICONS.crop,
-						onPick: () => void this.a.cropImageToGrid(el),
+						onPick: () => void this.a.ingest.cropImageToGrid(el),
 					},
 				);
 			}
@@ -1019,8 +1020,8 @@ export class RailTools {
 		const actions: Action[] = [
 			{ type: "board.create", board },
 			{ type: "element.create", el: card },
-			...this.a.retargetAttachActions(el.id, card.id),
-			...this.a.detachLineActions(memberIds),
+			...this.a.deletion.retargetAttachActions(el.id, card.id),
+			...this.a.deletion.detachLineActions(memberIds),
 			...memberPins.map((c): Action => ({ type: "element.patch", id: c.id, patch: movePatch(c) })),
 			...members.map(
 				(m, i): Action => ({
@@ -1059,7 +1060,7 @@ export class RailTools {
 	private replaceElementActions(src: Element, dst: Element): Action[] {
 		return [
 			{ type: "element.create", el: dst },
-			...this.a.retargetAttachActions(src.id, dst.id),
+			...this.a.deletion.retargetAttachActions(src.id, dst.id),
 			{ type: "element.delete", el: src },
 		];
 	}

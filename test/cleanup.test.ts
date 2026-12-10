@@ -216,8 +216,7 @@ function gestureHarness() {
 			elements: () => Object.values(d.elements),
 			heightOf: (e: Element) => rects.get(e.id)?.h ?? 80,
 		},
-		hasAncestor: () => false,
-		deleteSelection: () => {},
+		deletion: { deleteSelection: () => {} },
 		selectedEls: () => [...app.sel].map((id) => d.elements[id]!).filter(Boolean),
 		setSelection: (ids: Iterable<ID>) => {
 			app.sel = new Set(ids);
@@ -456,26 +455,23 @@ function agentHost(d: Doc, boardId: ID): AgentHost {
 		openBoard: () => {},
 		sel,
 		setSelection: () => {},
-		deleteSelection: () => {},
+		deletion: { deleteSelection: () => {} },
 		stampBoardColor: (el: Element) => {
 			el.color = "#123";
 		},
-		scheduleSave: () => {},
+		saver: { scheduleSave: () => {}, flush: async () => {} },
 		editing: { endEdit: () => {} },
 		layer: { rectOf: (e: Element) => ({ x: e.x, y: e.y, w: e.w ?? 240, h: 80 }) },
 		panels: { deleteBoardCascade: () => {} },
-		applyPrefs: () => {},
+		settings: { applyPrefs: () => {} },
 		exporter: {
 			snapshotPng: async () => null,
 			boardRaster: async () => null,
 			mediaZip: async () => null,
 		},
 		blobStore: { put: async () => {} },
-		flush: async () => {},
 		presenting: false,
-		enterPresent: () => {},
-		exitPresent: () => {},
-		setPresentOpts: () => {},
+		present: { enter: () => {}, exit: () => {}, setOpts: () => {} },
 	};
 	return host;
 }
@@ -514,7 +510,7 @@ describe("trash restore fixups", () => {
 			store: pstore,
 			boardId: "b2",
 			lockedView: () => false,
-			columnAt: () => null,
+			ingest: { columnAt: () => null },
 			stampBoardColor: () => {},
 			setSelection: () => {},
 		};

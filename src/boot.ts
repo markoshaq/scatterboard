@@ -71,7 +71,7 @@ export async function boot() {
 	document.getElementById("boot-load")?.remove();
 	app.prefs = persisted?.prefs ?? {};
 	app.lastSavedAt = persisted?.savedAt ?? 0;
-	app.applyPrefs();
+	app.settings.applyPrefs();
 	// Daily automatic snapshot: version history for a workspace that
 	// lives only in browser storage. Named snapshots never prune before
 	// it does.
@@ -89,7 +89,7 @@ export async function boot() {
 		.catch(() => {})
 		.finally(() => app.fsync.maybeNagBackup());
 	app.reminders.init();
-	if (fresh && perfN === null) app.welcomeHint();
+	if (fresh && perfN === null) app.settings.welcomeHint();
 	// A persisted blob that failed to parse was quarantined by the
 	// adapter; offer a rescue download before the seed's autosave lands.
 	const corruptRaw = adapter.corrupt?.();
@@ -107,7 +107,7 @@ export async function boot() {
 	const onCrash = () => {
 		if (crashed) return;
 		crashed = true;
-		void app
+		void app.saver
 			.flush()
 			.catch(() => {})
 			.finally(() => choice(t("errCrash"), t("errReload"), () => location.reload(), undefined, 0));
@@ -138,7 +138,7 @@ export async function boot() {
 	window.addEventListener("hashchange", () => app.applyRoute());
 	window.addEventListener("pagehide", () => {
 		app.reminders.dispose();
-		void app.flush();
+		void app.saver.flush();
 	});
 	window.addEventListener("pageshow", (e) => {
 		// A bfcache restore re-runs pageshow without a fresh boot; the
@@ -146,7 +146,7 @@ export async function boot() {
 		if (e.persisted) app.reminders.init();
 	});
 	document.addEventListener("visibilitychange", () => {
-		if (document.visibilityState === "hidden") void app.flush();
+		if (document.visibilityState === "hidden") void app.saver.flush();
 	});
 
 	// Agent surface is a lazy chunk: ?do= command links and ?agent=

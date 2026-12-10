@@ -203,7 +203,7 @@ export class FolderSync {
 		if (!this.handle) return;
 		// Freeze autosave before any restore work: a pending saveNow
 		// landing after the workspace write would clobber the backup.
-		this.a.beginExternalSave();
+		this.a.saver.beginExternalSave();
 		try {
 			const doc = migrateDoc(w.doc);
 			// A folder backup is untrusted input: drop elements whose
@@ -232,19 +232,19 @@ export class FolderSync {
 				}
 			}
 			await restoreMedia(this.handle, doc);
-			await this.a.saveExternal({
+			await this.a.saver.saveExternal({
 				version: 1,
 				doc,
 				savedAt: Date.now(),
 				prefs: w.prefs ?? this.a.prefs,
 			});
 		} catch {
-			this.a.endExternalSave();
+			this.a.saver.endExternalSave();
 			toast(t("backupFail"), "err");
 			return;
 		}
 		this.state = "on";
-		this.a.notifyExternalSave();
-		this.a.reloadDiscarding();
+		this.a.saver.notifyExternalSave();
+		this.a.saver.reloadDiscarding();
 	}
 }

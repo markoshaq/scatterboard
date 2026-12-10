@@ -2,7 +2,31 @@
 
 Notable changes per release, newest first. Sections: Added, Changed, Fixed, Removed.
 
-## [Unreleased]
+## [0.3.2] - 2026-12-10
+
+Command palette, breadcrumb jump menus and trash bulk actions, plus a
+keyboard pass on popups and comment pins.
+
+### Added
+
+- Cmd+K opens a command palette: fuzzy-find boards and cards or run
+  actions like New note and Undo. Phones get a bottom sheet.
+- Right-click a breadcrumb (long-press on touch) to jump to its
+  parent board, siblings or recently viewed boards.
+- Trash rows take checks for bulk restore or delete, with
+  shift-click range select; each row also deletes on its own behind
+  an inline confirm.
+
+### Changed
+
+- Popups cycle controls with arrows, Tab and Home/End, and comment
+  pins open with Enter or Space.
+- Selected cards drop their shadow; the ring alone marks them.
+
+### Fixed
+
+- On phones, label and template buttons stay visible instead of
+  waiting for hover, and editor toolbars stop squeezing buttons.
 
 ## [0.3.1] - 2026-11-23
 

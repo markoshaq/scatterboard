@@ -25,9 +25,8 @@ import {
 	type ElementType,
 	type ID,
 	type EmbedKind,
-	type PresentOpts,
 } from "./state/schema";
-import type { DocStorage, PersistedWorkspace, Prefs } from "./persist/storage";
+import type { DocStorage, Prefs } from "./persist/storage";
 import { putBlob } from "./persist/blobs";
 import { scrubContent } from "./ui/sanitize";
 import { Viewport } from "./canvas/viewport";
@@ -68,7 +67,7 @@ import { Preferences } from "./app/prefs";
 import { Ingest } from "./app/ingest";
 import { Clipboard } from "./app/clipboard";
 import { Minimap } from "./ui/minimap";
-import { dueSoonCount, type DueItem } from "./ui/duepanel";
+import { dueSoonCount } from "./ui/duepanel";
 
 export class App {
 	readonly exporter = new BoardExport(this);
@@ -272,6 +271,7 @@ export class App {
 			onMore: (anchor) => this.openMobileMenu(anchor),
 			onCrumbIcon: (id, anchor) => this.panels.iconPickerFor(id, anchor),
 			onCrumbBoards: () => this.panels.openBoards(),
+			onCrumbMenu: (id, anchor) => this.panels.openCrumbMenu(id, anchor),
 			onCrumbRename: (id, title) => {
 				if (!this.lockedView()) this.store.dispatch({ type: "board.patch", id, patch: { title } });
 			},
@@ -304,7 +304,7 @@ export class App {
 		stop.type = "button";
 		stop.className = "present-stop";
 		stop.textContent = t("stopPresenting");
-		stop.addEventListener("click", () => this.exitPresent());
+		stop.addEventListener("click", () => this.present.exit());
 		root.appendChild(stop);
 
 		document.addEventListener("selectionchange", () => this.editing.refreshEditGate());
@@ -349,7 +349,7 @@ export class App {
 			const card = e.target instanceof HTMLElement ? e.target.closest(".card") : null;
 			const id = card instanceof HTMLElement ? card.dataset.id : undefined;
 			if (!id) return;
-			if (this.editingId && this.editingId !== id) this.endEdit();
+			if (this.editingId && this.editingId !== id) this.editing.endEdit();
 			if (!this.editingId && !this.sel.has(id)) this.selectOnly(id);
 		});
 
@@ -402,7 +402,7 @@ export class App {
 		// A lazy editor chunk in flight must not mount over the new board:
 		// pushState navigation never fires hashchange, so bump the guard.
 		this.editorSeq++;
-		this.exitPresent();
+		this.present.exit();
 		this.editing.endEdit();
 		// A gesture in flight (marquee, card/line/endpoint drag, connect,
 		// resize, pan) must not outlive the board it started on: cancel
@@ -494,7 +494,7 @@ export class App {
 			return;
 		}
 		if (el.boardId !== this.boardId) this.openBoard(el.boardId, undefined, true);
-		this.exitPresent();
+		this.present.exit();
 		this.closeElementEditor();
 		this.editing.endEdit();
 		this.panels.closePanel();
@@ -708,30 +708,6 @@ export class App {
 		return this.present.locked();
 	}
 
-	enterPresent() {
-		this.present.enter();
-	}
-
-	exitPresent() {
-		this.present.exit();
-	}
-
-	togglePresent() {
-		this.present.toggle();
-	}
-
-	// Agent shim: set presentation toggles explicitly (the View menu
-	// toggles them one at a time). Same direct-mutation path.
-	setPresentOpts(o: PresentOpts) {
-		this.present.setOpts(o);
-	}
-
-	// 'Focus on selected cards': non-selected canvas items dim. Re-checked
-	// in render() so the focus set follows live selection changes.
-	dims(id: ID): boolean {
-		return this.present.dims(id);
-	}
-
 	// Phone topbar overflow: one button fans out to the popups that
 	// collapse out of the bar on narrow screens.
 	private openMobileMenu(anchor: HTMLElement) {
@@ -844,7 +820,7 @@ export class App {
 			for (const node of this.docEl.querySelectorAll<HTMLElement>(
 				".card, .chip-row, .comment-pin, .line-label, svg.anno",
 			)) {
-				node.classList.toggle("present-dim", !!node.dataset.id && this.dims(node.dataset.id));
+				node.classList.toggle("present-dim", !!node.dataset.id && this.present.dims(node.dataset.id));
 				if (filtering || stripFilter) {
 					node.classList.toggle(
 						"filter-hit",
@@ -983,7 +959,7 @@ export class App {
 				y2: l.y2,
 				pts,
 				selected: this.sel.has(el.id),
-				dim: this.dims(el.id),
+				dim: this.present.dims(el.id),
 			});
 		}
 		this.linesCache = { key, lines: out };
@@ -1135,14 +1111,6 @@ export class App {
 		this.requestRender();
 	}
 
-	beginEdit(id: ID, pos?: { x: number; y: number }, field?: string) {
-		this.editing.beginEdit(id, pos, field);
-	}
-
-	endEdit() {
-		this.editing.endEdit();
-	}
-
 	// Quick-capture: files the text as a note into this board's Unsorted.
 	private openCapture(anchor: HTMLElement | DOMRect) {
 		if (!this.boardId || this.lockedView()) return;
@@ -1212,7 +1180,7 @@ export class App {
 		const y = Math.round(pt.y);
 		// A real drop onto a column files the new card as a member; clicks
 		// that spawn at viewCenter always land on the canvas.
-		const parentId = at && type !== "line" ? this.columnAt(pt) : null;
+		const parentId = at && type !== "line" ? this.ingest.columnAt(pt) : null;
 		if (type === "board") {
 			const anchor = at
 				? new DOMRect(at.clientX, at.clientY, 0, 0)
@@ -1272,70 +1240,6 @@ export class App {
 		this.createNoteAt(r.x, r.y + r.h + 40, undefined, from.parentId);
 	}
 
-	deleteSelection() {
-		this.deletion.deleteSelection();
-	}
-
-	detachLineActions(deleting: Set<ID>) {
-		return this.deletion.detachLineActions(deleting);
-	}
-
-	detachCommentActions(deleting: Set<ID>) {
-		return this.deletion.detachCommentActions(deleting);
-	}
-
-	retargetAttachActions(fromId: ID, toId: ID) {
-		return this.deletion.retargetAttachActions(fromId, toId);
-	}
-
-	cascadeActions(boardId: ID) {
-		return this.deletion.cascadeActions(boardId);
-	}
-
-	startLineDrag(id: ID, e: PointerEvent) {
-		this.gestures.startLineDrag(id, e);
-	}
-
-	startEndpointGesture(id: ID, which: "from" | "to", e: PointerEvent) {
-		this.gestures.startEndpointGesture(id, which, e);
-	}
-
-	startConnect(sourceId: ID, e: PointerEvent) {
-		this.gestures.startConnect(sourceId, e);
-	}
-
-	duplicateSelection() {
-		this.clipboard.duplicateSelection();
-	}
-
-	// --- clipboard + cloning ---
-
-	copySet(): Element[] {
-		return this.clipboard.copySet();
-	}
-
-	copySelection() {
-		this.clipboard.copySelection();
-	}
-
-	cutSelection() {
-		this.clipboard.cutSelection();
-	}
-
-	paste() {
-		this.clipboard.paste();
-	}
-
-	pasteStyles() {
-		this.clipboard.pasteStyles();
-	}
-
-	// Opt+drag: clone the dragged set in place (inside the move group), then
-	// drag the clones. Returns the new drag ids and their drag origins.
-	cloneForDrag(ids: ID[]): { ids: ID[]; origins: Map<ID, { x: number; y: number }> } | null {
-		return this.clipboard.cloneForDrag(ids);
-	}
-
 	// Keyboard card nav: dir 0 picks the card nearest the viewport
 	// centre (the arrow-key entry when nothing is selected), ±1 walks
 	// the cards in reading order from the focused one.
@@ -1383,13 +1287,6 @@ export class App {
 		this.layer.view(target.id)?.node.focus({ preventScroll: true });
 		// The card's own aria-label names only the type; add its title.
 		this.announce(`${cardAriaLabel(target)}: ${this.panels.snippetFor(target)}`);
-	}
-
-	// Present-mode arrow keys walk the cards in reading order like
-	// slides: the landing card is selected (so Focus-on-selected dims
-	// the rest) and fitted on screen.
-	presentStep(dir: -1 | 1) {
-		this.present.step(dir);
 	}
 
 	// Polite announcement channel for transient states (card nav) that
@@ -1456,95 +1353,10 @@ export class App {
 		this.vp.fit(unionRect(rects), this.fitInsets());
 	}
 
-	dragMove(
-		ids: ID[],
-		origins: Map<ID, { x: number; y: number }>,
-		start: { x: number; y: number },
-		ev: PointerEvent,
-	) {
-		this.gestures.dragMove(ids, origins, start, ev);
-	}
-
-	hasAncestor(id: ID, ancestor: ID): boolean {
-		let cur = this.doc.elements[id];
-		let guard = 0;
-		while (cur?.parentId && guard++ < 64) {
-			if (cur.parentId === ancestor) return true;
-			cur = this.doc.elements[cur.parentId];
-		}
-		return false;
-	}
-
-	endDrag(ev?: PointerEvent) {
-		this.gestures.endDrag(ev);
-	}
-
-	abortDrag() {
-		this.gestures.abortDrag();
-	}
-
-	startPan(e: PointerEvent) {
-		this.gestures.startPan(e);
-	}
-
-	zOrder(dir: "front" | "back") {
-		this.tools.zOrder(dir);
-	}
-
 	// --- file + media ingestion ---
 
 	viewCenter() {
 		return this.vp.toBoard(this.vp.vw / 2, this.vp.vh / 2);
-	}
-
-	// Topmost canvas card under a board point, if it is a column. File and
-	// rail drops onto a column join it; same rule as updateDropTarget, so a
-	// column covered by another card cannot be the target.
-	columnAt(pt: { x: number; y: number }): ID | null {
-		return this.ingest.columnAt(pt);
-	}
-
-	ingestFileList(files: File[], pt: { x: number; y: number }) {
-		this.ingest.ingestFileList(files, pt);
-	}
-
-	// Image More > Replace Image: swap the blob, keep caption and position.
-	// Strokes drop with the old natural space.
-	replaceImage(el: Element) {
-		return this.ingest.replaceImage(el);
-	}
-
-	// Image More > Crop Image to Fit Dot Grid: snap the card rect to the
-	// dot grid, then centre-crop the bitmap so its aspect exactly fills
-	// the snapped card (no CSS cover crop remains). Interpretation:
-	// width AND rendered height land on grid multiples.
-	cropImageToGrid(el: Element) {
-		return this.ingest.cropImageToGrid(el);
-	}
-
-	// OS-clipboard paste: internal element clipboard wins, then files,
-	// then URL text -> link card. Text fields keep native paste.
-	pasteExternal(e: ClipboardEvent) {
-		this.ingest.pasteExternal(e);
-	}
-
-	fileToUnsorted() {
-		this.panels.fileToUnsorted();
-	}
-
-	openSearch() {
-		this.panels.openSearch();
-	}
-
-	jumpToDue(d: DueItem) {
-		this.panels.jumpToHit({
-			boardId: d.boardId,
-			elementId: d.elId,
-			icon: "",
-			snippet: "",
-			modifiedAt: 0,
-			unsorted: d.unsorted,
-		});
 	}
 
 	openShortcuts() {
@@ -1567,64 +1379,10 @@ export class App {
 			.catch(() => {});
 	}
 
-	// --- preferences ---
-
-	applyPrefs() {
-		this.settings.applyPrefs();
-	}
-
-	toggleTheme() {
-		this.settings.toggleTheme();
-	}
-
-	stepUiScale(dir: number) {
-		this.settings.stepUiScale(dir);
-	}
-
-	// First run only: one quiet dismissible hint, then never again.
-	welcomeHint() {
-		this.settings.welcomeHint();
-	}
-
 	// --- persistence ---
 
 	scheduleSave() {
 		this.saver.scheduleSave();
 	}
-
-	markExported() {
-		this.saver.markExported();
-	}
-
-	flush() {
-		return this.saver.flush();
-	}
-
-	// External workspace writes (snapshot/folder restores) must land
-	// after any in-flight autosave and stay last: freeze the save path
-	// first so a debounced or queued saveNow can't slip a stale doc in
-	// behind the restore, then chain the write behind saveTail.
-	beginExternalSave() {
-		this.saver.beginExternalSave();
-	}
-
-	// Re-arm autosave when the external write never landed; pending
-	// edits need their debounce back.
-	endExternalSave() {
-		this.saver.endExternalSave();
-	}
-
-	saveExternal(w: PersistedWorkspace): Promise<void> {
-		return this.saver.saveExternal(w);
-	}
-
-	// Folder-backup and snapshot restores write through the adapter
-	// directly; other tabs still need the reload nudge.
-	notifyExternalSave() {
-		this.saver.notifyExternalSave();
-	}
-
-	reloadDiscarding() {
-		this.saver.reloadDiscarding();
-	}
 }
+

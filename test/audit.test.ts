@@ -41,35 +41,34 @@ function harness() {
 			sel.clear();
 			for (const i of ids) sel.add(i);
 		},
-		deleteSelection: () => {
-			const now = Date.now();
-			const actions: Action[] = [];
-			for (const id of sel) {
-				const el = doc.elements[id];
-				if (!el) continue;
-				actions.push({ type: "element.delete", el });
-				actions.push({ type: "trash.add", id, entry: { el, deletedAt: now } });
-			}
-			if (actions.length) store.dispatch({ type: "batch", actions });
-			sel.clear();
+		deletion: {
+			deleteSelection: () => {
+				const now = Date.now();
+				const actions: Action[] = [];
+				for (const id of sel) {
+					const el = doc.elements[id];
+					if (!el) continue;
+					actions.push({ type: "element.delete", el });
+					actions.push({ type: "trash.add", id, entry: { el, deletedAt: now } });
+				}
+				if (actions.length) store.dispatch({ type: "batch", actions });
+				sel.clear();
+			},
 		},
 		stampBoardColor: () => {},
-		scheduleSave: () => {},
+		saver: { scheduleSave: () => {}, flush: async () => {} },
 		editing: { endEdit: () => {} },
 		layer: { rectOf: (el: Element) => ({ x: el.x, y: el.y, w: el.w ?? 240, h: 80 }) },
 		panels: { deleteBoardCascade: () => {} },
-		applyPrefs: () => {},
+		settings: { applyPrefs: () => {} },
 		exporter: {
 			snapshotPng: async () => null,
 			boardRaster: async () => null,
 			mediaZip: async () => null,
 		},
 		blobStore: { put: async () => {} },
-		flush: async () => {},
 		presenting: false,
-		enterPresent: () => {},
-		exitPresent: () => {},
-		setPresentOpts: () => {},
+		present: { enter: () => {}, exit: () => {}, setOpts: () => {} },
 	};
 	return { doc, store, sel, state, host, api: createAgentApi(host) };
 }
@@ -294,8 +293,10 @@ describe("convertColumn", () => {
 			store,
 			sel: new Set<ID>(),
 			layer: { members: (id: ID) => memberMap[id] ?? [] },
-			retargetAttachActions: () => [],
-			detachLineActions: () => [],
+			deletion: {
+				retargetAttachActions: () => [],
+				detachLineActions: () => [],
+			},
 			requestRender: () => {},
 		};
 		new RailTools(app as unknown as App).convertColumn(col);

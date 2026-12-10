@@ -4,7 +4,8 @@ import type { Store } from "../state/store";
 import type { Doc, Element, ID, PresentOpts } from "../state/schema";
 
 // The slice of App the command surface needs; tests stub it, App
-// satisfies it structurally.
+// satisfies it structurally. Collaborator-owned operations name the
+// collaborator, not an App forward.
 export interface AgentHost {
 	store: Store;
 	prefs: Prefs;
@@ -16,22 +17,23 @@ export interface AgentHost {
 	openBoard(id: ID): void;
 	sel: ReadonlySet<ID>;
 	setSelection(ids: Iterable<ID>): void;
-	deleteSelection(): void;
+	deletion: { deleteSelection(): void };
 	stampBoardColor(el: Element): void;
-	scheduleSave(): void;
+	saver: { scheduleSave(): void; flush(): Promise<void> };
 	editing: { endEdit(): void };
 	layer: { rectOf(el: Element): Rect };
 	panels: { deleteBoardCascade(id: ID): void };
-	applyPrefs(): void;
+	settings: { applyPrefs(): void };
 	exporter: {
 		snapshotPng(boardId?: ID, region?: Rect, scale?: number): Promise<Blob | null>;
 		boardRaster(scale: number, region?: Rect): Promise<HTMLCanvasElement | null>;
 		mediaZip(boardId: ID): Promise<Blob | null>;
 	};
 	blobStore: { put(id: ID, blob: Blob): Promise<void> };
-	flush(): Promise<void>;
 	presenting: boolean;
-	enterPresent(): void;
-	exitPresent(): void;
-	setPresentOpts(o: PresentOpts): void;
+	present: {
+		enter(): void;
+		exit(): void;
+		setOpts(o: PresentOpts): void;
+	};
 }

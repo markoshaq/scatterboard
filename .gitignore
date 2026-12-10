@@ -12,3 +12,6 @@ Desktop.ini
 
 # machine-local MCP registration (written by scatterboard-mcp install / agent:setup)
 config.local.json
+
+# session handoff notes (AGENTS.md policy: never committed)
+HANDOFF.md
