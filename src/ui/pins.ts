@@ -2,6 +2,8 @@ import type { ID } from "../state/schema";
 import type { Rect } from "../canvas/viewport";
 import { ICONS } from "./icons";
 import { cardBg } from "./theme";
+import { tip } from "./tip";
+import { t } from "../strings";
 
 // Anchored comment pins: a badge at the anchor card's top-right corner.
 // Lives in the same transformed docEl space as cards, so pins follow drags.
@@ -34,12 +36,21 @@ export class CommentPins {
 			if (!pin) {
 				pin = document.createElement("div");
 				pin.className = "comment-pin";
+				pin.setAttribute("role", "button");
+				pin.tabIndex = 0;
+				tip(pin, t("toolComment"));
 				const cid = id;
 				pin.addEventListener("pointerdown", (e) => {
 					e.stopPropagation();
 					e.preventDefault();
 				});
 				pin.addEventListener("click", (e) => {
+					e.stopPropagation();
+					this.onPin(cid, pin!);
+				});
+				pin.addEventListener("keydown", (e) => {
+					if (e.key !== "Enter" && e.key !== " ") return;
+					e.preventDefault();
 					e.stopPropagation();
 					this.onPin(cid, pin!);
 				});

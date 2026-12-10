@@ -317,6 +317,7 @@ export function openSettings(anchor: HTMLElement, api: SettingsApi): ToolPopup {
 	headClose.type = "button";
 	headClose.className = "sp-close";
 	headClose.innerHTML = ICONS.close;
+	headClose.title = t("close");
 	headClose.setAttribute("aria-label", t("close"));
 	headClose.addEventListener("click", () => pop.close());
 	headRow.append(headTitle, headClose);

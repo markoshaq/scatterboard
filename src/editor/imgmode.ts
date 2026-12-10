@@ -10,6 +10,12 @@ export function imgModeFromHash(): ImgMode {
 	return "edit";
 }
 
+const MODE_PARAM: Record<ImgMode, string> = {
+	draw: "?editing-drawing",
+	edit: "?editing",
+	bg: "?editing-background",
+};
+
 export function imgModeParam(m: ImgMode): string {
-	return m === "draw" ? "?editing-drawing" : m === "bg" ? "?editing-background" : "?editing";
+	return MODE_PARAM[m];
 }

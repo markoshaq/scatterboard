@@ -121,6 +121,7 @@
 		flex: none;
 		padding: 0;
 		justify-content: center;
+		font-size: calc(10px * var(--ui));
 	}
 
 	.rail-well {
@@ -215,6 +216,15 @@
 		width: 24px;
 		height: 24px;
 		margin-left: -10px;
+	}
+
+	/* Hover-only row actions never appear on touch: keep label and
+	   template management visible at the same 24px floor. */
+	.lp-del,
+	.nbp-mini {
+		display: block;
+		min-width: 24px;
+		min-height: 24px;
 	}
 }
 

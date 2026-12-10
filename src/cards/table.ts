@@ -16,6 +16,12 @@ import { sortTableRows } from "./table/csv";
 const TB_PAD = 10;
 const MIN_COL_W = 40;
 
+function remapIndex(src: number, dst: number, i: number): number {
+	if (i === src) return dst;
+	if (src < dst) return i > src && i <= dst ? i - 1 : i;
+	return i >= dst && i < src ? i + 1 : i;
+}
+
 // Display text for a non-editing cell: formulas evaluate, typed cells
 // format their stored text, auto/text render raw. Number/currency/date
 // formats honour the locale + currency settings via locale.ts.
@@ -424,7 +430,9 @@ export class TableCard implements CardView, GripHost, FxHost {
 		const html = cellEl.innerHTML;
 		if (cell.text === text && cell.html === html) return;
 		const cells = c.cells.map((row) => row.slice());
-		cells[r]![col] = { ...cell, text, html };
+		const row = cells[r];
+		if (!row) return;
+		row[col] = { ...cell, text, html };
 		this.dispatch({ ...c, cells });
 		if (/^=[A-Za-z]*$/.test(text)) this.fxCtl.open(cellEl);
 		else this.fxCtl.close();
@@ -435,9 +443,11 @@ export class TableCard implements CardView, GripHost, FxHost {
 		const cell = doc?.cells[r]?.[c];
 		if (!doc || !cell) return;
 		const cells = doc.cells.map((row) => row.slice());
+		const row = cells[r];
+		if (!row) return;
 		const next: TableCell = { ...cell, text };
 		delete next.html;
-		cells[r]![c] = next;
+		row[c] = next;
 		this.dispatch({ ...doc, cells });
 	}
 
@@ -464,7 +474,9 @@ export class TableCard implements CardView, GripHost, FxHost {
 			else (next as unknown as Record<string, unknown>)[k] = v;
 		}
 		const cells = c.cells.map((row) => row.slice());
-		cells[f.r]![f.c] = next;
+		const row = cells[f.r];
+		if (!row) return;
+		row[f.c] = next;
 		this.dispatch({ ...c, cells });
 	}
 
@@ -476,7 +488,9 @@ export class TableCard implements CardView, GripHost, FxHost {
 		const doc = this.content();
 		if (!doc?.cells[r]?.[c]) return;
 		const cells = doc.cells.map((row) => row.slice());
-		cells[r]![c] = { text: "" };
+		const row = cells[r];
+		if (!row) return;
+		row[c] = { text: "" };
 		this.dispatch({ ...doc, cells });
 	}
 
@@ -580,19 +594,7 @@ export class TableCard implements CardView, GripHost, FxHost {
 		});
 		const next: TableDoc = {
 			...c,
-			cells: remapCells(cells, (r, cc) => ({
-				r,
-				c:
-					cc === src
-						? dst
-						: src < dst
-							? cc > src && cc <= dst
-								? cc - 1
-								: cc
-							: cc >= dst && cc < src
-								? cc + 1
-								: cc,
-			})),
+			cells: remapCells(cells, (r, cc) => ({ r, c: remapIndex(src, dst, cc) })),
 		};
 		if (c.widths) {
 			const widths = c.widths.slice();

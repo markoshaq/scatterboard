@@ -28,6 +28,8 @@
 	border-radius: 999px;
 	color: var(--ink-2);
 	cursor: pointer;
+	flex: none;
+	white-space: nowrap;
 }
 
 .im-chip.on {

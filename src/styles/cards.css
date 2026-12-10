@@ -428,15 +428,6 @@
 	color: var(--ink-6);
 }
 
-/* Selected cards sit a step above their siblings: the ring stays an
-   outline (z-order-proof) while this shadow adds the depth, below the
-   drag-lift shadow and off while drop affordances own the card. */
-.card.selected:not(.drag-lift):not(.over-trash):not(.drop-hint):not(.connect-target) {
-	box-shadow:
-		0 4px 16px var(--shadow-2),
-		0 0 0 1px var(--card-edge);
-}
-
 /* Dark-mode depth: card fill sits a hair above the board, so a faint
    top inset gives each surface a lit edge. ::before keeps it under the
    card's own content. */

@@ -119,6 +119,7 @@
 .ed-tool {
 	width: 34px;
 	height: 32px;
+	flex: none;
 	display: flex;
 	align-items: center;
 	justify-content: center;

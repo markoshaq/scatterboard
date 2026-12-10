@@ -12,7 +12,13 @@ function focusables(root: HTMLElement): HTMLElement[] {
 		...root.querySelectorAll<HTMLElement>(
 			'button, input, select, textarea, [contenteditable=""], [contenteditable="true"], [tabindex]',
 		),
-	].filter((el) => !el.hasAttribute("disabled") && el.tabIndex !== -1);
+	].filter(
+		(el) =>
+			!el.hasAttribute("disabled") &&
+			el.tabIndex !== -1 &&
+			el.offsetParent !== null &&
+			getComputedStyle(el).visibility !== "hidden",
+	);
 }
 
 // Arrow keys, Home/End and Tab cycle through a surface's controls.
@@ -22,6 +28,15 @@ export function cycleKeys(e: KeyboardEvent, root: HTMLElement) {
 	// cycling focus instead would make it unoperable by keyboard.
 	const ae = document.activeElement as HTMLElement | null;
 	if (ae?.tagName === "SELECT" && (e.key === "ArrowUp" || e.key === "ArrowDown")) return;
+	// Cursor movement inside a text field stays native; only ArrowDown
+	// escapes into the list below, so search boxes keep caret motion.
+	if (
+		ae &&
+		(ae.tagName === "TEXTAREA" ||
+			(ae instanceof HTMLInputElement && !["checkbox", "radio"].includes(ae.type)))
+	) {
+		if (e.key !== "ArrowDown") return;
+	}
 	const items = focusables(root);
 	if (!items.length) return;
 	const i = items.indexOf(document.activeElement as HTMLElement);
