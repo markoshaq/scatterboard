@@ -81,7 +81,9 @@ preview fetches through a CORS proxy (see `src/ui/unfurl.ts`).
   so creates/pastes pop while boot, undo and remounts stay silent),
   `factory.ts` (type -> CardView), `measure.ts` (pre-mount height
   estimates co-located with the card DOM), `boardindex.ts`
-  (rev-keyed member/count index), one file per card type.
+  (rev-keyed member/count index), `caps.ts` (capability interfaces +
+  `as*` structural probes so app/ never `instanceof`s a concrete
+  card view), one file per card type.
   `CardView`/`CardEvents` live in `note.ts`; `beginEdit(pos?, field?)`
   takes a field name on multi-field cards. Cards may only import the
   leaf ui helpers `theme`/`icons`/`richtext`/`boardicons` (enforced by
@@ -143,8 +145,9 @@ preview fetches through a CORS proxy (see `src/ui/unfurl.ts`).
     `openPanel` + Recently viewed), `duepanel.ts` (dated open to-dos,
     exports `dueSoonCount`), `snapshotpanel.ts` + `snapbrowse.ts`
     (version history, read-only browse, per-row restore).
-  - `boardicons.ts` board-icon glyph set + keyword tags,
-    `mountBoardIcon` renders 'g:'/'c:'/'e:'/'b:' values;
+  - `boardicons.ts` board-icon keyword tags + `mountBoardIcon`
+    renders 'g:'/'c:'/'e:'/'b:' values; glyphs are .svg files in
+    `boardicons/` imported `?raw`;
     `iconpicker.ts` the icon popup; `newboard.ts` the new-board
     template picker.
   - `minimap.ts` corner minimap (card extents + viewport outline,
@@ -161,7 +164,8 @@ preview fetches through a CORS proxy (see `src/ui/unfurl.ts`).
     seated into `.cards` after their card to honor el.z;
     `shortcutpanel.ts` `/` modal; `topbar.ts` crumbs/zoom/unsorted
     chip/due chip/Export + View + Help menus ('...' overflow <=720px,
-    zoombar hides there); `icons.ts` SVG strings; `util.ts`
+    zoombar hides there); `icons/index.ts` exports `ICONS`/`typeIcon`
+    over `icons/*.svg` `?raw` imports (same for `boardicons/`); `util.ts`
     `dragGhost`/`mobileShell`; `encryptpop.ts` passphrase prompt;
     `lockscreen.ts` `waitForUnlock` boot gate.
   - `shortcuts.ts` global keydown map (modal surfaces own their

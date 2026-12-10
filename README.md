@@ -308,7 +308,6 @@ builds only) precaches the shell and walks the script bundle, so the
 whole app works offline after one visit.
 
 - [AGENTS.md](AGENTS.md): current source layout and conventions
-- [DESIGN.md](DESIGN.md): the trade-offs behind the main pieces
 - [CHANGELOG.md](CHANGELOG.md): release history
 - [CONTRIBUTING.md](CONTRIBUTING.md): ground rules and PR checklist
 - [SECURITY.md](SECURITY.md): reporting vulnerabilities
