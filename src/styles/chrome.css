@@ -444,6 +444,8 @@ body.pan-mode .viewport {
 .minimap {
 	user-select: none;
 	-webkit-user-select: none;
+	/* Long-press on a crumb opens its jump menu, not the iOS callout. */
+	-webkit-touch-callout: none;
 }
 
 input,

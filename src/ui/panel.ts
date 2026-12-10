@@ -50,6 +50,7 @@ export function openPanel(opts: PanelOpts): PanelHandle {
 	closeBtn.type = "button";
 	closeBtn.className = "sp-close";
 	closeBtn.innerHTML = ICONS.close;
+	closeBtn.title = t("close");
 	closeBtn.setAttribute("aria-label", t("close"));
 	head.appendChild(closeBtn);
 	node.appendChild(head);
@@ -92,7 +93,12 @@ export function openPanel(opts: PanelOpts): PanelHandle {
 	return handle;
 }
 
-export function panelRow(icon: string, snippet: string, extra?: string): HTMLElement {
+export function panelRow(
+	icon: string,
+	snippet: string,
+	extra?: string,
+	leading?: HTMLElement,
+): HTMLElement {
 	const row = document.createElement("div");
 	row.className = "sp-row";
 	const ic = document.createElement("span");
@@ -108,6 +114,7 @@ export function panelRow(icon: string, snippet: string, extra?: string): HTMLEle
 		ex.textContent = extra;
 		row.appendChild(ex);
 	}
+	if (leading) row.insertBefore(leading, row.firstChild);
 	return row;
 }
 

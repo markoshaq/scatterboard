@@ -335,6 +335,8 @@ export interface MenuItem {
 	hint?: string;
 	// Read-only footer row (card metadata): renders as text, not a button.
 	info?: boolean;
+	// Section head: renders as .ts-head, not a button.
+	head?: boolean;
 	onPick(): void;
 }
 
@@ -351,6 +353,13 @@ export function openMenuPopup(
 	if (keepSelection) node.addEventListener("pointerdown", (e) => e.preventDefault());
 	const pop = openToolPopup(anchor, node, below);
 	for (const item of items) {
+		if (item.head) {
+			const h = document.createElement("div");
+			h.className = "ts-head";
+			h.textContent = item.label;
+			node.appendChild(h);
+			continue;
+		}
 		if (item.info) {
 			const row = document.createElement("div");
 			row.className = "pop-info";

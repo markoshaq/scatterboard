@@ -21,6 +21,7 @@ interface TopbarEvents {
 	onMore: (anchor: HTMLElement) => void;
 	onCrumbIcon: (id: ID, anchor: HTMLElement) => void;
 	onCrumbBoards?: (id: ID, anchor: HTMLElement) => void;
+	onCrumbMenu?: (id: ID, anchor: HTMLElement) => void;
 	onCrumbRename?: (id: ID, title: string) => void;
 	onUndo: () => void;
 	onRedo: () => void;
@@ -172,6 +173,17 @@ export class Topbar {
 
 		root.append(bar, zoom, this.chipEl);
 		this.setUndoArrows(false, false, false);
+		// A long-press menu release still synthesizes a click; swallow it
+		// in capture here so it never reaches the crumb's own handlers.
+		this.titleEl.addEventListener(
+			"click",
+			(e) => {
+				if (Date.now() >= this.suppressCrumbClick) return;
+				e.preventDefault();
+				e.stopPropagation();
+			},
+			true,
+		);
 	}
 
 	// Pref-driven undo/redo arrows beside the zoom controls.
@@ -201,12 +213,18 @@ export class Topbar {
 				const ic = document.createElement("span");
 				ic.className = "crumb-ic";
 				mountBoardIcon(ic, c.icon, c.title);
-				ic.title = t("toolIcon");
+				tip(ic, t("toolIcon"));
 				ic.setAttribute("role", "button");
-				ic.setAttribute("aria-label", t("toolIcon"));
+				ic.tabIndex = 0;
 				ic.addEventListener("click", (e) => {
 					e.stopPropagation();
 					this.events.onCrumbIcon(c.id, ic);
+				});
+				ic.addEventListener("keydown", (e) => {
+					if (e.key !== "Enter" && e.key !== " ") return;
+					e.preventDefault();
+					e.stopPropagation();
+					ic.click();
 				});
 				el.appendChild(ic);
 			}
@@ -245,9 +263,61 @@ export class Topbar {
 				});
 			}
 			el.appendChild(txt);
+			this.armCrumbMenu(el, c.id);
 			if (!last) el.addEventListener("click", () => this.events.onNavigate(c.id));
 			this.titleEl.appendChild(el);
 		});
+	}
+
+	// Right-click opens the crumb's jump menu; on touch a 450ms press
+	// without movement stands in for it. The menu must not also fire
+	// from the OS contextmenu some platforms raise on long-press, so
+	// the press arms a short swallow window for both the duplicate
+	// event and the synthesized click; a fresh press clears it.
+	private suppressCrumbClick = 0;
+
+	private armCrumbMenu(el: HTMLElement, id: ID) {
+		el.addEventListener("contextmenu", (e) => {
+			e.preventDefault();
+			e.stopPropagation();
+			if (Date.now() < this.suppressCrumbClick) return;
+			this.events.onCrumbMenu?.(id, el);
+		});
+		if (!this.events.onCrumbMenu) return;
+		let timer: number | null = null;
+		let pid: number | null = null;
+		let px = 0;
+		let py = 0;
+		const cancel = () => {
+			if (timer !== null) {
+				window.clearTimeout(timer);
+				timer = null;
+			}
+			pid = null;
+		};
+		el.addEventListener("pointerdown", (e) => {
+			this.suppressCrumbClick = 0;
+			if (e.pointerType === "mouse") return;
+			pid = e.pointerId;
+			px = e.clientX;
+			py = e.clientY;
+			timer = window.setTimeout(() => {
+				timer = null;
+				pid = null;
+				// A crumb rebuild (board switch, rename) may have detached
+				// this element mid-press; a menu anchored to a detached
+				// node would land at the screen corner.
+				if (!el.isConnected) return;
+				this.suppressCrumbClick = Date.now() + 600;
+				this.events.onCrumbMenu?.(id, el);
+			}, 450);
+		});
+		el.addEventListener("pointermove", (e) => {
+			if (pid === null || e.pointerId !== pid) return;
+			if (Math.abs(e.clientX - px) + Math.abs(e.clientY - py) > 8) cancel();
+		});
+		el.addEventListener("pointerup", cancel);
+		el.addEventListener("pointercancel", cancel);
 	}
 
 	setUnsorted(n: number) {

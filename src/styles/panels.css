@@ -243,6 +243,55 @@ button.sp-ricon:hover {
 	color: var(--danger);
 }
 
+/* Trash bulk selection: leading checks hide until hover (or always on
+   touch, which has none); any selection reveals the bar above the list.
+   Scoped to the trash panel: the due panel shares .due-check and its
+   done-checks must stay always-visible. */
+.sp-trash .sp-row .due-check {
+	opacity: 0;
+}
+
+.sp-trash .sp-row:hover .due-check,
+.sp-trash .sp-row .due-check:focus-visible,
+.sp-trash .sp-row .due-check.on,
+.sp-trash .sp-body.has-sel .sp-row .due-check {
+	opacity: 1;
+}
+
+.due-check.on {
+	color: var(--accent);
+	border-color: var(--accent);
+}
+
+@media (hover: none) {
+	.sp-trash .sp-row .due-check {
+		opacity: 1;
+	}
+}
+
+.sp-bulkbar {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 14px;
+	border-bottom: 1px solid var(--edge);
+}
+
+.sp-bulkbar[hidden] {
+	display: none;
+}
+
+.sp-bulk-n,
+.sp-bulk-q {
+	flex: 1;
+	font-size: calc(12.5px * var(--ui));
+	color: var(--ink-2);
+}
+
+.sp-bulk-n {
+	font-weight: 650;
+}
+
 /* projects panel */
 
 .bpl-indent {
@@ -338,7 +387,9 @@ button.bpl-caret:hover {
 	color: var(--ink);
 }
 
-.bpl-row.bpl-confirm {
+/* Confirm state wraps a row (boards) or the bulk bar (trash) into a
+   question with yes/cancel; shared by both surfaces. */
+.bpl-confirm {
 	flex-wrap: wrap;
 	gap: 6px;
 	cursor: default;

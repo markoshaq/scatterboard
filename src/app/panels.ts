@@ -8,9 +8,11 @@ import {
 	uid,
 	UNSORTED,
 	type Board,
+	type Doc,
 	type Element,
 	type ID,
 	type LineEnd,
+	type TrashEntry,
 } from "../state/schema";
 import { doneWithRecur } from "../state/recur";
 import type { Action } from "../state/actions";
@@ -20,16 +22,62 @@ import type { Rect } from "../canvas/viewport";
 import { toast } from "../ui/toast";
 import { fmtStamp, relTime, t } from "../strings";
 import { cardAriaLabel } from "../cards/factory";
-import { typeIcon } from "../ui/icons";
+import { typeIcon, ICONS } from "../ui/icons";
 import { dragGhost, DROP_EXCLUDE, selectWrap } from "../ui/util";
 import { openPanel, panelEmpty, panelRow, dayGroupLabel, type PanelHandle } from "../ui/panel";
 import { openSearchPanel, searchBoard, searchDoc, type SearchHit } from "../ui/search";
-import { collectDue, openDuePanel, type DuePanel } from "../ui/duepanel";
+import { collectDue, openDuePanel, type DueItem, type DuePanel } from "../ui/duepanel";
 import { openBoardsPanel, type BoardRow, type BoardsPanel } from "../ui/boards";
 import { choice } from "../ui/toast";
 import { builtinTemplates, instantiateActions, snapshotTemplate } from "../state/templates";
 import { openIconPicker } from "../ui/iconpicker";
 import { openNewBoardPicker } from "../ui/newboard";
+import { openMenuPopup, type MenuItem } from "../ui/toolpopups";
+
+// Crumb context menu: move sideways in the board tree without the
+// Boards panel. The crumb's siblings (same parent, most recently
+// modified first, capped), its parent board, then recently viewed
+// boards as a fallback. Pure so the list logic stays testable.
+export function crumbJumpLists(
+	doc: Doc,
+	id: ID,
+	recents: ID[],
+): { parent: Board | null; siblings: Board[]; recent: Board[] } {
+	const board = doc.boards[id];
+	if (!board) return { parent: null, siblings: [], recent: [] };
+	const parent = board.parentId ? (doc.boards[board.parentId] ?? null) : null;
+	const siblings = Object.values(doc.boards)
+		.filter((b) => b.id !== id && b.parentId === board.parentId)
+		.sort((a, b) => b.modifiedAt - a.modifiedAt)
+		.slice(0, 12);
+	const listed = new Set<ID>([id, ...siblings.map((b) => b.id)]);
+	if (parent) listed.add(parent.id);
+	const recent = recents
+		.map((rid) => doc.boards[rid])
+		.filter((b): b is Board => !!b && !listed.has(b.id))
+		.slice(0, 8);
+	return { parent, siblings, recent };
+}
+
+// Trash rows render newest-deleted first, grouped by day below; the
+// shift-click range select reads the same order.
+function trashEntries(doc: Doc): [ID, TrashEntry][] {
+	return Object.entries(doc.trash).sort((a, b) => b[1].deletedAt - a[1].deletedAt);
+}
+
+// The inclusive run of trash ids between the range anchor (last plain
+// check click) and the target, in list order. Null when either id is
+// no longer in the trash, so the caller can fall back to a plain
+// toggle and re-anchor.
+export function trashRangeIds(doc: Doc, anchor: ID, target: ID): ID[] | null {
+	const order = trashEntries(doc).map(([id]) => id);
+	const ai = order.indexOf(anchor);
+	const bi = order.indexOf(target);
+	if (ai < 0 || bi < 0) return null;
+	const [lo, hi] = ai < bi ? [ai, bi] : [bi, ai];
+	return order.slice(lo, hi + 1);
+}
+
 export class Panels {
 	constructor(private a: App) {}
 
@@ -43,12 +91,32 @@ export class Panels {
 
 	collapsedBoards = new Set<ID>();
 
+	// Trash bulk selection: checked entry ids, the bar element mounted
+	// between head and body, and the bar's transient confirm state.
+	// All cleared when any panel closes.
+	trashSel = new Set<ID>();
+
+	// Shift-click range anchor: the last check clicked without Shift.
+	private trashAnchor: ID | null = null;
+
+	// Per-row check repaint closures, repopulated on each trash render
+	// so a range select updates every affected check in place.
+	private trashCheckSyncs = new Map<ID, () => void>();
+
+	private trashBar: HTMLElement | null = null;
+
+	private trashConfirm = false;
+
 	// --- unsorted / trash / panels ---
 
 	closePanel() {
 		this.panel?.close();
 		this.panel = null;
 		this.panelKind = null;
+		this.trashSel.clear();
+		this.trashAnchor = null;
+		this.trashCheckSyncs.clear();
+		this.trashConfirm = false;
 	}
 
 	fileToUnsorted() {
@@ -121,15 +189,18 @@ export class Panels {
 			this.closePanel();
 			return;
 		}
-		this.takePanel(
-			"trash",
-			openPanel({
-				title: t("trashTitle"),
-				actions: [{ label: t("restoreAll"), onAction: () => this.restoreAllTrash() }],
-				actionLabel: t("emptyTrash"),
-				onAction: () => this.emptyTrash(),
-			}),
-		);
+		const handle = openPanel({
+			title: t("trashTitle"),
+			actions: [{ label: t("restoreAll"), onAction: () => this.restoreAllTrash() }],
+			actionLabel: t("emptyTrash"),
+			onAction: () => this.emptyTrash(),
+		});
+		// The bulk bar sits between head and body so row rebuilds (the
+		// sig-guarded renderPanel) never wipe it. sp-trash scopes the
+		// hover-only check styling; the due panel shares .due-check.
+		handle.node.classList.add("sp-trash");
+		handle.node.insertBefore(this.buildTrashBar(), handle.body);
+		this.takePanel("trash", handle);
 		this.renderPanel();
 	}
 
@@ -174,7 +245,7 @@ export class Panels {
 		}
 		this.duePanel = openDuePanel({
 			items: () => collectDue(this.a.doc),
-			onJump: (d) => this.a.jumpToDue(d),
+			onJump: (d) => this.jumpToDue(d),
 			onDone: (d) => {
 				const el = this.a.doc.elements[d.elId];
 				const c = el && "todo" in el.content ? el.content.todo : null;
@@ -287,6 +358,45 @@ export class Panels {
 		return out;
 	}
 
+	// Right-click or long-press on a crumb: jump straight to a nearby
+	// board. Navigation only, so locked view needs no gating.
+	openCrumbMenu(id: ID, anchor: HTMLElement) {
+		const { parent, siblings, recent } = crumbJumpLists(
+			this.a.doc,
+			id,
+			this.a.prefs.recentBoards ?? [],
+		);
+		if (!parent && !siblings.length && !recent.length) return;
+		const items: MenuItem[] = [];
+		if (parent) {
+			items.push({
+				label: parent.title || t("untitled"),
+				icon: ICONS.toBoard,
+				onPick: () => this.a.openBoard(parent.id),
+			});
+		} else {
+			items.push({ label: t("boardsAll"), head: true, onPick: () => {} });
+		}
+		for (const b of siblings) {
+			items.push({
+				label: b.title || t("untitled"),
+				icon: ICONS.board,
+				onPick: () => this.a.openBoard(b.id),
+			});
+		}
+		if (recent.length) {
+			items.push({ label: t("recentHead"), head: true, onPick: () => {} });
+			for (const b of recent) {
+				items.push({
+					label: b.title || t("untitled"),
+					icon: ICONS.board,
+					onPick: () => this.a.openBoard(b.id),
+				});
+			}
+		}
+		openMenuPopup(anchor, items);
+	}
+
 	// Panel delete: cascade wipes the board subtree's own elements, and a
 	// second sweep removes board cards/shortcuts elsewhere in the doc that
 	// point at a deleted board (cascadeActions alone would leave them
@@ -295,7 +405,7 @@ export class Panels {
 		const board = this.a.doc.boards[bid];
 		if (!board || this.a.lockedView()) return;
 		this.a.editing.endEdit();
-		const actions = this.a.cascadeActions(bid);
+		const actions = this.a.deletion.cascadeActions(bid);
 		const deleting = new Set<ID>();
 		const deadBoards = new Set<ID>();
 		for (const a of actions) {
@@ -366,11 +476,23 @@ export class Panels {
 		this.a.openBoard(boardId);
 	}
 
+	// Due panel and reminder hints land here: a DueItem maps onto the
+	// same jump shape the search panel uses.
+	jumpToDue(d: DueItem) {
+		this.jumpToHit({
+			boardId: d.boardId,
+			elementId: d.elId,
+			icon: "",
+			snippet: "",
+			modifiedAt: 0,
+			unsorted: d.unsorted,
+		});
+	}
+
 	// Workspace-wide search and the Due panel share this entry point:
 	// cards filed to Unsorted have no canvas position, so their jump
 	// lands on the Unsorted panel instead.
-	jumpToHit(hit: SearchHit) {
-		const q = hit.query ?? "";
+	jumpToHit(hit: SearchHit) {		const q = hit.query ?? "";
 		if (hit.unsorted) {
 			this.openUnsorted();
 			return;
@@ -499,7 +621,7 @@ export class Panels {
 		const entry = this.a.doc.trash[id];
 		if (!entry) return;
 		const boardId = this.a.boardId ?? entry.el.boardId;
-		const el = this.restoredEl(entry.el, boardId, pt, this.a.columnAt(pt));
+		const el = this.restoredEl(entry.el, boardId, pt, this.a.ingest.columnAt(pt));
 		this.a.store.dispatch({
 			type: "batch",
 			actions: [
@@ -514,10 +636,33 @@ export class Panels {
 	// open one when it is gone) at their original positions, columns
 	// trashed in the same batch keep their members. One undoable batch.
 	restoreAllTrash() {
-		if (this.a.lockedView()) return;
 		// Source-z order: new z values are handed out in iteration order,
 		// so sorting here keeps stacking and column order intact.
-		const entries = Object.entries(this.a.doc.trash).sort((a, b) => a[1].el.z - b[1].el.z);
+		this.restoreTrashBatch(
+			Object.entries(this.a.doc.trash).sort((a, b) => a[1].el.z - b[1].el.z),
+		);
+	}
+
+	// Bulk bar 'Restore selected': the same batch over the checked
+	// entries only; entries removed externally between check and action
+	// are skipped, and the selection clears once it lands.
+	restoreSelectedTrash() {
+		if (this.a.lockedView()) return;
+		const entries = [...this.trashSel]
+			.flatMap((id) => {
+				const entry = this.a.doc.trash[id];
+				return entry ? [[id, entry] as [string, TrashEntry]] : [];
+			})
+			.sort((a, b) => a[1].el.z - b[1].el.z);
+		this.restoreTrashBatch(entries);
+		this.trashSel.clear();
+		this.trashConfirm = false;
+		this.syncTrashBar();
+	}
+
+	// Shared by restore-all and restore-selected: one undoable batch.
+	private restoreTrashBatch(entries: [string, TrashEntry][]) {
+		if (this.a.lockedView()) return;
 		if (!entries.length) return;
 		const target = new Map<ID, ID>();
 		for (const [id, entry] of entries) {
@@ -551,6 +696,181 @@ export class Panels {
 		}
 		this.a.store.dispatch({ type: "batch", actions });
 		if (created.length) this.a.setSelection(created);
+	}
+
+	// Bulk bar 'Delete selected' (past its confirm) and the row hover
+	// delete: permanent removal of trash entries, undoable as one batch.
+	// Blobs are NOT released here: an undo must restore entries with
+	// their media intact; the boot-time orphan purge reclaims dead refs.
+	deleteSelectedTrash() {
+		if (this.a.lockedView()) return;
+		const ids = [...this.trashSel].filter((id) => this.a.doc.trash[id]);
+		if (ids.length) {
+			this.a.store.dispatch({
+				type: "batch",
+				actions: ids.map((id) => ({ type: "trash.remove" as const, id })),
+			});
+		}
+		this.trashSel.clear();
+		this.trashConfirm = false;
+		this.syncTrashBar();
+	}
+
+	deleteTrashOne(id: ID) {
+		if (this.a.lockedView()) return;
+		if (!this.a.doc.trash[id]) return;
+		this.a.store.dispatch({ type: "trash.remove", id });
+		this.trashSel.delete(id);
+	}
+
+	// Leading check for a trash row: toggles the id in the bulk
+	// selection and refreshes the row's own visuals plus the bar.
+	private trashCheck(id: ID): HTMLButtonElement {
+		const check = document.createElement("button");
+		check.type = "button";
+		check.className = "due-check";
+		check.innerHTML = ICONS.check;
+		check.title = t("bulkSelect");
+		check.setAttribute("aria-label", t("bulkSelect"));
+		const sync = () => {
+			const on = this.trashSel.has(id);
+			check.classList.toggle("on", on);
+			check.setAttribute("aria-pressed", String(on));
+		};
+		this.trashCheckSyncs.set(id, sync);
+		sync();
+		check.addEventListener("click", (e) => {
+			e.stopPropagation();
+			if (!(e.shiftKey && this.trashRange(id))) {
+				if (this.trashSel.has(id)) this.trashSel.delete(id);
+				else this.trashSel.add(id);
+				this.trashAnchor = id;
+				sync();
+			} else {
+				this.syncTrashChecks();
+			}
+			this.panel?.body.classList.toggle("has-sel", this.trashSel.size > 0);
+			this.syncTrashBar();
+		});
+		return check;
+	}
+
+	// Shift+click on a check selects the whole run between the anchor
+	// and this row, additive so earlier checks survive. Returns false
+	// when there is no usable anchor, and the caller falls back to a
+	// plain toggle that re-anchors.
+	private trashRange(id: ID): boolean {
+		const anchor = this.trashAnchor;
+		const ids = anchor === null ? null : trashRangeIds(this.a.doc, anchor, id);
+		if (!ids) return false;
+		for (const rid of ids) this.trashSel.add(rid);
+		return true;
+	}
+
+	private syncTrashChecks() {
+		for (const sync of this.trashCheckSyncs.values()) sync();
+	}
+
+	// Trailing hover delete for a single trash entry: swaps the row into
+	// the shared inline confirm, then removes it for real.
+	private trashRowDelete(id: ID): HTMLButtonElement {
+		const del = document.createElement("button");
+		del.type = "button";
+		del.className = "sp-row-del";
+		del.innerHTML = ICONS.trash;
+		del.title = t("trashDelete");
+		del.setAttribute("aria-label", t("trashDelete"));
+		del.addEventListener("click", (e) => {
+			e.stopPropagation();
+			const row = del.closest(".sp-row");
+			if (!row) return;
+			row.classList.add("bpl-confirm");
+			row.textContent = "";
+			const q = document.createElement("span");
+			q.className = "bpl-q";
+			q.textContent = t("trashDeleteQ");
+			const yes = document.createElement("button");
+			yes.type = "button";
+			yes.className = "bpl-btn bpl-yes";
+			yes.textContent = t("boardDelete");
+			const no = document.createElement("button");
+			no.type = "button";
+			no.className = "bpl-btn";
+			no.textContent = t("drawCancel");
+			yes.addEventListener("click", (ev) => {
+				ev.stopPropagation();
+				this.deleteTrashOne(id);
+			});
+			no.addEventListener("click", (ev) => {
+				ev.stopPropagation();
+				this.lastPanelSig = "";
+				this.renderPanel();
+			});
+			row.append(q, yes, no);
+		});
+		return del;
+	}
+
+	// The bulk action bar: count plus restore/delete, swapping to an
+	// inline confirm for the destructive one. Content rebuilds on every
+	// sync since the confirm state swaps the rows.
+	private buildTrashBar(): HTMLElement {
+		const bar = document.createElement("div");
+		bar.className = "sp-bulkbar";
+		bar.hidden = true;
+		this.trashBar = bar;
+		return bar;
+	}
+
+	private syncTrashBar() {
+		const bar = this.trashBar;
+		if (!bar || this.panelKind !== "trash") return;
+		const n = this.trashSel.size;
+		if (!n) {
+			this.trashConfirm = false;
+			bar.hidden = true;
+			bar.textContent = "";
+			return;
+		}
+		bar.hidden = false;
+		bar.textContent = "";
+		if (this.trashConfirm) {
+			const q = document.createElement("span");
+			q.className = "sp-bulk-q";
+			q.textContent = t("bulkDeleteQ").replace("{n}", String(n));
+			const yes = document.createElement("button");
+			yes.type = "button";
+			yes.className = "bpl-btn bpl-yes";
+			yes.textContent = t("boardDelete");
+			const no = document.createElement("button");
+			no.type = "button";
+			no.className = "bpl-btn";
+			no.textContent = t("drawCancel");
+			yes.addEventListener("click", () => this.deleteSelectedTrash());
+			no.addEventListener("click", () => {
+				this.trashConfirm = false;
+				this.syncTrashBar();
+			});
+			bar.append(q, yes, no);
+			return;
+		}
+		const nEl = document.createElement("span");
+		nEl.className = "sp-bulk-n";
+		nEl.textContent = t("bulkSelected").replace("{n}", String(n));
+		const restore = document.createElement("button");
+		restore.type = "button";
+		restore.className = "sp-action";
+		restore.textContent = t("bulkRestore");
+		restore.addEventListener("click", () => this.restoreSelectedTrash());
+		const del = document.createElement("button");
+		del.type = "button";
+		del.className = "sp-action";
+		del.textContent = t("bulkDelete");
+		del.addEventListener("click", () => {
+			this.trashConfirm = true;
+			this.syncTrashBar();
+		});
+		bar.append(nEl, restore, del);
 	}
 
 	snippetFor(el: Element): string {
@@ -588,10 +908,14 @@ export class Panels {
 		el: Element,
 		extra: string | undefined,
 		onDrop: (pt: { x: number; y: number }) => void,
+		leading?: HTMLElement,
 	) {
-		const row = panelRow(typeIcon(el.type), this.snippetFor(el).slice(0, 60), extra);
+		const row = panelRow(typeIcon(el.type), this.snippetFor(el).slice(0, 60), extra, leading);
 		row.classList.add("draggable");
 		row.addEventListener("pointerdown", (e) => {
+			// A row mid-delete-confirm has no card to drag: its content is
+			// the question and its buttons.
+			if (row.classList.contains("bpl-confirm")) return;
 			dragGhost(
 				e,
 				() => {
@@ -713,7 +1037,7 @@ export class Panels {
 					this.a.store.dispatch({
 						type: "element.patch",
 						id: el.id,
-						patch: { parentId: this.a.columnAt(pt), x: Math.round(pt.x), y: Math.round(pt.y) },
+						patch: { parentId: this.a.ingest.columnAt(pt), x: Math.round(pt.x), y: Math.round(pt.y) },
 					});
 					this.a.setSelection([el.id]);
 				});
@@ -722,13 +1046,19 @@ export class Panels {
 			}
 			return;
 		}
-		const entries = Object.entries(this.a.doc.trash).sort(
-			(a, b) => b[1].deletedAt - a[1].deletedAt,
-		);
+		const entries = trashEntries(this.a.doc);
+		this.trashCheckSyncs.clear();
 		if (!entries.length) {
 			body.appendChild(panelEmpty(t("trashEmpty")));
+			this.trashSel.clear();
+			this.syncTrashBar();
 			return;
 		}
+		// Checked ids that no longer exist (undone, restored elsewhere)
+		// drop out of the selection so the bar never counts ghosts.
+		const live = new Set(entries.map(([id]) => id));
+		for (const id of [...this.trashSel]) if (!live.has(id)) this.trashSel.delete(id);
+		body.classList.toggle("has-sel", this.trashSel.size > 0);
 		let group = "";
 		for (const [id, entry] of entries) {
 			const g = dayGroupLabel(entry.deletedAt);
@@ -739,10 +1069,16 @@ export class Panels {
 				head.textContent = g;
 				body.appendChild(head);
 			}
-			body.appendChild(
-				this.draggableRow(entry.el, relTime(entry.deletedAt), (pt) => this.restoreTrash(id, pt)),
+			const row = this.draggableRow(
+				entry.el,
+				relTime(entry.deletedAt),
+				(pt) => this.restoreTrash(id, pt),
+				this.trashCheck(id),
 			);
+			row.appendChild(this.trashRowDelete(id));
+			body.appendChild(row);
 		}
+		this.syncTrashBar();
 	}
 
 	// --- boards: icons, templates, preferences ---
