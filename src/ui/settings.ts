@@ -77,7 +77,7 @@ interface SettingsApi {
 }
 
 export const SCALE_MIN = 0.75;
-export const SCALE_MAX = 1.25;
+export const SCALE_MAX = 1.5;
 export const SCALE_STEP = 0.05;
 export const SCALE_KEY_STEP = 0.1;
 const CURRENCIES: Currency[] = ["USD", "EUR", "GBP", "JPY"];
