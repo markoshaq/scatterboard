@@ -1,4 +1,4 @@
-import { getBlob } from "../persist/blobs";
+import { imageBlob } from "../persist/blobs";
 
 export interface CropRect {
 	x: number;
@@ -9,14 +9,38 @@ export interface CropRect {
 
 type RasterSrc = ImageBitmap | HTMLCanvasElement;
 
-export async function loadBitmap(ref: string): Promise<ImageBitmap | null> {
-	const blob = await getBlob(ref).catch(() => undefined);
-	if (!blob) return null;
+// createImageBitmap refuses svg in Chrome; an <img> element decodes it.
+// The fallback draws into a canvas at the stored natural size (or the
+// image's own, 300x150 last resort) and bitmaps that instead.
+export async function decodeBitmap(blob: Blob, w = 0, h = 0): Promise<ImageBitmap | null> {
 	try {
 		return await createImageBitmap(blob);
 	} catch {
-		return null;
+		// svg and other img-only types land here
 	}
+	const url = URL.createObjectURL(blob);
+	try {
+		const img = new Image();
+		img.src = url;
+		await img.decode();
+		const cw = w || img.naturalWidth || 300;
+		const ch = h || img.naturalHeight || 150;
+		const cv = document.createElement("canvas");
+		cv.width = cw;
+		cv.height = ch;
+		cv.getContext("2d")!.drawImage(img, 0, 0, cw, ch);
+		return await createImageBitmap(cv);
+	} catch {
+		return null;
+	} finally {
+		URL.revokeObjectURL(url);
+	}
+}
+
+export async function loadBitmap(ref: string): Promise<ImageBitmap | null> {
+	const blob = await imageBlob(ref).catch(() => undefined);
+	if (!blob) return null;
+	return decodeBitmap(blob);
 }
 
 // Rotate CCW in quarter turns + mirror, rasterized at source resolution.

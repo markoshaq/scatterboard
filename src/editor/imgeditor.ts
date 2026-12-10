@@ -3,12 +3,13 @@ import { imageDoc } from "../state/schema";
 import { openScrim } from "./shell";
 import type { EditorHandle } from "./doceditor";
 import { t } from "../strings";
-import { getBlob } from "../persist/blobs";
+import { imageBlob } from "../persist/blobs";
 import type { ImgMode } from "./imgmode";
 import type { ImgEditorCtx, ImgModeCtx } from "./img/types";
 import { mountDraw } from "./img/drawmode";
 import { mountEdit } from "./img/editmode";
 import { mountBg } from "./img/bgmode";
+import { decodeBitmap } from "./imgops";
 
 export interface ImgEditorHandle extends EditorHandle {
 	setMode(m: ImgMode): void;
@@ -83,15 +84,14 @@ export function openImageEditor(el: Element, mode: ImgMode, ctx: ImgEditorCtx): 
 	const c0 = imageDoc(el);
 	if (c0) {
 		void (async () => {
-			const blob = await getBlob(c0.blobRef).catch(() => undefined);
+			const blob = await imageBlob(c0.blobRef).catch(() => undefined);
 			if (!blob) {
 				missing();
 				return;
 			}
 			mctx.png = blob.type !== "image/jpeg";
-			try {
-				mctx.bmp = await createImageBitmap(blob);
-			} catch {
+			mctx.bmp = await decodeBitmap(blob, c0.natW ?? 0, c0.natH ?? 0);
+			if (!mctx.bmp) {
 				missing();
 				return;
 			}

@@ -1,7 +1,7 @@
 import type { Element, Stroke } from "../state/schema";
 import { imageDoc } from "../state/schema";
 import { t } from "../strings";
-import { blobUrl } from "../persist/blobs";
+import { imageBlobUrl } from "../persist/blobs";
 import { ICONS } from "../ui/icons";
 import { strokePathEl } from "../draw/strokes";
 import type { CardCtx } from "./factory";
@@ -117,7 +117,7 @@ export class ImageCard implements CardView {
 	}
 
 	private async load(ref: string) {
-		const url = await blobUrl(ref).catch(() => null);
+		const url = await imageBlobUrl(ref).catch(() => null);
 		if (this.curRef !== ref) return;
 		if (url) {
 			this.img.src = url;

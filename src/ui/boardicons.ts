@@ -1,5 +1,5 @@
 import { iconBlobRef } from "../state/schema";
-import { blobUrl } from "../persist/blobs";
+import { imageBlobUrl } from "../persist/blobs";
 import { S } from "./icons";
 
 // Board icon set: our own glyphs in the same stroke style as the rail
@@ -636,7 +636,7 @@ export function mountBoardIcon(host: HTMLElement, icon: string | undefined, titl
 	const ref = iconBlobRef(icon);
 	if (ref) {
 		host.classList.add("bicon-img");
-		void blobUrl(ref).then((u) => {
+		void imageBlobUrl(ref).then((u) => {
 			// A re-mount may have swapped this host to a different icon while
 			// the blob resolved; only attach if the value still matches.
 			if (!u || !host.isConnected || host.dataset.icon !== icon) return;

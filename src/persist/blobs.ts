@@ -167,6 +167,23 @@ export async function getBlob(id: ID): Promise<Blob | undefined> {
 	return undefined;
 }
 
+// <img>, createImageBitmap and canvas cannot decode the
+// application/octet-stream that putBlob stores for svg. Image-facing
+// callers re-type the bytes after a content sniff; navigation and file
+// previews keep the stored type so a blob URL never becomes an active
+// document.
+export async function imageTypedBlob(blob: Blob): Promise<Blob> {
+	if (blob.type !== "application/octet-stream") return blob;
+	const head = new TextDecoder().decode(await blob.slice(0, 4096).arrayBuffer());
+	if (!head.trimStart().startsWith("<") || !/<svg[\s>]/.test(head)) return blob;
+	return new Blob([blob], { type: "image/svg+xml" });
+}
+
+export async function imageBlob(id: ID): Promise<Blob | undefined> {
+	const blob = await getBlob(id);
+	return blob ? imageTypedBlob(blob) : undefined;
+}
+
 export async function rekeyBlobs(
 	oldBox: CryptoBox | null,
 	newBox: CryptoBox | null,
@@ -211,32 +228,50 @@ async function listBlobIds(): Promise<ID[]> {
 
 // Object-URL cache for rendering; resolves null for missing blobs.
 // Concurrent calls share one in-flight lookup so only one URL is made.
-export function blobUrl(id: ID): Promise<string | null> {
-	const hit = urls.get(id);
+function cachedUrl(
+	id: ID,
+	load: (id: ID) => Promise<Blob | undefined>,
+	cache: Map<ID, string>,
+	pending: Map<ID, Promise<string | null>>,
+): Promise<string | null> {
+	const hit = cache.get(id);
 	if (hit) {
-		urls.delete(id);
-		urls.set(id, hit);
+		cache.delete(id);
+		cache.set(id, hit);
 		return Promise.resolve(hit);
 	}
-	let p = inflight.get(id);
+	let p = pending.get(id);
 	if (!p) {
 		p = (async () => {
-			const b = await getBlob(id).catch(() => undefined);
+			const b = await load(id).catch(() => undefined);
 			if (!b) return null;
 			const u = URL.createObjectURL(b);
-			urls.set(id, u);
-			if (urls.size > URL_CAP) {
-				const [oldest, ou] = urls.entries().next().value!;
-				urls.delete(oldest);
+			cache.set(id, u);
+			if (cache.size > URL_CAP) {
+				const [oldest, ou] = cache.entries().next().value!;
+				cache.delete(oldest);
 				URL.revokeObjectURL(ou);
 			}
 			return u;
 		})().finally(() => {
-			inflight.delete(id);
+			pending.delete(id);
 		});
-		inflight.set(id, p);
+		pending.set(id, p);
 	}
 	return p;
+}
+
+export function blobUrl(id: ID): Promise<string | null> {
+	return cachedUrl(id, getBlob, urls, inflight);
+}
+
+const imgUrls = new Map<ID, string>();
+const imgInflight = new Map<ID, Promise<string | null>>();
+
+// blobUrl for image contexts: svg bytes stored under the neutralized
+// type get re-typed so they decode.
+export function imageBlobUrl(id: ID): Promise<string | null> {
+	return cachedUrl(id, imageBlob, imgUrls, imgInflight);
 }
 
 export function blobRefsInDoc(doc: Doc): Set<ID> {
