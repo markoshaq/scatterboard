@@ -1,54 +1,68 @@
 import {
-  createAnnotation,
-  createBoard,
-  createBoardCard,
-  createColumn,
-  createComment,
-  createDocument,
-  createEmbed,
-  createFile,
-  createHeading,
-  createImage,
-  createLabel,
-  createLine,
-  createLink,
-  createNote,
-  createSketch,
-  createSwatch,
-  createTable,
-  createTodo,
-  emptyDoc,
-  lineDoc,
-  uid,
-  UNSORTED,
-  type Doc,
-  type Element,
-} from '../state/schema';
-import { putBlob } from '../persist/blobs';
-import { t } from '../strings';
+	createAnnotation,
+	createBoard,
+	createBoardCard,
+	createColumn,
+	createComment,
+	createDocument,
+	createEmbed,
+	createFile,
+	createHeading,
+	createImage,
+	createLabel,
+	createLine,
+	createLink,
+	createNote,
+	createSketch,
+	createSwatch,
+	createTable,
+	createTodo,
+	emptyDoc,
+	lineDoc,
+	uid,
+	UNSORTED,
+	type Doc,
+	type Element,
+} from "../state/schema";
+import { putBlob } from "../persist/blobs";
+import { t } from "../strings";
 
 function circlePts(cx: number, cy: number, r: number, n = 48, from = 0): [number, number][] {
-  const pts: [number, number][] = [];
-  for (let i = 0; i <= n; i++) {
-    const a = from + (i / n) * Math.PI * 2;
-    pts.push([Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r)]);
-  }
-  return pts;
+	const pts: [number, number][] = [];
+	for (let i = 0; i <= n; i++) {
+		const a = from + (i / n) * Math.PI * 2;
+		pts.push([Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r)]);
+	}
+	return pts;
 }
 
-function ellipsePts(cx: number, cy: number, rx: number, ry: number, n = 56, from = 0): [number, number][] {
-  const pts: [number, number][] = [];
-  for (let i = 0; i <= n; i++) {
-    const a = from + (i / n) * Math.PI * 2;
-    pts.push([Math.round(cx + Math.cos(a) * rx), Math.round(cy + Math.sin(a) * ry)]);
-  }
-  return pts;
+function ellipsePts(
+	cx: number,
+	cy: number,
+	rx: number,
+	ry: number,
+	n = 56,
+	from = 0,
+): [number, number][] {
+	const pts: [number, number][] = [];
+	for (let i = 0; i <= n; i++) {
+		const a = from + (i / n) * Math.PI * 2;
+		pts.push([Math.round(cx + Math.cos(a) * rx), Math.round(cy + Math.sin(a) * ry)]);
+	}
+	return pts;
 }
 
-function wavePts(x1: number, x2: number, y: number, amp: number, period: number): [number, number][] {
-  const pts: [number, number][] = [];
-  for (let x = x1; x <= x2; x += 8) pts.push([x, Math.round(y + Math.sin((x - x1) / period) * amp)]);
-  return pts;
+function wavePts(
+	x1: number,
+	x2: number,
+	y: number,
+	amp: number,
+	period: number,
+): [number, number][] {
+	const pts: [number, number][] = [];
+	for (let x = x1; x <= x2; x += 8)
+		pts.push([x, Math.round(y + Math.sin((x - x1) / period) * amp)]);
+	return pts;
 }
 
 // Cover art shipped with the welcome board: scattered card shapes over
@@ -144,512 +158,749 @@ const GUIDE_MD = `# Scatterboard 101
 // through the normal IndexedDB store so image/file cards resolve like
 // any ingest. Best-effort: a failed write just leaves a placeholder.
 function seedBlobs(): { imgRef: string; artRef: string; fileRef: string; fileSize: number } {
-  const imgRef = uid();
-  const artRef = uid();
-  const fileRef = uid();
-  const file = new Blob([GUIDE_MD], { type: 'text/markdown' });
-  void putBlob(imgRef, new Blob([COVER_SVG], { type: 'image/svg+xml' })).catch(() => {});
-  void putBlob(artRef, new Blob([ART_SVG], { type: 'image/svg+xml' })).catch(() => {});
-  void putBlob(fileRef, file).catch(() => {});
-  return { imgRef, artRef, fileRef, fileSize: file.size };
+	const imgRef = uid();
+	const artRef = uid();
+	const fileRef = uid();
+	const file = new Blob([GUIDE_MD], { type: "text/markdown" });
+	void putBlob(imgRef, new Blob([COVER_SVG], { type: "image/svg+xml" })).catch(() => {});
+	void putBlob(artRef, new Blob([ART_SVG], { type: "image/svg+xml" })).catch(() => {});
+	void putBlob(fileRef, file).catch(() => {});
+	return { imgRef, artRef, fileRef, fileSize: file.size };
 }
 
 export function seedDoc(): Doc {
-  const doc = emptyDoc();
-  const home = createBoard({ id: 'home', title: t('homeTitle'), icon: 'g:home', color: '#e8f0fe' });
-  doc.boards[home.id] = home;
-  const bid = home.id;
-  const { imgRef, artRef, fileRef, fileSize } = seedBlobs();
+	const doc = emptyDoc();
+	const home = createBoard({ id: "home", title: t("homeTitle"), icon: "g:home", color: "#e8f0fe" });
+	doc.boards[home.id] = home;
+	const bid = home.id;
+	const { imgRef, artRef, fileRef, fileSize } = seedBlobs();
 
-  // First-open camera, written as the saved transform restore() picks
-  // up: the board point that lands on screen centre so the framing
-  // holds at any window size. Centres the hero band below.
-  const cam = { x: -140, y: 170, z: 0.8 };
-  home.position = {
-    x: innerWidth / 2 - cam.x * cam.z,
-    y: innerHeight / 2 - cam.y * cam.z,
-    z: cam.z,
-  };
+	// First-open camera, written as the saved transform restore() picks
+	// up: the board point that lands on screen centre so the framing
+	// holds at any window size. Centres the hero band below.
+	const cam = { x: -140, y: 170, z: 0.8 };
+	home.position = {
+		x: innerWidth / 2 - cam.x * cam.z,
+		y: innerHeight / 2 - cam.y * cam.z,
+		z: cam.z,
+	};
 
-  // First-run welcome board: a top-to-bottom guided tour. Sections run
-  // in reading order down the page on one shared grid (left margin
-  // -720, 40px gutters), each headed by a numbered title with a colour
-  // tick, and every card type and feature appears once, live.
-  const now = Date.now();
-  const put = (el: Element) => {
-    doc.elements[el.id] = el;
-    return el;
-  };
-  const note = (x: number, y: number, text: string, w?: number) => {
-    const el = put(createNote(doc, bid, x, y, text));
-    if (w !== undefined) el.w = w;
-    return el;
-  };
-  const X0 = -720;
-  // Numbered section header: level-2 title plus a short colour tick to
-  // its left, drawn as an annotation stroke.
-  const section = (y: number, text: string, color: string) => {
-    const h = put(createHeading(doc, bid, X0, y, 2));
-    h.w = 560;
-    h.content = { heading: { text, level: 2 } };
-    put(createAnnotation(doc, bid, [{ pts: [[X0 - 18, y + 3], [X0 - 18, y + 29]], color, size: 7 }]));
-  };
+	// First-run welcome board: a top-to-bottom guided tour. Sections run
+	// in reading order down the page on one shared grid (left margin
+	// -720, 40px gutters), each headed by a numbered title with a colour
+	// tick, and every card type and feature appears once, live.
+	const now = Date.now();
+	const put = (el: Element) => {
+		doc.elements[el.id] = el;
+		return el;
+	};
+	const note = (x: number, y: number, text: string, w?: number) => {
+		const el = put(createNote(doc, bid, x, y, text));
+		if (w !== undefined) el.w = w;
+		return el;
+	};
+	const X0 = -720;
+	// Numbered section header: level-2 title plus a short colour tick to
+	// its left, drawn as an annotation stroke.
+	const section = (y: number, text: string, color: string) => {
+		const h = put(createHeading(doc, bid, X0, y, 2));
+		h.w = 560;
+		h.content = { heading: { text, level: 2 } };
+		put(
+			createAnnotation(doc, bid, [
+				{
+					pts: [
+						[X0 - 18, y + 3],
+						[X0 - 18, y + 29],
+					],
+					color,
+					size: 7,
+				},
+			]),
+		);
+	};
 
-  const lblFeature = createLabel(bid, 'Feature', '#3d84e0');
-  const lblTip = createLabel(bid, 'Tip', '#5f9e5f');
-  const lblTry = createLabel(bid, 'Try me', '#e8734a');
-  const lblIdea = createLabel(bid, 'Idea', '#d6508f');
-  doc.labels[lblFeature.id] = lblFeature;
-  doc.labels[lblTip.id] = lblTip;
-  doc.labels[lblTry.id] = lblTry;
-  doc.labels[lblIdea.id] = lblIdea;
+	const lblFeature = createLabel(bid, "Feature", "#3d84e0");
+	const lblTip = createLabel(bid, "Tip", "#5f9e5f");
+	const lblTry = createLabel(bid, "Try me", "#e8734a");
+	const lblIdea = createLabel(bid, "Idea", "#d6508f");
+	doc.labels[lblFeature.id] = lblFeature;
+	doc.labels[lblTip.id] = lblTip;
+	doc.labels[lblTry.id] = lblTry;
+	doc.labels[lblIdea.id] = lblIdea;
 
-  // --- Hero: title, welcome, controls, cover art ---
-  const h1 = put(createHeading(doc, bid, X0, -40, 1));
-  h1.w = 560;
-  h1.content = { heading: { text: 'Scatterboard', level: 1 } };
-  put(createAnnotation(doc, bid, [{ pts: wavePts(X0 + 8, X0 + 290, 12, 5, 60), color: '#e8734a', size: 5 }]));
-  const h2 = put(createHeading(doc, bid, X0 + 4, 24, 2));
-  h2.w = 560;
-  h2.content = { heading: { text: 'An infinite canvas where every idea gets a card', level: 2 } };
+	// --- Hero: title, welcome, controls, cover art ---
+	const h1 = put(createHeading(doc, bid, X0, -40, 1));
+	h1.w = 560;
+	h1.content = { heading: { text: "Scatterboard", level: 1 } };
+	put(
+		createAnnotation(doc, bid, [
+			{ pts: wavePts(X0 + 8, X0 + 290, 12, 5, 60), color: "#e8734a", size: 5 },
+		]),
+	);
+	const h2 = put(createHeading(doc, bid, X0 + 4, 24, 2));
+	h2.w = 560;
+	h2.content = { heading: { text: "An infinite canvas where every idea gets a card", level: 2 } };
 
-  const intro = note(X0 + 4, 88, '', 300);
-  intro.content = {
-    note: {
-      text: 'Welcome aboard\nA local-first planning wall. Everything on this page is a real card: move it, edit it, delete it. Nothing ever leaves your machine.',
-      html: '<p><b>Welcome aboard</b></p><p>A local-first planning wall. Everything on this page is a real card: move it, edit it, delete it. Nothing ever leaves your machine.</p>',
-    },
-  };
-  intro.reactions = ['🚀', '💡', '✨'];
-  intro.labels = [lblFeature.id];
+	const intro = note(X0 + 4, 88, "", 300);
+	intro.content = {
+		note: {
+			text: "Welcome aboard\nA local-first planning wall. Everything on this page is a real card: move it, edit it, delete it. Nothing ever leaves your machine.",
+			html: "<p><b>Welcome aboard</b></p><p>A local-first planning wall. Everything on this page is a real card: move it, edit it, delete it. Nothing ever leaves your machine.</p>",
+		},
+	};
+	intro.reactions = ["🚀", "💡", "✨"];
+	intro.labels = [lblFeature.id];
 
-  const howTo = put(createTodo(doc, bid, -376, 88));
-  howTo.w = 300;
-  howTo.color = '#e8f0fe';
-  howTo.content = {
-    todo: {
-      title: 'Get around',
-      showTitle: true,
-      items: [
-        { id: 'w-g1', text: 'Space + drag to pan', done: false },
-        { id: 'w-g2', text: 'Scroll to zoom', done: false },
-        { id: 'w-g3', text: 'Z to fit the board', done: false },
-        { id: 'w-g4', text: '/ for every shortcut', done: false },
-      ],
-    },
-  };
-  howTo.labels = [lblTip.id];
+	const howTo = put(createTodo(doc, bid, -376, 88));
+	howTo.w = 300;
+	howTo.color = "#e8f0fe";
+	howTo.content = {
+		todo: {
+			title: "Get around",
+			showTitle: true,
+			items: [
+				{ id: "w-g1", text: "Space + drag to pan", done: false },
+				{ id: "w-g2", text: "Scroll to zoom", done: false },
+				{ id: "w-g3", text: "Z to fit the board", done: false },
+				{ id: "w-g4", text: "/ for every shortcut", done: false },
+			],
+		},
+	};
+	howTo.labels = [lblTip.id];
 
-  const tip = note(-376, 272, 'Pull a line out from any card edge to connect ideas, like this one.', 300);
-  tip.labels = [lblTip.id];
+	const tip = note(
+		-376,
+		272,
+		"Pull a line out from any card edge to connect ideas, like this one.",
+		300,
+	);
+	tip.labels = [lblTip.id];
 
-  const heroImg = put(createImage(doc, bid, -16, -40, imgRef, 'cover.svg', 1.5, 960, 640));
-  heroImg.w = 560;
-  heroImg.content = {
-    image: {
-      blobRef: imgRef,
-      name: 'cover.svg',
-      caption: 'Draw right on images',
-      aspect: 1.5,
-      natW: 960,
-      natH: 640,
-      strokes: [
-        { pts: ellipsePts(700, 404, 122, 122, 64), color: '#e8734a', size: 14 },
-        { pts: [[500, 240], [560, 300], [604, 344]], color: '#e8734a', size: 10 },
-        { pts: [[604, 344], [566, 332]], color: '#e8734a', size: 10 },
-        { pts: [[604, 344], [596, 304]], color: '#e8734a', size: 10 },
-      ],
-    },
-  };
+	const heroImg = put(createImage(doc, bid, -16, -40, imgRef, "cover.svg", 1.5, 960, 640));
+	heroImg.w = 560;
+	heroImg.content = {
+		image: {
+			blobRef: imgRef,
+			name: "cover.svg",
+			caption: "Draw right on images",
+			aspect: 1.5,
+			natW: 960,
+			natH: 640,
+			strokes: [
+				{ pts: ellipsePts(700, 404, 122, 122, 64), color: "#e8734a", size: 14 },
+				{
+					pts: [
+						[500, 240],
+						[560, 300],
+						[604, 344],
+					],
+					color: "#e8734a",
+					size: 10,
+				},
+				{
+					pts: [
+						[604, 344],
+						[566, 332],
+					],
+					color: "#e8734a",
+					size: 10,
+				},
+				{
+					pts: [
+						[604, 344],
+						[596, 304],
+					],
+					color: "#e8734a",
+					size: 10,
+				},
+			],
+		},
+	};
 
-  const heroPin = put(createComment(doc, bid, 60, -140, heroImg.id));
-  heroPin.content = {
-    comment: {
-      items: [
-        { id: 'w-c1', text: 'Pins are comment threads anchored to a card.', createdAt: now - 5400000 },
-        { id: 'w-c2', text: 'Click me to read or reply.', createdAt: now - 4800000 },
-      ],
-    },
-  };
+	const heroPin = put(createComment(doc, bid, 60, -140, heroImg.id));
+	heroPin.content = {
+		comment: {
+			items: [
+				{
+					id: "w-c1",
+					text: "Pins are comment threads anchored to a card.",
+					createdAt: now - 5400000,
+				},
+				{ id: "w-c2", text: "Click me to read or reply.", createdAt: now - 4800000 },
+			],
+		},
+	};
 
-  const lineTip = createLine(doc, bid, { el: tip.id, x: tip.x, y: tip.y }, { el: heroImg.id, x: heroImg.x, y: heroImg.y });
-  lineTip.content = { line: { ...lineDoc(lineTip)!, label: 'like this' } };
-  put(lineTip);
+	const lineTip = createLine(
+		doc,
+		bid,
+		{ el: tip.id, x: tip.x, y: tip.y },
+		{ el: heroImg.id, x: heroImg.x, y: heroImg.y },
+	);
+	lineTip.content = { line: { ...lineDoc(lineTip)!, label: "like this" } };
+	put(lineTip);
 
-  // --- 1 · Meet the cards: the writing surfaces ---
-  section(480, '1 · Meet the cards', '#3d84e0');
+	// --- 1 · Meet the cards: the writing surfaces ---
+	section(480, "1 · Meet the cards", "#3d84e0");
 
-  const demoNote = note(X0, 560, '', 320);
-  demoNote.color = '#fdf2e0';
-  demoNote.labels = [lblTip.id];
-  demoNote.reactions = ['👍'];
-  demoNote.content = {
-    note: {
-      text: 'Notes carry rich text: bold, italic, inline code, lists and links.',
-      html: '<p><b>Notes</b> carry <i>rich text</i>, <code>inline code</code>, lists and links.</p>',
-    },
-  };
+	const demoNote = note(X0, 560, "", 320);
+	demoNote.color = "#fdf2e0";
+	demoNote.labels = [lblTip.id];
+	demoNote.reactions = ["👍"];
+	demoNote.content = {
+		note: {
+			text: "Notes carry rich text: bold, italic, inline code, lists and links.",
+			html: "<p><b>Notes</b> carry <i>rich text</i>, <code>inline code</code>, lists and links.</p>",
+		},
+	};
 
-  const wTodo = put(createTodo(doc, bid, -360, 560));
-  wTodo.w = 320;
-  wTodo.labels = [lblFeature.id];
-  wTodo.content = {
-    todo: {
-      title: 'Try me first',
-      showTitle: true,
-      items: [
-        { id: 'w-t1', text: 'Double-click a card to edit', done: true },
-        { id: 'w-t2', text: 'Drag me into a column below', done: true },
-        { id: 'w-t3', text: 'Press / to see every shortcut', done: false, dueAt: now + 86400000 },
-        { id: 'w-t4', text: 'Pull a line from my edge', done: false, assignee: 'self' as const, reactions: ['👀'] },
-        { id: 'w-t5', text: 'File a card to Unsorted', done: false },
-        { id: 'w-t6', text: 'Make this board yours', done: false },
-      ],
-    },
-  };
+	const wTodo = put(createTodo(doc, bid, -360, 560));
+	wTodo.w = 320;
+	wTodo.labels = [lblFeature.id];
+	wTodo.content = {
+		todo: {
+			title: "Try me first",
+			showTitle: true,
+			items: [
+				{ id: "w-t1", text: "Double-click a card to edit", done: true },
+				{ id: "w-t2", text: "Drag me into a column below", done: true },
+				{ id: "w-t3", text: "Press / to see every shortcut", done: false, dueAt: now + 86400000 },
+				{
+					id: "w-t4",
+					text: "Pull a line from my edge",
+					done: false,
+					assignee: "self" as const,
+					reactions: ["👀"],
+				},
+				{ id: "w-t5", text: "File a card to Unsorted", done: false },
+				{ id: "w-t6", text: "Make this board yours", done: false },
+			],
+		},
+	};
 
-  const wDoc = put(createDocument(doc, bid, 0, 560));
-  wDoc.w = 320;
-  wDoc.content = {
-    document: {
-      title: 'Launch brief',
-      text: 'The idea\nOne canvas, every kind of card, zero servers.\n\nWhy it works\nCards stay sharp at any zoom\nUndo goes all the way back\nExports to PNG, PDF, Markdown and zip',
-      html: '<h3>The idea</h3><p>One canvas, every kind of card, <b>zero servers</b>.</p><h3>Why it works</h3><ul><li>Cards stay sharp at any zoom</li><li>Undo goes all the way back</li><li>Exports to PNG, PDF, Markdown and zip</li></ul>',
-      displayMode: 'detail',
-      caption: 'Documents open as a full editor',
-    },
-  };
+	const wDoc = put(createDocument(doc, bid, 0, 560));
+	wDoc.w = 320;
+	wDoc.content = {
+		document: {
+			title: "Launch brief",
+			text: "The idea\nOne canvas, every kind of card, zero servers.\n\nWhy it works\nCards stay sharp at any zoom\nUndo goes all the way back\nExports to PNG, PDF, Markdown and zip",
+			html: "<h3>The idea</h3><p>One canvas, every kind of card, <b>zero servers</b>.</p><h3>Why it works</h3><ul><li>Cards stay sharp at any zoom</li><li>Undo goes all the way back</li><li>Exports to PNG, PDF, Markdown and zip</li></ul>",
+			displayMode: "detail",
+			caption: "Documents open as a full editor",
+		},
+	};
 
-  const wTbl = put(createTable(doc, bid, 360, 560));
-  wTbl.w = 340;
-  wTbl.content = {
-    table: {
-      title: 'Launch metrics',
-      caption: 'Typed cells and live formulas',
-      widths: [120, 75, 75, 70],
-      cells: [
-        [{ text: 'Metric', color: '#e8f0fe' }, { text: 'This week', color: '#e8f0fe' }, { text: 'Last week', color: '#e8f0fe' }, { text: 'Hit?', color: '#e8f0fe' }],
-        [{ text: 'Signups' }, { text: '1890', type: 'number' }, { text: '1240', type: 'number' }, { text: '1', type: 'checkbox' }],
-        [{ text: 'Revenue' }, { text: '4600', type: 'currency' }, { text: '3200', type: 'currency' }, { text: '1', type: 'checkbox' }],
-        [{ text: 'Churn' }, { text: '0.02', type: 'percent' }, { text: '0.04', type: 'percent' }, { text: '0', type: 'checkbox' }],
-        [{ text: 'Trend' }, { text: 'up' }, { text: '=IF(B2>C2,"grew","flat")' }, { text: '2026-11-14', type: 'datetime' }],
-      ],
-    },
-  };
+	const wTbl = put(createTable(doc, bid, 360, 560));
+	wTbl.w = 340;
+	wTbl.content = {
+		table: {
+			title: "Launch metrics",
+			caption: "Typed cells and live formulas",
+			widths: [120, 75, 75, 70],
+			cells: [
+				[
+					{ text: "Metric", color: "#e8f0fe" },
+					{ text: "This week", color: "#e8f0fe" },
+					{ text: "Last week", color: "#e8f0fe" },
+					{ text: "Hit?", color: "#e8f0fe" },
+				],
+				[
+					{ text: "Signups" },
+					{ text: "1890", type: "number" },
+					{ text: "1240", type: "number" },
+					{ text: "1", type: "checkbox" },
+				],
+				[
+					{ text: "Revenue" },
+					{ text: "4600", type: "currency" },
+					{ text: "3200", type: "currency" },
+					{ text: "1", type: "checkbox" },
+				],
+				[
+					{ text: "Churn" },
+					{ text: "0.02", type: "percent" },
+					{ text: "0.04", type: "percent" },
+					{ text: "0", type: "checkbox" },
+				],
+				[
+					{ text: "Trend" },
+					{ text: "up" },
+					{ text: '=IF(B2>C2,"grew","flat")' },
+					{ text: "2026-11-14", type: "datetime" },
+				],
+			],
+		},
+	};
 
-  // --- 2 · Bring in the web: links, embeds, files ---
-  section(920, '2 · Bring in the web', '#5f9e5f');
+	// --- 2 · Bring in the web: links, embeds, files ---
+	section(920, "2 · Bring in the web", "#5f9e5f");
 
-  const wLink = put(createLink(doc, bid, X0, 1000, 'https://example.com'));
-  wLink.w = 280;
-  wLink.content = {
-    link: {
-      url: 'https://example.com',
-      title: 'Link cards',
-      caption: 'Paste any URL onto the board',
-      desc: 'A saved link with a title, a caption and a preview slot.',
-      showPreview: true,
-    },
-  };
+	const wLink = put(createLink(doc, bid, X0, 1000, "https://example.com"));
+	wLink.w = 280;
+	wLink.content = {
+		link: {
+			url: "https://example.com",
+			title: "Link cards",
+			caption: "Paste any URL onto the board",
+			desc: "A saved link with a title, a caption and a preview slot.",
+			showPreview: true,
+		},
+	};
 
-  const wVid = put(createEmbed(doc, bid, 'video', -420, 1000));
-  wVid.w = 280;
-  wVid.content = {
-    embed: {
-      kind: 'video',
-      url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-      title: 'Video embeds',
-      caption: 'YouTube and Vimeo play in place',
-      showPreview: true,
-    },
-  };
-  const wAud = put(createEmbed(doc, bid, 'audio', -120, 1000));
-  wAud.w = 280;
-  wAud.content = {
-    embed: {
-      kind: 'audio',
-      url: 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC',
-      title: 'Audio embeds',
-      caption: 'Spotify and SoundCloud too',
-      showPreview: true,
-    },
-  };
-  const wMap = put(createEmbed(doc, bid, 'map', 180, 1000));
-  wMap.w = 280;
-  wMap.content = {
-    embed: {
-      kind: 'map',
-      url: 'https://www.google.com/maps/place/Crater+Lake',
-      title: 'Map embeds',
-      caption: 'Drop a Google Maps link',
-      showPreview: true,
-    },
-  };
+	const wVid = put(createEmbed(doc, bid, "video", -420, 1000));
+	wVid.w = 280;
+	wVid.content = {
+		embed: {
+			kind: "video",
+			url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+			title: "Video embeds",
+			caption: "YouTube and Vimeo play in place",
+			showPreview: true,
+		},
+	};
+	const wAud = put(createEmbed(doc, bid, "audio", -120, 1000));
+	wAud.w = 280;
+	wAud.content = {
+		embed: {
+			kind: "audio",
+			url: "https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC",
+			title: "Audio embeds",
+			caption: "Spotify and SoundCloud too",
+			showPreview: true,
+		},
+	};
+	const wMap = put(createEmbed(doc, bid, "map", 180, 1000));
+	wMap.w = 280;
+	wMap.content = {
+		embed: {
+			kind: "map",
+			url: "https://www.google.com/maps/place/Crater+Lake",
+			title: "Map embeds",
+			caption: "Drop a Google Maps link",
+			showPreview: true,
+		},
+	};
 
-  put(createFile(doc, bid, 500, 1000, fileRef, 'scatterboard-101.md', fileSize, 'text/markdown'));
+	put(createFile(doc, bid, 500, 1000, fileRef, "scatterboard-101.md", fileSize, "text/markdown"));
 
-  // --- 3 · Pictures, sketches and colour ---
-  section(1340, '3 · Pictures, sketches and colour', '#d6508f');
+	// --- 3 · Pictures, sketches and colour ---
+	section(1340, "3 · Pictures, sketches and colour", "#d6508f");
 
-  const artImg = put(createImage(doc, bid, X0, 1420, artRef, 'palette-study.svg', 1.5, 480, 320));
-  artImg.w = 340;
-  artImg.content = {
-    image: { blobRef: artRef, name: 'palette-study.svg', caption: 'Paste or drop images anywhere', aspect: 1.5, natW: 480, natH: 320 },
-  };
+	const artImg = put(createImage(doc, bid, X0, 1420, artRef, "palette-study.svg", 1.5, 480, 320));
+	artImg.w = 340;
+	artImg.content = {
+		image: {
+			blobRef: artRef,
+			name: "palette-study.svg",
+			caption: "Paste or drop images anywhere",
+			aspect: 1.5,
+			natW: 480,
+			natH: 320,
+		},
+	};
 
-  const wSketch = put(createSketch(doc, bid, -320, 1420));
-  wSketch.w = 340;
-  wSketch.content = {
-    sketch: {
-      strokes: [
-        { pts: ellipsePts(300, 205, 62, 105, 56), color: '#323b4a', size: 5 },
-        { pts: circlePts(300, 195, 26, 32), color: '#3d84e0', size: 6 },
-        { pts: [[238, 272], [186, 344], [252, 306]], color: '#e8734a', size: 6 },
-        { pts: [[362, 272], [414, 344], [348, 306]], color: '#e8734a', size: 6 },
-        { pts: [[272, 306], [282, 372], [296, 318], [310, 374], [326, 306]], color: '#e8734a', size: 7 },
-        { pts: [[140, 96], [140, 124]], color: '#f2b25c', size: 4 },
-        { pts: [[126, 110], [154, 110]], color: '#f2b25c', size: 4 },
-        { pts: [[470, 96], [470, 124]], color: '#f2b25c', size: 4 },
-        { pts: [[456, 110], [484, 110]], color: '#f2b25c', size: 4 },
-        { pts: [[505, 292], [505, 314]], color: '#f2b25c', size: 4 },
-        { pts: [[494, 303], [516, 303]], color: '#f2b25c', size: 4 },
-      ],
-    },
-  };
-  wSketch.labels = [lblIdea.id];
+	const wSketch = put(createSketch(doc, bid, -320, 1420));
+	wSketch.w = 340;
+	wSketch.content = {
+		sketch: {
+			strokes: [
+				{ pts: ellipsePts(300, 205, 62, 105, 56), color: "#323b4a", size: 5 },
+				{ pts: circlePts(300, 195, 26, 32), color: "#3d84e0", size: 6 },
+				{
+					pts: [
+						[238, 272],
+						[186, 344],
+						[252, 306],
+					],
+					color: "#e8734a",
+					size: 6,
+				},
+				{
+					pts: [
+						[362, 272],
+						[414, 344],
+						[348, 306],
+					],
+					color: "#e8734a",
+					size: 6,
+				},
+				{
+					pts: [
+						[272, 306],
+						[282, 372],
+						[296, 318],
+						[310, 374],
+						[326, 306],
+					],
+					color: "#e8734a",
+					size: 7,
+				},
+				{
+					pts: [
+						[140, 96],
+						[140, 124],
+					],
+					color: "#f2b25c",
+					size: 4,
+				},
+				{
+					pts: [
+						[126, 110],
+						[154, 110],
+					],
+					color: "#f2b25c",
+					size: 4,
+				},
+				{
+					pts: [
+						[470, 96],
+						[470, 124],
+					],
+					color: "#f2b25c",
+					size: 4,
+				},
+				{
+					pts: [
+						[456, 110],
+						[484, 110],
+					],
+					color: "#f2b25c",
+					size: 4,
+				},
+				{
+					pts: [
+						[505, 292],
+						[505, 314],
+					],
+					color: "#f2b25c",
+					size: 4,
+				},
+				{
+					pts: [
+						[494, 303],
+						[516, 303],
+					],
+					color: "#f2b25c",
+					size: 4,
+				},
+			],
+		},
+	};
+	wSketch.labels = [lblIdea.id];
 
-  const sw1 = put(createSwatch(doc, bid, 60, 1420, '#e8734a'));
-  sw1.content = { swatch: { color: '#e8734a', caption: 'Sunset', showValue: true } };
-  const sw2 = put(createSwatch(doc, bid, 280, 1420, '#3d84e0'));
-  sw2.content = { swatch: { color: '#3d84e0', caption: 'Ocean', showValue: true } };
-  const sw3 = put(createSwatch(doc, bid, 500, 1420, '#5f9e5f'));
-  sw3.content = { swatch: { color: '#5f9e5f', caption: 'Meadow', showValue: true } };
+	const sw1 = put(createSwatch(doc, bid, 60, 1420, "#e8734a"));
+	sw1.content = { swatch: { color: "#e8734a", caption: "Sunset", showValue: true } };
+	const sw2 = put(createSwatch(doc, bid, 280, 1420, "#3d84e0"));
+	sw2.content = { swatch: { color: "#3d84e0", caption: "Ocean", showValue: true } };
+	const sw3 = put(createSwatch(doc, bid, 500, 1420, "#5f9e5f"));
+	sw3.content = { swatch: { color: "#5f9e5f", caption: "Meadow", showValue: true } };
 
-  const paletteNote = note(60, 1620, 'Swatches hold a palette. Drag one onto the rail colour well to restyle this board.', 440);
-  paletteNote.color = '#fdf2e0';
-  paletteNote.labels = [lblTip.id];
+	const paletteNote = note(
+		60,
+		1620,
+		"Swatches hold a palette. Drag one onto the rail colour well to restyle this board.",
+		440,
+	);
+	paletteNote.color = "#fdf2e0";
+	paletteNote.labels = [lblTip.id];
 
-  // --- 4 · Organize the mess: columns, boards, filing ---
-  section(1770, '4 · Organize the mess', '#e8734a');
+	// --- 4 · Organize the mess: columns, boards, filing ---
+	section(1770, "4 · Organize the mess", "#e8734a");
 
-  const colCollect = put(createColumn(doc, bid, X0, 1850, 'Collect'));
-  colCollect.w = 300;
-  const colShape = put(createColumn(doc, bid, -360, 1850, 'Shape'));
-  colShape.w = 300;
-  const colShip = put(createColumn(doc, bid, 0, 1850, 'Ship'));
-  colShip.w = 300;
-  const members: [Element, [string, string?][]][] = [
-    [colCollect, [['Paste links, images and files straight in'], ['Stray thought? Quick-capture it'], ['Search finds it all later']]],
-    [colShape, [['Drag cards onto a column'], ['Colour sets the mood', '#e9f5ec'], ['Label what matters']]],
-    [colShip, [['Focus mode fades the rest'], ['Export: PNG, PDF, Markdown, zip']]],
-  ];
-  for (const [col, list] of members) {
-    for (const [text, color] of list) {
-      const m = createNote(doc, bid, 0, 0, text);
-      m.parentId = col.id;
-      if (color) m.color = color;
-      doc.elements[m.id] = m;
-    }
-  }
-  colShip.labels = [lblFeature.id];
+	const colCollect = put(createColumn(doc, bid, X0, 1850, "Collect"));
+	colCollect.w = 300;
+	const colShape = put(createColumn(doc, bid, -360, 1850, "Shape"));
+	colShape.w = 300;
+	const colShip = put(createColumn(doc, bid, 0, 1850, "Ship"));
+	colShip.w = 300;
+	const members: [Element, [string, string?][]][] = [
+		[
+			colCollect,
+			[
+				["Paste links, images and files straight in"],
+				["Stray thought? Quick-capture it"],
+				["Search finds it all later"],
+			],
+		],
+		[
+			colShape,
+			[["Drag cards onto a column"], ["Colour sets the mood", "#e9f5ec"], ["Label what matters"]],
+		],
+		[colShip, [["Focus mode fades the rest"], ["Export: PNG, PDF, Markdown, zip"]]],
+	];
+	for (const [col, list] of members) {
+		for (const [text, color] of list) {
+			const m = createNote(doc, bid, 0, 0, text);
+			m.parentId = col.id;
+			if (color) m.color = color;
+			doc.elements[m.id] = m;
+		}
+	}
+	colShip.labels = [lblFeature.id];
 
-  const playground = createBoard({ title: 'The Playground', parentId: bid, icon: 'g:gamepad', color: '#7c5cd6' });
-  doc.boards[playground.id] = playground;
-  const pg1 = createHeading(doc, playground.id, 0, 0, 1);
-  pg1.w = 340;
-  pg1.content = { heading: { text: 'The Playground', level: 1 } };
-  doc.elements[pg1.id] = pg1;
-  const pg2 = createNote(doc, playground.id, 0, 90, 'Nested boards keep big maps tidy. This one lives inside Welcome.');
-  doc.elements[pg2.id] = pg2;
-  const pgCol = createColumn(doc, playground.id, 320, 90, 'Experiments');
-  doc.elements[pgCol.id] = pgCol;
-  const pgM = createNote(doc, playground.id, 0, 0, 'Break things safely in here');
-  pgM.parentId = pgCol.id;
-  doc.elements[pgM.id] = pgM;
-  const pgBack = createBoardCard(doc, playground.id, bid, 320, 320);
-  doc.elements[pgBack.id] = pgBack;
+	const playground = createBoard({
+		title: "The Playground",
+		parentId: bid,
+		icon: "g:gamepad",
+		color: "#7c5cd6",
+	});
+	doc.boards[playground.id] = playground;
+	const pg1 = createHeading(doc, playground.id, 0, 0, 1);
+	pg1.w = 340;
+	pg1.content = { heading: { text: "The Playground", level: 1 } };
+	doc.elements[pg1.id] = pg1;
+	const pg2 = createNote(
+		doc,
+		playground.id,
+		0,
+		90,
+		"Nested boards keep big maps tidy. This one lives inside Welcome.",
+	);
+	doc.elements[pg2.id] = pg2;
+	const pgCol = createColumn(doc, playground.id, 320, 90, "Experiments");
+	doc.elements[pgCol.id] = pgCol;
+	const pgM = createNote(doc, playground.id, 0, 0, "Break things safely in here");
+	pgM.parentId = pgCol.id;
+	doc.elements[pgM.id] = pgM;
+	const pgBack = createBoardCard(doc, playground.id, bid, 320, 320);
+	doc.elements[pgBack.id] = pgBack;
 
-  put(createBoardCard(doc, bid, playground.id, 360, 1850));
-  const boardNote = note(360, 1934, 'Boards nest inside boards. Click through to peek.', 320);
-  boardNote.labels = [lblFeature.id];
-  const noteUns = note(360, 2030, 'Cards file to Unsorted, deleted ones wait in Trash. Both open from the top bar.', 320);
-  noteUns.color = '#fdf2e0';
+	put(createBoardCard(doc, bid, playground.id, 360, 1850));
+	const boardNote = note(360, 1934, "Boards nest inside boards. Click through to peek.", 320);
+	boardNote.labels = [lblFeature.id];
+	const noteUns = note(
+		360,
+		2030,
+		"Cards file to Unsorted, deleted ones wait in Trash. Both open from the top bar.",
+		320,
+	);
+	noteUns.color = "#fdf2e0";
 
-  // --- 5 · Power moves: sync, lock, lines, threads ---
-  section(2220, '5 · Power moves', '#7c5cd6');
+	// --- 5 · Power moves: sync, lock, lines, threads ---
+	section(2220, "5 · Power moves", "#7c5cd6");
 
-  const syncGroup = uid();
-  const syncText = 'We are synced notes. Edit either of us and both change.';
-  const syncA = note(X0, 2300, syncText, 320);
-  syncA.syncGroup = syncGroup;
-  syncA.labels = [lblFeature.id];
-  const syncB = note(-360, 2300, syncText, 320);
-  syncB.syncGroup = syncGroup;
-  syncB.color = '#e9f5ec';
+	const syncGroup = uid();
+	const syncText = "We are synced notes. Edit either of us and both change.";
+	const syncA = note(X0, 2300, syncText, 320);
+	syncA.syncGroup = syncGroup;
+	syncA.labels = [lblFeature.id];
+	const syncB = note(-360, 2300, syncText, 320);
+	syncB.syncGroup = syncGroup;
+	syncB.color = "#e9f5ec";
 
-  const lineSync = createLine(doc, bid, { el: syncA.id, x: syncA.x, y: syncA.y }, { el: syncB.id, x: syncB.x, y: syncB.y });
-  lineSync.content = { line: { ...lineDoc(lineSync)!, label: 'synced', dashed: true, weight: 'thin', fromMarker: 'dot', toMarker: 'dot' } };
-  put(lineSync);
+	const lineSync = createLine(
+		doc,
+		bid,
+		{ el: syncA.id, x: syncA.x, y: syncA.y },
+		{ el: syncB.id, x: syncB.x, y: syncB.y },
+	);
+	lineSync.content = {
+		line: {
+			...lineDoc(lineSync)!,
+			label: "synced",
+			dashed: true,
+			weight: "thin",
+			fromMarker: "dot",
+			toMarker: "dot",
+		},
+	};
+	put(lineSync);
 
-  const locked = note(0, 2300, 'I am locked in place. Select me and unlock from the rail to move me.', 320);
-  locked.locked = true;
-  locked.color = '#fae3e3';
-  put(
-    createAnnotation(doc, bid, [
-      { pts: ellipsePts(160, 2344, 186, 78, 64), color: '#d6504a', size: 5 },
-      { pts: ellipsePts(160, 2344, 177, 71, 64, 0.4), color: '#d6504a', size: 5 },
-    ]),
-  );
+	const locked = note(
+		0,
+		2300,
+		"I am locked in place. Select me and unlock from the rail to move me.",
+		320,
+	);
+	locked.locked = true;
+	locked.color = "#fae3e3";
+	put(
+		createAnnotation(doc, bid, [
+			{ pts: ellipsePts(160, 2344, 186, 78, 64), color: "#d6504a", size: 5 },
+			{ pts: ellipsePts(160, 2344, 177, 71, 64, 0.4), color: "#d6504a", size: 5 },
+		]),
+	);
 
-  const demoLbl = note(360, 2300, 'Labels and reactions stick to any card. This one wears both.', 320);
-  demoLbl.labels = [lblIdea.id, lblTry.id];
-  demoLbl.reactions = ['❤️', '🔥', '👀'];
+	const demoLbl = note(
+		360,
+		2300,
+		"Labels and reactions stick to any card. This one wears both.",
+		320,
+	);
+	demoLbl.labels = [lblIdea.id, lblTry.id];
+	demoLbl.reactions = ["❤️", "🔥", "👀"];
 
-  const freeCom = put(createComment(doc, bid, 361, 2410));
-  freeCom.content = {
-    comment: {
-      items: [
-        { id: 'w-c3', text: 'Comments float free anywhere on the canvas,', createdAt: now - 7200000 },
-        { id: 'w-c4', text: 'or pin to a card, like the cover art up top.', createdAt: now - 7000000 },
-      ],
-    },
-  };
+	const freeCom = put(createComment(doc, bid, 361, 2410));
+	freeCom.content = {
+		comment: {
+			items: [
+				{
+					id: "w-c3",
+					text: "Comments float free anywhere on the canvas,",
+					createdAt: now - 7200000,
+				},
+				{
+					id: "w-c4",
+					text: "or pin to a card, like the cover art up top.",
+					createdAt: now - 7000000,
+				},
+			],
+		},
+	};
 
-  const sl1 = createLine(doc, bid, { x: X0, y: 2460 }, { x: -420, y: 2420 });
-  sl1.content = { line: { ...lineDoc(sl1)!, label: 'thick', weight: 'thick' } };
-  put(sl1);
-  const sl2 = createLine(doc, bid, { x: X0, y: 2520 }, { x: -420, y: 2480 });
-  sl2.content = { line: { ...lineDoc(sl2)!, label: 'dashed', dashed: true } };
-  put(sl2);
-  const sl3 = createLine(doc, bid, { x: X0, y: 2580 }, { x: -420, y: 2540 });
-  sl3.content = { line: { ...lineDoc(sl3)!, label: 'dots', weight: 'thin', fromMarker: 'dot', toMarker: 'dot' } };
-  put(sl3);
+	const sl1 = createLine(doc, bid, { x: X0, y: 2460 }, { x: -420, y: 2420 });
+	sl1.content = { line: { ...lineDoc(sl1)!, label: "thick", weight: "thick" } };
+	put(sl1);
+	const sl2 = createLine(doc, bid, { x: X0, y: 2520 }, { x: -420, y: 2480 });
+	sl2.content = { line: { ...lineDoc(sl2)!, label: "dashed", dashed: true } };
+	put(sl2);
+	const sl3 = createLine(doc, bid, { x: X0, y: 2580 }, { x: -420, y: 2540 });
+	sl3.content = {
+		line: { ...lineDoc(sl3)!, label: "dots", weight: "thin", fromMarker: "dot", toMarker: "dot" },
+	};
+	put(sl3);
 
-  const lineNote = note(-360, 2430, 'Lines take labels, arrowheads, dots and dashes. Pull one out from any card edge.', 320);
-  lineNote.labels = [lblTip.id];
+	const lineNote = note(
+		-360,
+		2430,
+		"Lines take labels, arrowheads, dots and dashes. Pull one out from any card edge.",
+		320,
+	);
+	lineNote.labels = [lblTip.id];
 
-  // --- 6 · Make it yours ---
-  section(2680, '6 · Make it yours', '#e8734a');
-  note(
-    X0 + 4,
-    2760,
-    'This board is your sandbox: move it, break it, rebuild it. Everything saves locally as you work. Press Z to see the whole thing.',
-    560,
-  );
+	// --- 6 · Make it yours ---
+	section(2680, "6 · Make it yours", "#e8734a");
+	note(
+		X0 + 4,
+		2760,
+		"This board is your sandbox: move it, break it, rebuild it. Everything saves locally as you work. Press Z to see the whole thing.",
+		560,
+	);
 
-  // Unsorted, Trash and a saved template round out the tour: something
-  // is already waiting in each surface the app offers.
-  const wFiled = createNote(doc, bid, 0, 0, 'Filed to Unsorted until it has a home');
-  wFiled.parentId = UNSORTED;
-  wFiled.unsortedAt = wFiled.createdAt;
-  doc.elements[wFiled.id] = wFiled;
-  const trashed = createNote(doc, bid, 0, 0, 'Deleted cards wait in Trash. Restore me or empty it out.');
-  doc.trash[trashed.id] = { el: trashed, deletedAt: now };
+	// Unsorted, Trash and a saved template round out the tour: something
+	// is already waiting in each surface the app offers.
+	const wFiled = createNote(doc, bid, 0, 0, "Filed to Unsorted until it has a home");
+	wFiled.parentId = UNSORTED;
+	wFiled.unsortedAt = wFiled.createdAt;
+	doc.elements[wFiled.id] = wFiled;
+	const trashed = createNote(
+		doc,
+		bid,
+		0,
+		0,
+		"Deleted cards wait in Trash. Restore me or empty it out.",
+	);
+	doc.trash[trashed.id] = { el: trashed, deletedAt: now };
 
-  const tplLabels = [
-    createLabel('tpl-retro', 'Keep', '#5f9e5f'),
-    createLabel('tpl-retro', 'Drop', '#e8734a'),
-    createLabel('tpl-retro', 'Try', '#3d84e0'),
-  ];
-  const tplEls: Element[] = [];
-  const tplHead = createHeading(doc, 'tpl-retro', 0, 0, 1);
-  tplHead.w = 340;
-  tplHead.content = { heading: { text: 'Retro', level: 1 } };
-  tplEls.push(tplHead);
-  ['Went well', 'To change', 'Try next'].forEach((title, i) => {
-    const c = createColumn(doc, 'tpl-retro', i * 320, 80, title);
-    tplEls.push(c);
-    const m = createNote(doc, 'tpl-retro', 0, 0, 'First card here');
-    m.parentId = c.id;
-    m.labels = [tplLabels[i]!.id];
-    tplEls.push(m);
-  });
-  doc.templates['tpl-retro'] = {
-    id: 'tpl-retro',
-    name: 'Retro',
-    board: { ...createBoard({ title: 'Retro', icon: 'g:wave' }), id: 'tpl-retro' },
-    elements: tplEls,
-    labels: tplLabels,
-    createdAt: now,
-  };
+	const tplLabels = [
+		createLabel("tpl-retro", "Keep", "#5f9e5f"),
+		createLabel("tpl-retro", "Drop", "#e8734a"),
+		createLabel("tpl-retro", "Try", "#3d84e0"),
+	];
+	const tplEls: Element[] = [];
+	const tplHead = createHeading(doc, "tpl-retro", 0, 0, 1);
+	tplHead.w = 340;
+	tplHead.content = { heading: { text: "Retro", level: 1 } };
+	tplEls.push(tplHead);
+	["Went well", "To change", "Try next"].forEach((title, i) => {
+		const c = createColumn(doc, "tpl-retro", i * 320, 80, title);
+		tplEls.push(c);
+		const m = createNote(doc, "tpl-retro", 0, 0, "First card here");
+		m.parentId = c.id;
+		m.labels = [tplLabels[i]!.id];
+		tplEls.push(m);
+	});
+	doc.templates["tpl-retro"] = {
+		id: "tpl-retro",
+		name: "Retro",
+		board: { ...createBoard({ title: "Retro", icon: "g:wave" }), id: "tpl-retro" },
+		elements: tplEls,
+		labels: tplLabels,
+		createdAt: now,
+	};
 
-  return doc;
+	return doc;
 }
 
 // Dev-only profiling board (?seed=N): reproduces the perf-harness mix
 // (bulk notes, columns, lines, pinned comments, tables, todos, ink,
 // board cards) so render-layer timings are comparable across runs.
 export function seedPerfDoc(notes = 1600): Doc {
-  const doc = emptyDoc();
-  const home = createBoard({ id: 'home', title: 'Home' });
-  doc.boards[home.id] = home;
-  const perf = createBoard({ id: 'perf', title: 'Perf', parentId: 'home' });
-  doc.boards[perf.id] = perf;
-  const bid = perf.id;
-  const put = (el: Element) => {
-    doc.elements[el.id] = el;
-    return el;
-  };
+	const doc = emptyDoc();
+	const home = createBoard({ id: "home", title: "Home" });
+	doc.boards[home.id] = home;
+	const perf = createBoard({ id: "perf", title: "Perf", parentId: "home" });
+	doc.boards[perf.id] = perf;
+	const bid = perf.id;
+	const put = (el: Element) => {
+		doc.elements[el.id] = el;
+		return el;
+	};
 
-  const COLS = 40;
-  for (let i = 0; i < notes; i++) {
-    put(createNote(doc, bid, (i % COLS) * 260, Math.floor(i / COLS) * 160, `note ${i}`));
-  }
+	const COLS = 40;
+	for (let i = 0; i < notes; i++) {
+		put(createNote(doc, bid, (i % COLS) * 260, Math.floor(i / COLS) * 160, `note ${i}`));
+	}
 
-  for (let c = 0; c < 6; c++) {
-    const col = put(createColumn(doc, bid, COLS * 260 + 60 + c * 320, 0, `col ${c}`));
-    for (let m = 0; m < 15; m++) {
-      const note = createNote(doc, bid, 0, 0, `member ${m}`);
-      note.parentId = col.id;
-      put(note);
-    }
-  }
+	for (let c = 0; c < 6; c++) {
+		const col = put(createColumn(doc, bid, COLS * 260 + 60 + c * 320, 0, `col ${c}`));
+		for (let m = 0; m < 15; m++) {
+			const note = createNote(doc, bid, 0, 0, `member ${m}`);
+			note.parentId = col.id;
+			put(note);
+		}
+	}
 
-  const canvasNotes = Object.values(doc.elements).filter((e) => e.type === 'note' && e.parentId === null);
-  for (let i = 0; i < 150; i++) {
-    const a = canvasNotes[i % canvasNotes.length]!;
-    const b = canvasNotes[(i * 7 + 13) % canvasNotes.length]!;
-    put(createLine(doc, bid, { el: a.id, x: a.x, y: a.y }, { el: b.id, x: b.x, y: b.y }));
-  }
+	const canvasNotes = Object.values(doc.elements).filter(
+		(e) => e.type === "note" && e.parentId === null,
+	);
+	for (let i = 0; i < 150; i++) {
+		const a = canvasNotes[i % canvasNotes.length]!;
+		const b = canvasNotes[(i * 7 + 13) % canvasNotes.length]!;
+		put(createLine(doc, bid, { el: a.id, x: a.x, y: a.y }, { el: b.id, x: b.x, y: b.y }));
+	}
 
-  for (let i = 0; i < 60; i++) {
-    const anchor = canvasNotes[(i * 11 + 5) % canvasNotes.length]!;
-    put(createComment(doc, bid, 0, 0, anchor.id));
-  }
+	for (let i = 0; i < 60; i++) {
+		const anchor = canvasNotes[(i * 11 + 5) % canvasNotes.length]!;
+		put(createComment(doc, bid, 0, 0, anchor.id));
+	}
 
-  for (let i = 0; i < 2; i++) {
-    const tbl = put(createTable(doc, bid, COLS * 260 + 60, 500 + i * 700));
-    tbl.content = {
-      table: {
-        title: `table ${i}`,
-        caption: '',
-        cells: Array.from({ length: 12 }, (_, r) => Array.from({ length: 10 }, (_, c) => ({ text: `r${r}c${c}` }))),
-      },
-    };
-  }
+	for (let i = 0; i < 2; i++) {
+		const tbl = put(createTable(doc, bid, COLS * 260 + 60, 500 + i * 700));
+		tbl.content = {
+			table: {
+				title: `table ${i}`,
+				caption: "",
+				cells: Array.from({ length: 12 }, (_, r) =>
+					Array.from({ length: 10 }, (_, c) => ({ text: `r${r}c${c}` })),
+				),
+			},
+		};
+	}
 
-  for (let i = 0; i < 3; i++) {
-    const todo = put(createTodo(doc, bid, COLS * 260 + 500, 500 + i * 450));
-    if ('todo' in todo.content) {
-      todo.content.todo.items = Array.from({ length: 20 }, (_, j) => ({
-        id: uid(),
-        text: `item ${j}`,
-        done: j % 3 === 0,
-      }));
-    }
-  }
+	for (let i = 0; i < 3; i++) {
+		const todo = put(createTodo(doc, bid, COLS * 260 + 500, 500 + i * 450));
+		if ("todo" in todo.content) {
+			todo.content.todo.items = Array.from({ length: 20 }, (_, j) => ({
+				id: uid(),
+				text: `item ${j}`,
+				done: j % 3 === 0,
+			}));
+		}
+	}
 
-  for (let i = 0; i < 10; i++) {
-    const pts: [number, number][] = [];
-    for (let j = 0; j < 500; j++) pts.push([i * 120 + j * 0.6, 1800 + Math.sin(j / 8) * 60]);
-    put(createAnnotation(doc, bid, [{ pts, color: '#323b4a', size: 3 }]));
-  }
+	for (let i = 0; i < 10; i++) {
+		const pts: [number, number][] = [];
+		for (let j = 0; j < 500; j++) pts.push([i * 120 + j * 0.6, 1800 + Math.sin(j / 8) * 60]);
+		put(createAnnotation(doc, bid, [{ pts, color: "#323b4a", size: 3 }]));
+	}
 
-  for (let i = 0; i < 4; i++) {
-    const sub = createBoard({ title: `sub ${i}`, parentId: bid });
-    doc.boards[sub.id] = sub;
-    put(createBoardCard(doc, bid, sub.id, COLS * 260 + 60 + i * 300, 1400));
-  }
+	for (let i = 0; i < 4; i++) {
+		const sub = createBoard({ title: `sub ${i}`, parentId: bid });
+		doc.boards[sub.id] = sub;
+		put(createBoardCard(doc, bid, sub.id, COLS * 260 + 60 + i * 300, 1400));
+	}
 
-  return doc;
+	return doc;
 }

@@ -6,11 +6,13 @@
     <!-- Local-first allowlist: sqlite wasm needs wasm-eval and a worker;
          embed cards are https iframes; card images are blob:; unfurl
          previews and hero images reach https hosts; the agent bridge is
-         a localhost websocket. Inline script/style stay for the
-         first-paint theme boot. -->
+         a localhost websocket. The theme boot script is the only inline
+         script and is pinned by hash; inline style stays for the
+         first-paint theme and for the style attributes the richtext
+         sanitizer preserves. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://api.allorigins.win ws://127.0.0.1:* ws://localhost:* wss://127.0.0.1:*; worker-src 'self' blob:; frame-src https: blob:; media-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'self'; script-src 'self' 'sha256-EFkeHYl+vbZhUW+by6UQMhmpzGgZ4dXoOikcagjKqKk=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://api.allorigins.win ws://127.0.0.1:* ws://localhost:* wss://127.0.0.1:*; worker-src 'self' blob:; frame-src https: blob:; media-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#f6f6f2" />

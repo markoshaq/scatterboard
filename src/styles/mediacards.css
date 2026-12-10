@@ -1,158 +1,161 @@
 /* image card */
 
 .card.image {
-  background: var(--card);
-  border-radius: 10px;
-  box-shadow: 0 1px 3px var(--shadow-1), 0 0 0 1px var(--card-edge);
-  padding: 8px;
+	background: var(--card);
+	border-radius: 10px;
+	box-shadow:
+		0 1px 3px var(--shadow-1),
+		0 0 0 1px var(--card-edge);
+	padding: 8px;
 }
 
 .im-wrap {
-  position: relative;
-  border-radius: 6px;
-  overflow: hidden;
-  background: var(--pre);
-  min-height: 60px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+	position: relative;
+	border-radius: 6px;
+	overflow: hidden;
+	background: var(--pre);
+	min-height: 60px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
 }
 
 .im-img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
 }
 
 .im-missing {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  color: var(--ink-6);
-  font-size: 11px;
-  padding: 18px 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	color: var(--ink-6);
+	font-size: 11px;
+	padding: 18px 0;
 }
 
 .im-missing svg {
-  width: 24px;
-  height: 24px;
+	width: 24px;
+	height: 24px;
 }
 
 .im-cap {
-  font-size: 12px;
-  color: var(--ink-4);
-  margin-top: 6px;
-  outline: none;
-  min-height: 16px;
-  word-break: break-word;
+	font-size: 12px;
+	color: var(--ink-4);
+	margin-top: 6px;
+	outline: none;
+	min-height: 16px;
+	word-break: break-word;
 }
 
 .card.image:not(.has-cap):not(.editing) .im-cap {
-  display: none;
+	display: none;
 }
 
 /* file card */
 
 .card.file {
-  background: var(--card);
-  border-radius: 10px;
-  box-shadow: 0 1px 3px var(--shadow-1), 0 0 0 1px var(--card-edge);
-  padding: 10px 12px;
+	background: var(--card);
+	border-radius: 10px;
+	box-shadow:
+		0 1px 3px var(--shadow-1),
+		0 0 0 1px var(--card-edge);
+	padding: 10px 12px;
 }
 
 .fc-body {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+	display: flex;
+	align-items: center;
+	gap: 10px;
 }
 
 /* Static first-page preview for PDF file cards; the iframe is
    pointer-inert so the card stays draggable and clickable. */
 .fc-preview {
-  margin: -10px -12px 8px;
-  border-radius: 10px 10px 0 0;
-  overflow: hidden;
-  border-bottom: 1px solid var(--card-edge);
+	margin: -10px -12px 8px;
+	border-radius: 10px 10px 0 0;
+	overflow: hidden;
+	border-bottom: 1px solid var(--card-edge);
 }
 
 .fc-frame {
-  display: block;
-  width: 100%;
-  height: 130px;
-  border: 0;
-  pointer-events: none;
-  background: var(--card);
+	display: block;
+	width: 100%;
+	height: 130px;
+	border: 0;
+	pointer-events: none;
+	background: var(--card);
 }
 
 .fc-icon {
-  flex: none;
-  width: 30px;
-  height: 36px;
-  color: var(--ink-4);
-  display: flex;
+	flex: none;
+	width: 30px;
+	height: 36px;
+	color: var(--ink-4);
+	display: flex;
 }
 
 .fc-icon svg {
-  width: 30px;
-  height: 36px;
+	width: 30px;
+	height: 36px;
 }
 
 .fc-meta {
-  min-width: 0;
+	min-width: 0;
 }
 
 .fc-name {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--ink-1);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+	font-size: 12.5px;
+	font-weight: 600;
+	color: var(--ink-1);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .fc-size {
-  font-size: 11px;
-  color: var(--ink-6);
-  margin-top: 1px;
+	font-size: 11px;
+	color: var(--ink-6);
+	margin-top: 1px;
 }
 
 /* link info popup */
 
 .li-body {
-  min-width: 200px;
-  max-width: 280px;
+	min-width: 200px;
+	max-width: 280px;
 }
 
 .li-url {
-  font-size: calc(12px * var(--ui));
-  color: var(--ink-4);
-  padding: 6px 8px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  border-bottom: 1px solid var(--edge);
-  margin-bottom: 4px;
+	font-size: calc(12px * var(--ui));
+	color: var(--ink-4);
+	padding: 6px 8px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	border-bottom: 1px solid var(--edge);
+	margin-bottom: 4px;
 }
-
 
 /* Alt-text input: hidden until the card enters edit mode. */
 .im-alt {
-  display: none;
-  width: 100%;
-  box-sizing: border-box;
-  margin-top: 2px;
-  padding: 2px 4px;
-  font: inherit;
-  font-size: calc(11px * var(--iz, 1));
-  color: var(--ink-2);
-  background: transparent;
-  border: none;
-  border-top: 1px solid var(--edge);
-  outline: none;
+	display: none;
+	width: 100%;
+	box-sizing: border-box;
+	margin-top: 2px;
+	padding: 2px 4px;
+	font: inherit;
+	font-size: calc(11px * var(--iz, 1));
+	color: var(--ink-2);
+	background: transparent;
+	border: none;
+	border-top: 1px solid var(--edge);
+	outline: none;
 }
 
 .card.editing .im-alt {
-  display: block;
+	display: block;
 }

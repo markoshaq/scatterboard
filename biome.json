@@ -6,7 +6,8 @@
     "useIgnoreFile": true
   },
   "formatter": {
-    "enabled": false
+    "enabled": true,
+    "lineWidth": 100
   },
   "linter": {
     "enabled": true,
@@ -34,6 +35,7 @@
     "includes": [
       "src/**",
       "test/**",
+      "index.html",
       "vite.config.ts",
       "bridge/*.mjs",
       "!public/**"
