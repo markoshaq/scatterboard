@@ -19,6 +19,8 @@ const PRECACHE = [
   './icon-dark-192.png',
   './jswasm/sqlite3-worker1.mjs',
   './jswasm/sqlite3.wasm',
+  './fonts/space-grotesk-latin.woff2',
+  './fonts/space-grotesk-latin-ext.woff2',
 ];
 
 self.addEventListener('install', (e) => {

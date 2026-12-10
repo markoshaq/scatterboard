@@ -166,10 +166,13 @@ export class BoardExport {
 			: this.a.resolvedLines();
 		let dom: HTMLElement;
 		try {
-			const { buildShotDom, inlineBlobImages, settleImages } = await import("../export/boardpng");
+			const { buildShotDom, inlineBlobImages, settleImages, ensureShotFonts } = await import(
+				"../export/boardpng"
+			);
 			// A board switch mid-export would mix two boards into one shot:
 			// bail at every await boundary.
 			if (this.a.boardId !== boardId) return null;
+			await ensureShotFonts();
 			await settleImages(off.node);
 			if (this.a.boardId !== boardId) return null;
 

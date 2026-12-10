@@ -24,3 +24,13 @@ The Emscripten-generated JavaScript glue code inside
 of Illinois/NCSA Open Source License, as described at
 https://emscripten.org/docs/introducing_emscripten/emscripten_license.html
 The license banner is preserved at the top of that file.
+
+## Space Grotesk font (`public/fonts/`)
+
+Files: `space-grotesk-latin.woff2`, `space-grotesk-latin-ext.woff2`
+Source: https://github.com/floriankarsten/space-grotesk (via Google
+Fonts, variable weight 300-700)
+
+Copyright 2020 The Space Grotesk Project Authors, licensed under the
+SIL Open Font License, Version 1.1. The full license text is preserved
+at `public/fonts/OFL.txt`.

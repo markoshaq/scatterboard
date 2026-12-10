@@ -18,6 +18,37 @@ import { midpoint } from "../canvas/lines";
 
 const MAX_EDGE = 16000;
 
+// The snapshot svg loads from a data URL, so its embedded @font-face
+// cannot reference /fonts/ — the woff2 bytes ride along as data URIs.
+// Warmed once per session; a failed warm leaves the url() untouched and
+// the snapshot renders with the fallback stack.
+const FONT_FILES = ["space-grotesk-latin", "space-grotesk-latin-ext"];
+const fontData = new Map<string, string>();
+let fontWarm: Promise<void> | null = null;
+
+export function ensureShotFonts(): Promise<void> {
+	fontWarm ??= Promise.all(
+		FONT_FILES.map((name) =>
+			fetch(`/fonts/${name}.woff2`)
+				.then((r) => r.blob())
+				.then(
+					(b) =>
+						new Promise<string>((resolve, reject) => {
+							const fr = new FileReader();
+							fr.onload = () => resolve(String(fr.result));
+							fr.onerror = () => reject(fr.error);
+							fr.readAsDataURL(b);
+						}),
+				)
+				.then((data) => fontData.set(`${name}.woff2`, data))
+				.catch(() => {
+					/* cache miss: the snapshot falls back to the system stack */
+				}),
+		),
+	).then(() => undefined);
+	return fontWarm;
+}
+
 export interface FallbackCard {
 	rect: Rect;
 	label: string;
@@ -49,6 +80,13 @@ function collectCss(): string {
 			/* cross-origin sheet: skip */
 		}
 	}
+	// Swap font urls for the warmed data URIs (see ensureShotFonts).
+	if (fontData.size) {
+		out = out.replace(/url\((["']?)\/fonts\/([\w-]+\.woff2)\1\)/g, (m, q, name) => {
+			const data = fontData.get(name);
+			return data ? `url(${q}${data}${q})` : m;
+		});
+	}
 	// The shot root is a div, not body, so re-anchor the body-scoped
 	// selectors (all theme vars live on body / body.dark) to .board-shot.
 	// Only selector-start positions match: after { } , or at text start,
@@ -70,7 +108,7 @@ export function buildShotDom(
 	wrap.style.cssText =
 		"position:relative;overflow:hidden;" +
 		`width:${Math.round(bounds.w)}px;height:${Math.round(bounds.h)}px;` +
-		"font:14px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";
+		"font:14px/1.45 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";
 	const ui = getComputedStyle(document.body).getPropertyValue("--ui").trim();
 	if (ui) wrap.style.setProperty("--ui", ui);
 	const style = document.createElement("style");
@@ -280,7 +318,7 @@ function drawLineLabel(ctx: CanvasRenderingContext2D, l: SceneLine) {
 	const label = lineDoc(l.el)?.label;
 	if (!label) return;
 	const m = midpoint(l);
-	ctx.font = "12px -apple-system, sans-serif";
+	ctx.font = "12px 'Space Grotesk', -apple-system, sans-serif";
 	const tw = ctx.measureText(label).width;
 	ctx.fillStyle = cardSurface();
 	ctx.beginPath();
@@ -308,7 +346,7 @@ function drawFallbackCard(ctx: CanvasRenderingContext2D, card: FallbackCard) {
 	ctx.stroke();
 	if (!label) return;
 	ctx.fillStyle = canvasColors().ink;
-	ctx.font = "13px -apple-system, sans-serif";
+	ctx.font = "13px 'Space Grotesk', -apple-system, sans-serif";
 	ctx.textBaseline = "top";
 	const words = label.split(/\s+/);
 	const maxW = r.w - 24;
@@ -352,7 +390,7 @@ function drawPin(ctx: CanvasRenderingContext2D, r: Rect) {
 	ctx.lineWidth = 1;
 	ctx.stroke();
 	ctx.fillStyle = canvasColors().ink;
-	ctx.font = "11px -apple-system, sans-serif";
+	ctx.font = "11px 'Space Grotesk', -apple-system, sans-serif";
 	ctx.textAlign = "center";
 	ctx.textBaseline = "middle";
 	ctx.fillText("...", r.x + r.w / 2, r.y + r.h / 2 - 2);
