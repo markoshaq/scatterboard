@@ -72,6 +72,7 @@ export class NoteCard implements CardView {
 		this.textEl.dataset.ph = t("notePlaceholder");
 		this.handle = document.createElement("div");
 		this.handle.className = "resize-handle";
+		this.handle.setAttribute("aria-hidden", "true");
 		this.handle.addEventListener("pointerdown", (e) => {
 			e.stopPropagation();
 			this.events.onResizeHandle(this.id, e);

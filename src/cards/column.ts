@@ -43,6 +43,7 @@ export class ColumnCard implements CardView {
 		this.body.className = "col-body";
 		const handle = document.createElement("div");
 		handle.className = "resize-handle";
+		handle.setAttribute("aria-hidden", "true");
 		handle.addEventListener("pointerdown", (e) => {
 			e.stopPropagation();
 			this.ctx.events.onResizeHandle(this.id, e);

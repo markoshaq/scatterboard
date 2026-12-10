@@ -68,6 +68,9 @@ export class TableGrips {
 			this.grips = document.createElement("div");
 			this.grips.className = "tb-grips";
 			this.grips.dataset.noclick = "1";
+			// Pointer-only drag affordances with no keyboard path; the same
+			// ops live in the cell menu, so keep them out of the a11y tree.
+			this.grips.setAttribute("aria-hidden", "true");
 			this.host.gridEl.appendChild(this.grips);
 		}
 		this.grips.textContent = "";

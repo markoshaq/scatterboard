@@ -23,6 +23,9 @@ export class Minimap {
 		this.node = document.createElement("div");
 		this.node.className = "minimap";
 		this.node.style.display = "none";
+		// Visual-only overview: board panning has keyboard paths, the map
+		// itself is pointer-only, so keep it out of the a11y tree.
+		this.node.setAttribute("aria-hidden", "true");
 		this.cv = document.createElement("canvas");
 		this.node.appendChild(this.cv);
 		// Pointer events must not reach the board's pan/marquee handlers.

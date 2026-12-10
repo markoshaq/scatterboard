@@ -126,6 +126,7 @@ export class SwatchCard implements CardView {
 		meta.append(this.valueEl, this.captionEl);
 		const handle = document.createElement("div");
 		handle.className = "resize-handle";
+		handle.setAttribute("aria-hidden", "true");
 		handle.addEventListener("pointerdown", (e) => {
 			e.stopPropagation();
 			this.ctx.events.onResizeHandle(this.id, e);

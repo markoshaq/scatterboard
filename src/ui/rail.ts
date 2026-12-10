@@ -344,6 +344,8 @@ export class Rail {
 		trash.type = "button";
 		trash.className = "rail-item rail-trash";
 		trash.innerHTML = ICONS.trash;
+		trash.title = t("toolTrash");
+		trash.setAttribute("aria-label", t("toolTrash"));
 		const trashLab = document.createElement("span");
 		trashLab.textContent = t("toolTrash");
 		trash.appendChild(trashLab);

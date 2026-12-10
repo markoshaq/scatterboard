@@ -50,6 +50,7 @@ export class Overlays {
 		this.labelHost.className = "line-labels";
 		this.connectHandle = document.createElement("div");
 		this.connectHandle.className = "connect-handle";
+		this.connectHandle.setAttribute("aria-hidden", "true");
 		this.connectHandle.innerHTML = `<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2 5h5M5.5 2.8 7.7 5 5.5 7.2"/></svg>`;
 		this.connectHandle.style.display = "none";
 		this.connectHandle.addEventListener("pointerdown", (e) => {

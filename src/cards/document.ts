@@ -60,6 +60,7 @@ export class DocumentCard implements CardView {
 
 		this.handle = document.createElement("div");
 		this.handle.className = "resize-handle";
+		this.handle.setAttribute("aria-hidden", "true");
 		this.handle.addEventListener("pointerdown", (e) => {
 			e.stopPropagation();
 			this.ctx.events.onResizeHandle(this.id, e);
