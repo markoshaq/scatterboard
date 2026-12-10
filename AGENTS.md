@@ -105,10 +105,15 @@ calls; fully offline.
 - `src/editor/`: `shell.ts` scrim (z-40, under tool-pop), `doceditor.ts`
   document editor (title + note-text surface + tool strip + export),
   `draweditors.ts` sketch editor (600x450 pad) and board draw mode,
-  `imgeditor.ts` image editor: one overlay with mode chips
+  `imgeditor.ts` image editor shell: mode chips
   {Draw on, Edit, Background} at `#/e/<id>?editing-drawing|editing|
   editing-background`, chips swap the hash and `setMode` re-mounts the
-  body (`imgmode.ts` maps mode <-> hash param);
+  body (`imgmode.ts` maps mode <-> hash param); the three modes live in
+  `img/`: `drawmode.ts` (DrawPad over the bitmap in natural pixel
+  space), `editmode.ts` (crop/rotate/flip canvas preview),
+  `bgmode.ts` (background-removal checkerboard), `shared.ts`
+  (stage sizing, toolbar builders, `bakeAndPatch`), `types.ts`
+  (`ImgEditorCtx`, `ImgModeCtx`);
   `export.ts` html -> markdown/plaintext. Route `#/e/<id>` mounts
   them via `App.applyRoute`; Esc/back exits, document edits live-commit
   inside one store group, sketch/image saves land as one content patch.
@@ -117,6 +122,8 @@ calls; fully offline.
   `cropImage`, `removeBackground` (edge flood-fill cutout,
   client-side), `loadBitmap`, `canvasBlob`.
 - `src/ui/`:
+  - `toolbar.ts` shared `mkToolbarBtn(bar, icon, label, onClick)` for
+    the draw pad and image editor toolbars.
   - `rail.ts` contextual left rail: 'create' / 'tools' / 'edit' modes,
     driven by `TOOL_DEFS` + `SINGLE_TOOLS`/`EDIT_TOOLS` + `toolsFor`;
     Trash pinned bottom (deletes the card while editing, drag target)
@@ -300,7 +307,13 @@ calls; fully offline.
   `prefs.agent` or by the settings toggle; `?agent=` carries the
   pairing token and `?port=` a non-default bridge port, both
   confirm-first): `api.ts`
-  `createAgentApi(app)` over a structural `AgentHost` interface;
+  `createAgentApi(app)` plans and dispatches commands through per-domain
+  handler modules (`cmdread.ts` boards/state/labels/search/elements/get,
+  `cmdmutate.ts` create/patch/remove/connect/trash/restore,
+  `cmdview.ts` select/view/present/prefs,
+  `cmdio.ts` snapshot/upload/export/import/unfurl,
+  `cmdworkspace.ts` templates/snapshots, `cmdctx.ts` the shared
+  `CmdCtx` context, `host.ts` the structural `AgentHost` interface);
   commands plan-validate first, then run inside one store group
   (abort = endGroup + undo + future cleared; nested batches join the
   outer group). `MUTATING` gates the presenting lock, `URL_SAFE` the

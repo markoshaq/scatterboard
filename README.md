@@ -293,7 +293,7 @@ bridge package is published by hand after the tag:
 ## Architecture
 
 Vanilla TypeScript + Vite, zero runtime dependencies; the production JS
-ships in lazy chunks with the largest at ~102 KB gzipped against a
+ships in lazy chunks with the largest at ~125 KB gzipped against a
 150 KB budget. Two render layers:
 Canvas2D draws the dot grid, connectors, marquee, and selection chrome;
 plain DOM renders cards and editing so text stays crisp at any zoom.
