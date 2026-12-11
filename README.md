@@ -12,6 +12,10 @@ or
 <a href="https://www.npmjs.com/package/scatterboard-mcp">check out scatterboard-mcp</a>!
 </p>
 
+<p align="center">
+<img src="docs/demo.gif" alt="Scatterboard demo: zooming out from notes to the full board, diving into a nested board, and selecting a card" width="760">
+</p>
+
 ## What it does
 
 - Paste tasks and they become to-do cards; drop a CSV and it
@@ -33,14 +37,6 @@ or
 - Backups you control: named snapshots, a daily automatic
   one, per-board restore, and an optional folder mirror for
   cross-device sync
-
-<p align="center">
-<img src="docs/screenshot.png" alt="Scatterboard: cards, columns, and drawings on the dot grid" width="85%">
-</p>
-
-<p align="center">
-<img src="docs/demo.gif" alt="Scatterboard demo: zooming out from notes to the full board, diving into a nested board, and selecting a card" width="720">
-</p>
 
 ## Quick start
 
