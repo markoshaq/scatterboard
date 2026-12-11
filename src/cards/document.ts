@@ -3,6 +3,7 @@ import type { Element } from "../state/schema";
 import { documentDoc, wordCount } from "../state/schema";
 import { t, wordsText } from "../strings";
 import { ICONS } from "../ui/icons";
+import { renderedText } from "../ui/richtext";
 import { cardBg } from "../ui/theme";
 import type { CardCtx } from "./factory";
 import type { CardView } from "./note";
@@ -86,12 +87,12 @@ export class DocumentCard implements CardView {
 		this.titleEl.addEventListener("input", () => {
 			const c = docContent();
 			if (!c) return;
-			this.dispatch({ ...c, title: this.titleEl.innerText.replace(/\n/g, "") });
+			this.dispatch({ ...c, title: renderedText(this.titleEl).replace(/\n/g, "") });
 		});
 		this.capEl.addEventListener("input", () => {
 			const c = docContent();
 			if (!c) return;
-			this.dispatch({ ...c, caption: this.capEl.innerText.replace(/\n/g, "") });
+			this.dispatch({ ...c, caption: renderedText(this.capEl).replace(/\n/g, "") });
 		});
 		for (const f of [this.titleEl, this.capEl]) {
 			f.addEventListener("keydown", (e) => {

@@ -2,7 +2,7 @@ import { sel as getSel } from "../dom";
 import type { Element, RecurRule, TypeContent } from "../state/schema";
 import { noteText } from "../state/schema";
 import { t } from "../strings";
-import { ensureBlockChildren, isBlankSurface, richKeydown } from "../ui/richtext";
+import { ensureBlockChildren, isBlankSurface, renderedText, richKeydown } from "../ui/richtext";
 import { cardBg } from "../ui/theme";
 
 export interface PopupHandle {
@@ -154,7 +154,7 @@ export class NoteCard implements CardView {
 	}
 
 	private readText(): string {
-		return this.textEl.innerText.replace(/\n$/, "");
+		return renderedText(this.textEl).replace(/\n$/, "");
 	}
 
 	readHtml(): string {

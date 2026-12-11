@@ -20,6 +20,7 @@ import { t } from "../strings";
 import { AnnotationLayer } from "../ui/annotations";
 import { ChipsLayer } from "../ui/chips";
 import { CommentPins } from "../ui/pins";
+import { renderedText, setRenderedText } from "../ui/richtext";
 import { must } from "../util";
 
 // Overlay cull pads in board units: cards cull at 240 but affordances
@@ -120,7 +121,7 @@ export class Overlays {
 				// it here so the sync path never does a layout read.
 				pill.addEventListener("input", (e) => {
 					const p = e.currentTarget as HTMLElement;
-					p.dataset.text = p.innerText;
+					p.dataset.text = renderedText(p);
 				});
 				pill.addEventListener("keydown", (e) => {
 					e.stopPropagation();
@@ -158,7 +159,7 @@ export class Overlays {
 				const shown = c.label || "";
 				if (pill.dataset.shown !== shown) {
 					pill.dataset.shown = shown;
-					pill.innerText = shown;
+					setRenderedText(pill, shown);
 				}
 			}
 		}

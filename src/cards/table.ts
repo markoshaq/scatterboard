@@ -3,7 +3,7 @@ import { fmtCurrency, fmtDate, fmtNumber, localeTag } from "../locale";
 import type { CellType, Element, TableCell, TableDoc } from "../state/schema";
 import { tableDoc, UNSORTED } from "../state/schema";
 import { t } from "../strings";
-import { ensureBlockChildren, isBlankSurface, richKeydown } from "../ui/richtext";
+import { ensureBlockChildren, isBlankSurface, renderedText, richKeydown } from "../ui/richtext";
 import { cardBg } from "../ui/theme";
 import { must } from "../util";
 import type { CardCtx } from "./factory";
@@ -441,7 +441,7 @@ export class TableCard implements CardView, GripHost, FxHost {
 		const cell = c.cells[r]?.[col];
 		if (!cell) return;
 		if (isBlankSurface(cellEl)) cellEl.innerHTML = "";
-		const text = cellEl.innerText.replace(/\n$/, "");
+		const text = renderedText(cellEl).replace(/\n$/, "");
 		const html = cellEl.innerHTML;
 		if (cell.text === text && cell.html === html) return;
 		const cells = c.cells.map((row) => row.slice());
@@ -469,7 +469,7 @@ export class TableCard implements CardView, GripHost, FxHost {
 	private pushField(field: "title" | "caption") {
 		const c = this.content();
 		if (!c) return;
-		const text = (field === "title" ? this.titleEl : this.capEl).innerText.replace(/\n/g, "");
+		const text = renderedText(field === "title" ? this.titleEl : this.capEl).replace(/\n/g, "");
 		if (field === "title" && text !== c.title) this.dispatch({ ...c, title: text });
 		if (field === "caption" && text !== c.caption) this.dispatch({ ...c, caption: text });
 	}

@@ -4,6 +4,7 @@ import type { Element, TodoDoc, TodoItem } from "../state/schema";
 import { NOTE_MAX_W, todoDoc, uid } from "../state/schema";
 import { relDue, t } from "../strings";
 import { ICONS } from "../ui/icons";
+import { renderedText, setRenderedText } from "../ui/richtext";
 import { cardBg } from "../ui/theme";
 import { must } from "../util";
 import type { CardCtx } from "./factory";
@@ -116,13 +117,13 @@ export class TodoCard implements CardView {
 	}
 
 	private readItemText(el: HTMLElement): string {
-		return el.innerText.replace(/\n$/, "");
+		return renderedText(el).replace(/\n$/, "");
 	}
 
 	private pushTitle() {
 		const c = this.content();
 		if (!c) return;
-		const title = this.titleEl.innerText.replace(/\n/g, "");
+		const title = renderedText(this.titleEl).replace(/\n/g, "");
 		if (title !== c.title) this.dispatch({ ...c, title });
 	}
 
@@ -385,7 +386,7 @@ export class TodoCard implements CardView {
 			if (this.editing && r.text.contentEditable !== "true") r.text.contentEditable = "true";
 			if (!this.editing && r.text.contentEditable === "true") r.text.contentEditable = "false";
 			if (document.activeElement !== r.text && r.shown !== item.text) {
-				r.text.innerText = item.text;
+				setRenderedText(r.text, item.text);
 				r.shown = item.text;
 			}
 			const reacts = item.reactions ?? [];

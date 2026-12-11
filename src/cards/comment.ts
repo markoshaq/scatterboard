@@ -2,6 +2,7 @@ import { sel as getSel } from "../dom";
 import type { CommentItem, Element } from "../state/schema";
 import { commentDoc, uid } from "../state/schema";
 import { relTime, t } from "../strings";
+import { renderedText } from "../ui/richtext";
 import { cardBg } from "../ui/theme";
 import type { CardCtx } from "./factory";
 import type { CardView, PopupHandle } from "./note";
@@ -129,7 +130,7 @@ class CommentThread {
 				text.classList.remove("editing");
 				const cancelled = this.cancelItem === item.id;
 				this.cancelItem = null;
-				const next = text.innerText.replace(/\n$/, "");
+				const next = renderedText(text).replace(/\n$/, "");
 				// Blank comments are not allowed: an emptied edit reverts.
 				if (cancelled || !next.trim()) text.textContent = item.text;
 				else if (next !== item.text) this.events.onEdit(item.id, next);

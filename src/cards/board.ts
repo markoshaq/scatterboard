@@ -3,6 +3,7 @@ import type { Element, ID } from "../state/schema";
 import { boardCardCount, boardRefOf } from "../state/schema";
 import { cardsCount, t } from "../strings";
 import { mountBoardIcon } from "../ui/boardicons";
+import { renderedText } from "../ui/richtext";
 import { cardBg, defaultTile } from "../ui/theme";
 import type { CardCtx } from "./factory";
 import type { CardView } from "./note";
@@ -56,7 +57,7 @@ export class BoardCard implements CardView {
 	}
 
 	private readTitle(): string {
-		return this.titleEl.innerText.replace(/\n/g, "");
+		return renderedText(this.titleEl).replace(/\n/g, "");
 	}
 
 	private board() {

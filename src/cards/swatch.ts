@@ -3,6 +3,7 @@ import { copyTextToClipboard } from "../persist/blobs";
 import type { Element } from "../state/schema";
 import { swatchDoc } from "../state/schema";
 import { t } from "../strings";
+import { renderedText } from "../ui/richtext";
 import { must } from "../util";
 import type { CardCtx } from "./factory";
 import type { CardView } from "./note";
@@ -163,7 +164,7 @@ export class SwatchCard implements CardView {
 	}
 
 	private readCaption(): string {
-		return this.captionEl.innerText.replace(/\n/g, "");
+		return renderedText(this.captionEl).replace(/\n/g, "");
 	}
 
 	private openPicker() {

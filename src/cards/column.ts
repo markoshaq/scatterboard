@@ -5,6 +5,7 @@ import { sel } from "../dom";
 import type { Element, ID } from "../state/schema";
 import { columnMembers, columnTitle, DEFAULT_LINE_WEIGHT, lineDoc } from "../state/schema";
 import { memberCount, t } from "../strings";
+import { renderedText } from "../ui/richtext";
 import { canvasColors, cardBg } from "../ui/theme";
 import { must } from "../util";
 import type { CardCtx } from "./factory";
@@ -76,7 +77,7 @@ export class ColumnCard implements CardView {
 	}
 
 	private readTitle(): string {
-		return this.titleEl.innerText.replace(/\n/g, "");
+		return renderedText(this.titleEl).replace(/\n/g, "");
 	}
 
 	// Reorder-drag indicator: a bar seated as a flex child before the

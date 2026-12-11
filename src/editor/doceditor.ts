@@ -16,6 +16,7 @@ import {
 	indentList,
 	inListContext,
 	isBlankSurface,
+	renderedText,
 	richKeydown,
 	selectionInRoot,
 	selectionRange,
@@ -107,12 +108,12 @@ export function openDocumentEditor(_el: Element, ctx: DocEditorCtx): EditorHandl
 
 	const commit = () => {
 		const c = content();
-		const text = body.innerText.replace(/\n$/, "");
+		const text = renderedText(body).replace(/\n$/, "");
 		const html = body.innerHTML;
 		ctx.patch({ ...c, text, html });
 		words.textContent = wordsText(wordCount(text));
 	};
-	words.textContent = wordsText(wordCount(body.innerText.replace(/\n$/, "")));
+	words.textContent = wordsText(wordCount(renderedText(body).replace(/\n$/, "")));
 
 	body.addEventListener("input", () => {
 		if (isBlankSurface(body)) body.innerHTML = "";
@@ -132,7 +133,7 @@ export function openDocumentEditor(_el: Element, ctx: DocEditorCtx): EditorHandl
 	titleEl.contentEditable = "true";
 	titleEl.addEventListener("input", () => {
 		const c = content();
-		ctx.patch({ ...c, title: titleEl.innerText.replace(/\n/g, "") });
+		ctx.patch({ ...c, title: renderedText(titleEl).replace(/\n/g, "") });
 	});
 	titleEl.addEventListener("keydown", (e) => {
 		e.stopPropagation();

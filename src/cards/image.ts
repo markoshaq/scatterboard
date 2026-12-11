@@ -5,6 +5,7 @@ import type { Element, Stroke } from "../state/schema";
 import { imageDoc } from "../state/schema";
 import { t } from "../strings";
 import { ICONS } from "../ui/icons";
+import { renderedText } from "../ui/richtext";
 import { cardBg } from "../ui/theme";
 import type { CardCtx } from "./factory";
 import type { CardView } from "./note";
@@ -102,7 +103,7 @@ export class ImageCard implements CardView {
 			const el = this.ctx.doc.elements[this.id];
 			const c = el ? imageDoc(el) : null;
 			if (!c) return;
-			const caption = this.capEl.innerText.replace(/\n/g, "");
+			const caption = renderedText(this.capEl).replace(/\n/g, "");
 			if (caption !== c.caption) this.ctx.events.onContent(this.id, { image: { ...c, caption } });
 		});
 		this.capEl.addEventListener("keydown", (e) => {

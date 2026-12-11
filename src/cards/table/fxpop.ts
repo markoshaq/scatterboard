@@ -1,4 +1,5 @@
 import { sel as getSel } from "../../dom";
+import { renderedText } from "../../ui/richtext";
 import type { CardCtx } from "../factory";
 import { FORMULA_NAMES } from "../formula";
 import type { PopupHandle } from "../note";
@@ -48,7 +49,7 @@ export class TableFx {
 
 	private render(cellEl: HTMLElement) {
 		if (!this.fx) return;
-		const m = /^=([A-Za-z]*)/.exec(cellEl.innerText.replace(/\n$/, ""));
+		const m = /^=([A-Za-z]*)/.exec(renderedText(cellEl).replace(/\n$/, ""));
 		const filter = (m?.[1] ?? "").toUpperCase();
 		const names = FORMULA_NAMES.filter((n) => n.startsWith(filter));
 		if (!names.length) {

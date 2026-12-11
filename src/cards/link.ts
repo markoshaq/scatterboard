@@ -6,6 +6,7 @@ import type { Element, EmbedKind, TypeContent } from "../state/schema";
 import { embedDoc } from "../state/schema";
 import { t } from "../strings";
 import { ICONS } from "../ui/icons";
+import { renderedText } from "../ui/richtext";
 import { cardBg } from "../ui/theme";
 import { must } from "../util";
 import type { CardCtx } from "./factory";
@@ -172,8 +173,8 @@ export class LinkCard implements CardView {
 			if (!c) return;
 			const v =
 				field === "title"
-					? this.titleEl.innerText.replace(/\n/g, "")
-					: this.capEl.innerText.replace(/\n/g, "");
+					? renderedText(this.titleEl).replace(/\n/g, "")
+					: renderedText(this.capEl).replace(/\n/g, "");
 			this.dispatch(field === "title" ? { ...c, title: v } : { ...c, caption: v });
 		};
 		this.titleEl.addEventListener("input", () => onFieldInput("title"));

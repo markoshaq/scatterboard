@@ -2,7 +2,7 @@ import { sel as getSel } from "../dom";
 import type { Element } from "../state/schema";
 import { headingDoc } from "../state/schema";
 import { t } from "../strings";
-import { isBlankSurface, richKeydown } from "../ui/richtext";
+import { isBlankSurface, renderedText, richKeydown } from "../ui/richtext";
 import type { CardEvents, CardView } from "./note";
 
 export class HeadingCard implements CardView {
@@ -57,7 +57,7 @@ export class HeadingCard implements CardView {
 	}
 
 	private readText(): string {
-		return this.textEl.innerText.replace(/\n/g, "");
+		return renderedText(this.textEl).replace(/\n/g, "");
 	}
 
 	readHtml(): string {

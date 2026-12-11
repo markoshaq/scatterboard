@@ -8,6 +8,21 @@ import { must } from "../util";
 
 export type BlockStyle = "h2" | "h3" | "p" | "small" | "code" | "callout" | "quote";
 
+// Rendered text, not textContent: block elements become \n and hidden
+// nodes drop out, which is what editors commit. innerText forces a
+// layout read, so hot paths cache the result instead of reading per
+// frame.
+export function renderedText(el: HTMLElement): string {
+	// biome-ignore lint/performance/useDomNodeTextContent: rendered text is the point
+	return el.innerText;
+}
+
+// Writing innerText turns \n into <br>; textContent would collapse them.
+export function setRenderedText(el: HTMLElement, text: string): void {
+	// biome-ignore lint/performance/useDomNodeTextContent: rendered text is the point
+	el.innerText = text;
+}
+
 export const TEXT_COLORS: (string | null)[] = [
 	null,
 	"#3d84e0",
@@ -79,7 +94,7 @@ const PLAIN_EMPTY = new Set(["P", "DIV", "BR"]);
 // True when the surface is blank text-wise AND holds only plain empty
 // blocks: a styled-but-empty block (h2, centered p, tx-check) survives.
 export function isBlankSurface(root: HTMLElement): boolean {
-	if (root.innerText.trim() !== "") return false;
+	if (renderedText(root).trim() !== "") return false;
 	for (const el of root.querySelectorAll<HTMLElement>("*")) {
 		if (!PLAIN_EMPTY.has(el.tagName)) return false;
 		if (el.className || el.getAttribute("style")) return false;
@@ -427,7 +442,7 @@ function mdAutoformat(root: HTMLElement): boolean {
 		const p = document.createElement("p");
 		p.appendChild(document.createElement("br"));
 		block.after(hr, p);
-		if (!block.innerText.trim()) block.remove();
+		if (!renderedText(block).trim()) block.remove();
 		const r = document.createRange();
 		r.setStart(p, 0);
 		r.collapse(true);

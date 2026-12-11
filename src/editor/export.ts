@@ -1,6 +1,8 @@
 // Document export: the editing surface DOM -> Markdown or plain text.
 // PDF and Word are deferred to the board-export session.
 
+import { renderedText } from "../ui/richtext";
+
 const SKIP = new Set(["SCRIPT", "STYLE"]);
 // Tags that are block-level when nested: inside a container each one
 // keeps its own line instead of merging with siblings.
@@ -136,7 +138,7 @@ export function htmlToMarkdown(root: HTMLElement, title = ""): string {
 
 export function plainTextOf(root: HTMLElement, title = ""): string {
 	const head = title.trim() ? `${title.trim()}\n\n` : "";
-	return head + root.innerText.replace(/\n$/, "");
+	return head + renderedText(root).replace(/\n$/, "");
 }
 
 // An html file saved with a .doc extension; Word and Pages open it.
