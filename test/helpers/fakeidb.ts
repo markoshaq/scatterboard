@@ -1,9 +1,17 @@
 // Minimal in-memory IndexedDB fake covering put/get/delete/getAllKeys/openCursor.
-export const idbDatabases = new Map<string, Map<string, Map<string, unknown>>>();
+// Fidelity notes vs real IDB: no request-level onsuccess (callers here wait
+// on tx.oncomplete), no error injection, deleteDatabase never blocks, and
+// transaction modes are not enforced. What it does enforce: open() versions
+// and onupgradeneeded ordering, and transactions on missing stores throw.
+interface FakeDb {
+	version: number;
+	stores: Map<string, Map<string, unknown>>;
+}
+export const idbDatabases = new Map<string, FakeDb>();
 
 export function makeFakeIdb() {
 	return {
-		open(dbName: string) {
+		open(dbName: string, version = 1) {
 			const req: Record<string, unknown> = {
 				result: null,
 				error: null,
@@ -12,23 +20,28 @@ export function makeFakeIdb() {
 				onerror: null as (() => void) | null,
 			};
 			queueMicrotask(() => {
-				let stores = idbDatabases.get(dbName);
-				const isNew = !stores;
-				if (!stores) {
-					stores = new Map();
-					idbDatabases.set(dbName, stores);
+				let entry = idbDatabases.get(dbName);
+				const isNew = !entry;
+				const upgrading = isNew || version > (entry?.version ?? 0);
+				if (upgrading) {
+					if (!entry) entry = { version, stores: new Map() };
+					entry.version = version;
+					idbDatabases.set(dbName, entry);
 				}
+				const stores = entry!.stores;
 				const db = {
 					objectStoreNames: {
-						contains: (s: string) => stores!.has(s),
+						contains: (s: string) => stores.has(s),
 					},
 					createObjectStore: (s: string) => {
-						if (!stores!.has(s)) stores!.set(s, new Map());
+						if (!stores.has(s)) stores.set(s, new Map());
 					},
 					close: () => {},
 					transaction: (storeName: string) => {
-						if (!stores!.has(storeName)) stores!.set(storeName, new Map());
-						const map = stores!.get(storeName)!;
+						// Real IDB throws NotFoundError here; auto-creating would
+						// hide a missing onupgradeneeded createObjectStore.
+						const map = stores.get(storeName);
+						if (!map) throw new Error(`NoSuchObjectStore: ${storeName}`);
 						const tx: Record<string, unknown> = {
 							oncomplete: null as (() => void) | null,
 							onerror: null as (() => void) | null,
@@ -88,7 +101,7 @@ export function makeFakeIdb() {
 					},
 				};
 				req.result = db;
-				if (isNew) (req.onupgradeneeded as (() => void) | null)?.();
+				if (upgrading) (req.onupgradeneeded as (() => void) | null)?.();
 				(req.onsuccess as (() => void) | null)?.();
 			});
 			return req;

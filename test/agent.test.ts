@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { type AgentHost, createAgentApi, parseCommand } from "../src/agent/api";
 import { parseCommandUrl, runCommandUrl } from "../src/agent/cmdurl";
 import { AgentError } from "../src/agent/validate";
+import type { App } from "../src/app";
+import { BoardExport } from "../src/app/export";
 import { Viewport } from "../src/canvas/viewport";
 import type { Action } from "../src/state/actions";
 import {
@@ -85,6 +87,8 @@ function harness() {
 			snapshotPng: async () => new Blob(["png"], { type: "image/png" }),
 			boardRaster: async () => null,
 			mediaZip: async () => null,
+			importBoardText: (text: string, hostId?: ID | null) =>
+				new BoardExport(host as unknown as App).importBoardText(text, hostId),
 		},
 		blobStore: {
 			put: async (id, blob) => {

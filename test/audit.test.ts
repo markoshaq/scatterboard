@@ -69,6 +69,7 @@ function harness() {
 			snapshotPng: async () => null,
 			boardRaster: async () => null,
 			mediaZip: async () => null,
+			importBoardText: () => null,
 		},
 		blobStore: { put: async () => {} },
 		presenting: false,

@@ -1,5 +1,5 @@
 import { autoTitled } from "../app/editing";
-import { exportBoard as exportBoardJson, importActions, parseBoardExport } from "../export/boardio";
+import { exportBoard as exportBoardJson } from "../export/boardio";
 import { boardItems, toMarkdown, toPlain, toWordHtml } from "../export/linear";
 import {
 	createFile,
@@ -7,10 +7,10 @@ import {
 	type Element,
 	embedDoc,
 	linkDoc,
-	survivingBoard,
 	tableDoc,
 	uid,
 } from "../state/schema";
+import { must } from "../util";
 import { mergeContent } from "./build";
 import type { CmdCtx } from "./cmdctx";
 import {
@@ -34,7 +34,7 @@ const EXPORT_FORMATS = new Set(["png", "pdf", "md", "txt", "doc", "json", "zip",
 function b64ToBlob(s: string, mime?: string): Blob {
 	const m = /^data:([^;,]*);base64,(.*)$/s.exec(s);
 	const type = m?.[1] || mime || "application/octet-stream";
-	const b64 = (m ? m[2]! : s).replace(/\s/g, "");
+	const b64 = (m ? must(m[2]) : s).replace(/\s/g, "");
 	if (!b64 || !/^[A-Za-z0-9+/]*={0,2}$/.test(b64))
 		fail("bad_field", "data must be base64 or a base64 data URL");
 	const bin = atob(b64);
@@ -218,7 +218,7 @@ export function exportBoard({ app, doc, requireBoard }: CmdCtx, params: unknown)
 	};
 }
 
-export function importBoard({ app, doc, dispatch, guard }: CmdCtx, params: unknown) {
+export function importBoard({ app, doc, guard }: CmdCtx, params: unknown) {
 	guard();
 	const o = vObj(params, "params");
 	checkKeys(o, new Set(["data", "boardId"]));
@@ -226,13 +226,9 @@ export function importBoard({ app, doc, dispatch, guard }: CmdCtx, params: unkno
 	const hostId = o.boardId === undefined ? null : vBoardId(doc(), o.boardId);
 	return async () => {
 		guard();
-		const parsed = parseBoardExport(data);
-		const host = hostId ?? survivingBoard(doc(), undefined, app.boardId);
-		const res = parsed && host ? importActions(doc(), parsed, host) : null;
-		if (!res) fail("bad_payload", "data is not a board export, or no host board exists");
-		dispatch({ type: "batch", actions: res.actions });
-		app.routing.openBoard(res.boardId);
-		return { boardId: res.boardId };
+		const boardId = app.exporter.importBoardText(data, hostId);
+		if (!boardId) fail("bad_payload", "data is not a board export, or no host board exists");
+		return { boardId };
 	};
 }
 

@@ -28,6 +28,7 @@ export interface AgentHost {
 		snapshotPng(boardId?: ID, region?: Rect, scale?: number): Promise<Blob | null>;
 		boardRaster(scale: number, region?: Rect): Promise<HTMLCanvasElement | null>;
 		mediaZip(boardId: ID): Promise<Blob | null>;
+		importBoardText(text: string, hostId?: ID | null): ID | null;
 	};
 	blobStore: { put(id: ID, blob: Blob): Promise<void> };
 	presenting: boolean;

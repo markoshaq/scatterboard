@@ -22,6 +22,7 @@ import {
 import { t } from "../strings";
 import { ChipsLayer } from "../ui/chips";
 import { busy, toast } from "../ui/toast";
+import { must } from "../util";
 
 // Card events for the offscreen CardsLayer used by board raster export:
 // real handlers all reach back into the live layer/app, so exports use
@@ -79,7 +80,7 @@ export class BoardExport {
 		const ids = new Set<ID>([rootId]);
 		const queue = [rootId];
 		while (queue.length) {
-			const bid = queue.shift()!;
+			const bid = must(queue.shift());
 			for (const b of Object.values(this.a.doc.boards)) {
 				if (b.parentId === bid && !ids.has(b.id)) {
 					ids.add(b.id);
@@ -425,18 +426,8 @@ export class BoardExport {
 			void (async () => {
 				const done = busy(t("exImportBusy"));
 				try {
-					const data = parseBoardExport(await file.text());
-					// Imported boards attach under Home; shared surviving-board
-					// policy falls back to the doc root or the current board.
-					const host = survivingBoard(this.a.doc, undefined, this.a.boardId);
-					const res = data && host ? importActions(this.a.doc, data, host) : null;
-					if (!res) {
-						toast(t("exImportFail"), "err");
-						return;
-					}
-					this.a.store.dispatch({ type: "batch", actions: res.actions });
-					this.a.routing.openBoard(res.boardId);
-					toast(t("exImportDone"), "ok");
+					const boardId = this.importBoardText(await file.text());
+					toast(boardId ? t("exImportDone") : t("exImportFail"), boardId ? "ok" : "err");
 				} catch {
 					toast(t("exImportFail"), "err");
 				} finally {
@@ -445,5 +436,21 @@ export class BoardExport {
 			})();
 		});
 		input.click();
+	}
+
+	// Parse a board export, re-id it under the surviving host board,
+	// dispatch as one undoable batch and open the imported root. Shared
+	// by the file picker above and the agent import command. Returns
+	// the new root board id, or null when the payload can't be placed.
+	importBoardText(text: string, hostId?: ID | null): ID | null {
+		const data = parseBoardExport(text);
+		// Imported boards attach under Home; shared surviving-board
+		// policy falls back to the doc root or the current board.
+		const host = hostId ?? survivingBoard(this.a.doc, undefined, this.a.boardId);
+		const res = data && host ? importActions(this.a.doc, data, host) : null;
+		if (!res) return null;
+		this.a.store.dispatch({ type: "batch", actions: res.actions });
+		this.a.routing.openBoard(res.boardId);
+		return res.boardId;
 	}
 }

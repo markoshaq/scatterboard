@@ -35,9 +35,7 @@ import { Store } from "../src/state/store";
 
 // Key-parity: every en string must exist in every locale table.
 const enSrc = fs.readFileSync("src/strings.ts", "utf8");
-const enKeys = [...enSrc.slice(0, enSrc.indexOf("\n};")).matchAll(/^ {2}(\w+):/gm)].map(
-	(m) => m[1]!,
-);
+const enKeys = [...enSrc.slice(0, enSrc.indexOf("\n};")).matchAll(/^\t(\w+):/gm)].map((m) => m[1]!);
 describe("i18n parity", () => {
 	for (const [lang, table] of Object.entries({ de, es, fr, pt })) {
 		it(`${lang} covers every en key`, () => {
@@ -473,6 +471,7 @@ function agentHost(d: Doc, boardId: ID): AgentHost {
 			snapshotPng: async () => null,
 			boardRaster: async () => null,
 			mediaZip: async () => null,
+			importBoardText: () => null,
 		},
 		blobStore: { put: async () => {} },
 		presenting: false,
