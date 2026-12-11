@@ -4,7 +4,8 @@ Localhost bridge + MCP stdio server for [Scatterboard](https://markoshaq.github.
 
 The bridge listens on `ws://127.0.0.1:7341`; a paired Scatterboard tab
 dials out to it, and the `sb_*` MCP tools relay commands into the live
-app (boards, cards, connectors, viewport, undo, PNG snapshots).
+app (boards, cards, connectors, viewport, undo, PNG snapshots,
+templates, prefs, import/export, ...).
 
 ## Install
 
@@ -41,7 +42,8 @@ Or with Devin CLI: `devin mcp add -s user scatterboard -- npx -y scatterboard-mc
 
 Call `sb_status` for the pairing URL, or `sb_open` to launch the app in
 your browser. The app asks you to confirm in a centered dialog; click Connect.
-Once a tab is paired it reconnects automatically. The
+Once a tab is paired it reconnects automatically; the topbar robot icon
+shows bridge status and can disconnect or reconnect it. The
 pairing token is one-time use (it rotates after a successful pairing);
 app and agent sockets authenticate with separate keys. `sb_status`
 also reports `agentKey`, the credential direct WebSocket clients need

@@ -3,8 +3,8 @@
 Local-first infinite-canvas planning board in the visual-board
 tradition, with original code, copy, art, and name. MIT.
 Vanilla TypeScript + Vite. No frameworks, no UI libraries. The app
-works fully offline; the only network calls are opt-out link/embed
-preview fetches through a CORS proxy (see `src/ui/unfurl.ts`).
+works fully offline; the only network calls are link/embed preview
+fetches through a CORS proxy (see `src/ui/unfurl.ts`).
 
 ## Commands
 
@@ -16,8 +16,9 @@ preview fetches through a CORS proxy (see `src/ui/unfurl.ts`).
 - `npm run agent:setup`: install the scatterboard MCP bridge for repo
   development. Run this when asked to "install the scatterboard/agent
   MCP". It installs `bridge/` deps and writes `mcpServers.scatterboard`
-  (node + absolute agent.mjs path) to the Devin user config, Windsurf
-  `mcp_config.json` and `.devin/config.local.json`. IDE-embedded
+  (node + absolute agent.mjs path) to the Devin user config, the
+  Windsurf/Cursor/Gemini/Claude configs when those apps are installed,
+  and `.devin/config.local.json` in the project. IDE-embedded
   sessions only read the user config for MCP servers (project
   `mcpServers` is ignored), so registering there is required; the
   entry is picked up live, no restart. Then `sb_status` returns the
@@ -162,7 +163,6 @@ preview fetches through a CORS proxy (see `src/ui/unfurl.ts`).
     history/privacy + encryption) + `openAboutPopup` (Help > About);
     `theme.ts` light/dark/system + `canvasColors()`/`cardBg()`/
     `setUiScale`; `toast.ts` `hint()`/`choice()`/`dismissEl` fade-outs;
-    `locale.ts` number/currency/date prefs for table cells;
     `capture.ts` quick-capture popup.
   - `chips.ts` label/reaction chips + `pins.ts` comment pins, both
     seated into `.cards` after their card to honor el.z;
@@ -170,8 +170,9 @@ preview fetches through a CORS proxy (see `src/ui/unfurl.ts`).
     chip/due chip/Export + View + Help menus ('...' overflow <=720px,
     zoombar hides there); `icons/index.ts` exports `ICONS`/`typeIcon`
     over `icons/*.svg` `?raw` imports (same for `boardicons/`); `util.ts`
-    `dragGhost`/`mobileShell`; `encryptpop.ts` passphrase prompt;
-    `lockscreen.ts` `waitForUnlock` boot gate.
+    `dragGhost`/`mobileShell`; `install.ts` PWA install-prompt
+    capture; `tip.ts` shared hover tooltip; `encryptpop.ts`
+    passphrase prompt; `lockscreen.ts` `waitForUnlock` boot gate.
   - `shortcuts.ts` global keydown map (modal surfaces own their
     keys): card roots are tabindex -1 role=group, an arrow key with
     no selection runs `app.selection.stepCard(0)`, Tab/Shift+Tab
@@ -210,13 +211,14 @@ preview fetches through a CORS proxy (see `src/ui/unfurl.ts`).
   codec, localStorage first-boot migration + fallback), `blobs.ts`
   IndexedDB blob store {blobRef -> Blob} + objectURL cache + orphan
   purge (`blobRefsInDoc` covers elements, trash, board icons,
-  template elements), `kv.ts` IndexedDB kv for non-doc data,
+  template elements), `rekeyBlobs` on passphrase change, `kv.ts`
+  IndexedDB kv for non-doc data,
   `syncdir.ts` File System Access mirror of workspace.json + media/
   (Chrome-family only), `snapshots.ts` named workspace snapshots
   outside the doc (`snap:` kv keys, capped, automatic ones prune
-  first), `crypto.ts` passphrase box (PBKDF2 -> AES-GCM `CryptoBox`,
-  `rekeyBlobs`/`rekeySnapshots` on passphrase change) and
-  `envelope.ts` sealed adapter reads/writes (`locked()` +
+  first, `rekeySnapshots` on passphrase change), `crypto.ts`
+  passphrase box (PBKDF2 -> AES-GCM `CryptoBox`) and `envelope.ts`
+  sealed adapter reads/writes (`locked()` +
   `LockedError` gate boot until `waitForUnlock`), `tabs.ts`
   BroadcastChannel tab-sync so a second tab pulls the newer
   workspace. Storage ids are `scatterboard:*` (`planboard:*` literals
@@ -260,7 +262,7 @@ preview fetches through a CORS proxy (see `src/ui/unfurl.ts`).
   coveredByCard), `persistence.ts` (`Saver`: save queue, debounce,
   save chip, tab-sync, flush, external writes, reset-all),
   `present.ts` (present mode, lockedView, dims, View menu,
-  presentStep), `prefs.ts` (`Preferences`: applyPrefs, theme/scale,
+  `step`), `prefs.ts` (`Preferences`: applyPrefs, theme/scale,
   Settings/Help/Agent popups, encryption, snapshots, welcomeHint),
   `ingest.ts` (file/drop ingest, columnAt, image replace +
   crop-to-grid, pasteExternal + link repoint), `clipboard.ts`
@@ -287,7 +289,7 @@ preview fetches through a CORS proxy (see `src/ui/unfurl.ts`).
   title files a note into Unsorted via `app.creation.fileCaptured`),
   `?capture=1` and `?newboard=1` (manifest shortcuts). index.html
   paints a `#boot-load` dot pulse until App mounts, carries a meta
-  CSP (self + inline boot script, wasm-eval + worker for sqlite,
+  CSP (self + inline boot script, wasm-unsafe-eval + worker for sqlite,
   https iframes for embeds, blob: card images, allorigins +
   localhost ws connects), and `styles/print.css` hides chrome for
   window.print (App fits the board on `beforeprint`, restores on
@@ -339,7 +341,8 @@ preview fetches through a CORS proxy (see `src/ui/unfurl.ts`).
   guard every mutation entry point checks.
 - `src/strings.ts`: all user-facing copy (i18n table) + date helpers;
   `bootLang()` reads the saved pref, else the browser language list,
-  before module-level label tables are captured.
+  before module-level label tables are captured. `src/locale.ts`:
+  number/currency/date prefs for table cells.
 
 ## Conventions
 
@@ -410,7 +413,7 @@ preview fetches through a CORS proxy (see `src/ui/unfurl.ts`).
   comparable visual-board tools; never copy a third party's assets or
   text.
 - Compact idiomatic TS; no comments unless the code is non-obvious.
-- Budget: under 150KB JS gzip per chunk (currently ~129KB for the
+- Budget: under 150KB JS gzip per chunk (currently ~131KB for the
   app chunk). `npm run sizecheck` gates it after `vite build`;
   editors, export writers, seed and non-en locales are lazy chunks.
 - Dark mode: CSS vars on `body` flipped by `body.dark`; canvas colors

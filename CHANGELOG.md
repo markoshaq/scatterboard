@@ -2,6 +2,8 @@
 
 Notable changes per release, newest first. Sections: Added, Changed, Fixed, Removed.
 
+## [Unreleased]
+
 ## [0.3.3] - 2026-12-11
 
 A shared color picker, export background and resolution options,
@@ -36,8 +38,6 @@ plus fixes for text marks and stray comment pins.
   actually show.
 - SVG images render in image cards, board icons and the image editor
   instead of falling back to a placeholder.
-
-## [Unreleased]
 
 ## [0.3.2] - 2026-12-10
 
@@ -80,7 +80,7 @@ keyboard pass on popups and comment pins.
 - Lines saved before line weights existed hit-test as medium, the
   same width they render.
 
-## [0.3.0] - 2026-11-06
+## [0.3.0] - 2026-11-08
 
 Workspace encryption, repeating and reminded due dates, table CSV,
 elbow lines, and browsable snapshots.
@@ -291,7 +291,7 @@ pairing prompt.
 - Side panels had no left border, and popup headings sat left of their
   rows.
 
-## [0.2.0] - 2026-11-03
+## [0.2.0] - 2026-11-04
 
 AI tools can drive a live board through an optional local agent, plus
 a reworked welcome board and assorted fixes.
