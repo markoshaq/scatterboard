@@ -265,14 +265,7 @@ export class App {
 			onUndo,
 			onRedo,
 			onTrash: () => this.onRailTrash(),
-			onBoardColor: (hex) => {
-				if (this.boardId && !this.lockedView()) {
-					const bid = this.boardId;
-					this.tools.colorBurst(() =>
-						this.store.dispatch({ type: "board.patch", id: bid, patch: { color: hex } }),
-					);
-				}
-			},
+			onBoardColorMenu: (anchor) => this.tools.openBoardColorPicker(anchor),
 		});
 		this.minimap = new Minimap(this);
 		vpEl.appendChild(this.minimap.node);

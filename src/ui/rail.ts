@@ -60,7 +60,7 @@ interface RailEvents {
 	onDropHint: (ev: PointerEvent | null, type: ElementType) => void;
 	onTool: (id: ToolId, anchor: HTMLElement) => void;
 	onTrash: () => void;
-	onBoardColor: (hex: string) => void;
+	onBoardColorMenu: (anchor: HTMLElement) => void;
 	onAddImage: () => void;
 	onUpload: () => void;
 	onDraw: () => void;
@@ -308,16 +308,27 @@ export function toolMenuItems(sel: Element[]): { id: ToolId; label: string; icon
 		.map((id) => ({ id, label: TOOL_DEFS[id].label, icon: TOOL_DEFS[id].icon }));
 }
 
+// Same view for the edit rail: the tools an open edit session shows,
+// for the right-click-inside-text menu.
+export function editToolItems(type: ElementType): { id: ToolId; label: string; icon: string }[] {
+	return (EDIT_TOOLS[type] ?? []).map((id) => ({
+		id,
+		label: TOOL_DEFS[id].label,
+		icon: TOOL_DEFS[id].icon,
+	}));
+}
+
 const DEFAULT_WELL = "#ebedee";
 
 export class Rail {
 	private itemsEl: HTMLElement;
-	private well: HTMLInputElement;
+	private well: HTMLButtonElement;
 	private wellWrap: HTMLElement;
 	private events: RailEvents;
 	private signature = "";
 	private toolBtns = new Map<ToolId, HTMLButtonElement>();
 	private disabled = new Set<ToolId>();
+	private active = new Set<ToolId>();
 	private palette: { order?: string[] | undefined; hidden?: string[] | undefined; sig: string } = {
 		sig: "",
 	};
@@ -353,15 +364,14 @@ export class Rail {
 		trash.addEventListener("click", () => this.events.onTrash());
 		this.trash = trash;
 		this.rootEl = root;
-		this.well = document.createElement("input");
-		this.well.name = "board-color";
-		this.well.type = "color";
+		this.well = document.createElement("button");
+		this.well.type = "button";
 		this.well.className = "rail-well";
 		this.well.title = t("boardColor");
 		this.well.setAttribute("aria-label", t("boardColor"));
-		this.well.value = DEFAULT_WELL;
-		this.well.addEventListener("input", () => this.events.onBoardColor(this.well.value));
-		// Label the well: a bare colour input reads as decoration, not as
+		this.well.style.background = DEFAULT_WELL;
+		this.well.addEventListener("click", () => this.events.onBoardColorMenu(this.well));
+		// Label the well: a bare colour chip reads as decoration, not as
 		// the accent-colour picker for new cards.
 		const wellWrap = document.createElement("div");
 		wellWrap.className = "rail-wellwrap";
@@ -467,6 +477,7 @@ export class Rail {
 			for (const id of toolsFor(sel)) this.itemsEl.appendChild(this.toolButton(id));
 		}
 		this.applyDisabled();
+		this.applyActive();
 		this.updateFade();
 		// Swap-in stagger when the rail switches modes (create/tools/edit);
 		// reduced motion flattens it via the global rule.
@@ -514,8 +525,23 @@ export class Rail {
 		for (const [id, btn] of this.toolBtns) btn.disabled = this.disabled.has(id);
 	}
 
+	// Toggle state for stateful edit tools (bold on bold text etc.).
+	// Re-applied on every selectionchange while editing, like setDisabled.
+	setActive(ids: Iterable<ToolId>) {
+		this.active = new Set(ids);
+		this.applyActive();
+	}
+
+	private applyActive() {
+		for (const [id, btn] of this.toolBtns) {
+			const on = this.active.has(id);
+			btn.classList.toggle("rail-on", on);
+			btn.setAttribute("aria-pressed", String(on));
+		}
+	}
+
 	setBoardColor(color: string | undefined) {
-		this.well.value = color ?? DEFAULT_WELL;
+		this.well.style.background = color ?? DEFAULT_WELL;
 	}
 
 	// pop is set for sheet-rendered items: a tap-spawn or the start of a

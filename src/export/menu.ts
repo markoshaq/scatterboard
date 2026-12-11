@@ -7,6 +7,10 @@ interface ExportMenuApi {
 	hasMedia(): boolean;
 	scope(): boolean;
 	onScope(subs: boolean): void;
+	backdrop(): "dots" | "plain" | "none";
+	onBackdrop(b: "dots" | "plain" | "none"): void;
+	scale(): number;
+	onScale(scale: number): void;
 	onPng(): void;
 	onPdf(): void;
 	onDoc(kind: "doc" | "md" | "txt"): void;
@@ -83,5 +87,46 @@ export function openExportMenu(anchor: HTMLElement, api: ExportMenuApi): ToolPop
 	sel.addEventListener("change", () => api.onScope(sel.value === "true"));
 	scope.append(scopeLab, selectWrap(sel, t("exScope")));
 	node.appendChild(scope);
+
+	// Backdrop selector: image exports only, but kept beside scope so
+	// both settings read as one "how should this look" row.
+	const bg = document.createElement("div");
+	bg.className = "ex-scope";
+	const bgLab = document.createElement("span");
+	bgLab.className = "ex-scope-label";
+	bgLab.textContent = t("exBackdrop");
+	const bgSel = document.createElement("select");
+	for (const [v, label] of [
+		["dots", t("exBgDots")],
+		["plain", t("exBgPlain")],
+		["none", t("exBgNone")],
+	] as ["dots" | "plain" | "none", string][]) {
+		const o = document.createElement("option");
+		o.value = v;
+		o.textContent = label;
+		bgSel.appendChild(o);
+	}
+	bgSel.value = api.backdrop();
+	bgSel.addEventListener("change", () => api.onBackdrop(bgSel.value as "dots" | "plain" | "none"));
+	bg.append(bgLab, selectWrap(bgSel, t("exBackdrop")));
+	node.appendChild(bg);
+
+	// Resolution selector: image exports rasterize at scale x board px.
+	const res = document.createElement("div");
+	res.className = "ex-scope";
+	const resLab = document.createElement("span");
+	resLab.className = "ex-scope-label";
+	resLab.textContent = t("exScale");
+	const resSel = document.createElement("select");
+	for (const s of [1, 2, 3, 4]) {
+		const o = document.createElement("option");
+		o.value = String(s);
+		o.textContent = `${s}x`;
+		resSel.appendChild(o);
+	}
+	resSel.value = String(api.scale());
+	resSel.addEventListener("change", () => api.onScale(Number(resSel.value)));
+	res.append(resLab, selectWrap(resSel, t("exScale")));
+	node.appendChild(res);
 	return pop;
 }

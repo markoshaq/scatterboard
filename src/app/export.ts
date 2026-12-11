@@ -5,7 +5,7 @@ import { CardsLayer } from "../cards/layer";
 import type { CardEvents } from "../cards/note";
 import { downloadTextFile } from "../draw/strokes";
 import { exportBoard, importActions, parseBoardExport } from "../export/boardio";
-import type { FallbackCard, ShotSpec } from "../export/boardpng";
+import type { FallbackCard, ShotBackdrop, ShotSpec } from "../export/boardpng";
 import { dedupFileName, downloadBlob, slugFileName } from "../export/download";
 import { boardItems, toMarkdown, toPlain, toWordHtml } from "../export/linear";
 import { openExportMenu } from "../export/menu";
@@ -42,6 +42,9 @@ export class BoardExport {
 	constructor(private a: App) {}
 
 	exportSubs = false;
+	// Export-menu overrides; null backdrop follows the board's grid pref.
+	exportBackdrop: ShotBackdrop | null = null;
+	exportScale = 2;
 
 	// --- export ---
 
@@ -52,6 +55,14 @@ export class BoardExport {
 			scope: () => this.exportSubs,
 			onScope: (subs) => {
 				this.exportSubs = subs;
+			},
+			backdrop: () => this.exportBackdrop ?? ((this.a.board()?.grid ?? true) ? "dots" : "plain"),
+			onBackdrop: (b) => {
+				this.exportBackdrop = b;
+			},
+			scale: () => this.exportScale,
+			onScale: (s) => {
+				this.exportScale = s;
 			},
 			onPng: () => void this.exportPng(),
 			onPdf: () => void this.exportPdf(),
@@ -100,6 +111,7 @@ export class BoardExport {
 		scale: number,
 		region?: Rect,
 		only?: Set<ID>,
+		backdrop?: ShotBackdrop,
 	): Promise<HTMLCanvasElement | null> {
 		const boardId = this.a.boardId;
 		if (!boardId) return null;
@@ -218,7 +230,7 @@ export class BoardExport {
 
 		const spec: ShotSpec = {
 			bounds,
-			grid: this.a.board()?.grid ?? true,
+			backdrop: backdrop ?? ((this.a.board()?.grid ?? true) ? "dots" : "plain"),
 			lines,
 			dom,
 			cards: this.a.layer
@@ -252,12 +264,17 @@ export class BoardExport {
 
 	// Shared raster path for the Export menu and the agent snapshot
 	// command: opens the board first when the caller targets another one.
-	async snapshotPng(boardId?: ID, region?: Rect, scale = 2): Promise<Blob | null> {
+	async snapshotPng(
+		boardId?: ID,
+		region?: Rect,
+		scale = 2,
+		backdrop?: ShotBackdrop,
+	): Promise<Blob | null> {
 		if (boardId && boardId !== this.a.boardId) this.a.routing.openBoard(boardId);
 		// openBoard no-ops on a missing id: without this check the raster
 		// would silently shoot the board already open.
 		if (boardId && this.a.boardId !== boardId) return null;
-		const cv = await this.boardRaster(scale, region);
+		const cv = await this.boardRaster(scale, region, undefined, backdrop);
 		if (!cv) return null;
 		const { toBlob } = await import("../export/boardpng");
 		return toBlob(cv, "image/png");
@@ -290,7 +307,12 @@ export class BoardExport {
 	async exportPng() {
 		const done = busy(t("exBusy"));
 		try {
-			const blob = await this.snapshotPng();
+			const blob = await this.snapshotPng(
+				undefined,
+				undefined,
+				this.exportScale,
+				this.exportBackdrop ?? undefined,
+			);
 			if (!blob) {
 				toast(t("exFail"), "err");
 				return;
@@ -306,8 +328,10 @@ export class BoardExport {
 	async exportPdf() {
 		const done = busy(t("exBusy"));
 		try {
-			const scale = 2;
-			const cv = await this.boardRaster(scale);
+			// JPEG has no alpha: a transparent backdrop degrades to plain.
+			const backdrop =
+				this.exportBackdrop === "none" ? "plain" : (this.exportBackdrop ?? undefined);
+			const cv = await this.boardRaster(this.exportScale, undefined, undefined, backdrop);
 			const { toBlob } = await import("../export/boardpng");
 			const blob = cv && (await toBlob(cv, "image/jpeg", 0.95));
 			if (!cv || !blob) {
@@ -321,8 +345,8 @@ export class BoardExport {
 				jpeg,
 				cv.width,
 				cv.height,
-				(cv.width / scale) * 0.75,
-				(cv.height / scale) * 0.75,
+				(cv.width / this.exportScale) * 0.75,
+				(cv.height / this.exportScale) * 0.75,
 			);
 			downloadBlob(`${this.exportFileBase()}.pdf`, pdf);
 			toast(t("exDone"), "ok");

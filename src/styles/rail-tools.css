@@ -96,6 +96,12 @@ body.over-trash .viewport * {
 	cursor: pointer;
 }
 
+/* Toggle state for stateful edit tools (bold on bold text etc.). */
+.rail-tool[aria-pressed="true"] {
+	background: var(--accent-soft2);
+	color: var(--accent);
+}
+
 .unsorted-chip {
 	margin-left: auto;
 	display: inline-flex;

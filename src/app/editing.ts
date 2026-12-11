@@ -17,8 +17,8 @@ import {
 	uid,
 } from "../state/schema";
 import { t } from "../strings";
-import { editRailType } from "../ui/rail";
-import { applyLink, selectionInRoot, selectionRange } from "../ui/richtext";
+import { editRailType, type ToolId } from "../ui/rail";
+import { applyLink, marksAt, selectionInRoot, selectionRange } from "../ui/richtext";
 import { sanitizeHtml, scrubContent } from "../ui/sanitize";
 import { choice } from "../ui/toast";
 import { openLinkPopup } from "../ui/toolpopups";
@@ -45,16 +45,32 @@ export class Editing {
 		return this.a.layer.view(this.a.editingId)?.editSurface?.() ?? null;
 	}
 
-	// Link/Comment in the note + heading edit rail need live text selection.
+	// Link/Comment in the note + heading edit rail need live text selection;
+	// the mark tools mirror the caret's active state onto the rail.
 	refreshEditGate() {
 		const el = this.editingEl();
 		if (!el || (el.type !== "note" && el.type !== "heading")) {
 			this.a.rail.setDisabled([]);
+			this.a.rail.setActive([]);
 			return;
 		}
 		const surface = this.editSurface();
 		const hasSel = !!surface && selectionInRoot(surface);
 		this.a.rail.setDisabled(hasSel ? [] : ["tx-link", "comment"]);
+		const marks = surface ? marksAt(surface) : null;
+		const active = new Set<ToolId>();
+		if (marks) {
+			if (marks.bold) active.add("tx-bold");
+			if (marks.italic) active.add("tx-italic");
+			if (marks.underline) active.add("tx-underline");
+			if (marks.strike) active.add("tx-strike");
+			if (marks.code) active.add("tx-code");
+			if (marks.bullet) active.add("tx-bullet");
+			if (marks.numbered) active.add("tx-numbered");
+			if (marks.center) active.add("tx-center");
+			if (marks.link) active.add("tx-link");
+		}
+		this.a.rail.setActive(active);
 	}
 
 	openLinkPopupFor(id: ID) {

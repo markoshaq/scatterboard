@@ -6,7 +6,7 @@ import { closeToolPopup, haspopup, openToolPopup, type ToolPopup } from "./popup
 import { type BlockStyle, HIGHLIGHTS, TEXT_COLORS } from "./richtext";
 import { kbd } from "./shortcutpanel";
 
-const CARD_COLORS = [
+export const CARD_COLORS = [
 	"#fdebee",
 	"#fdf2e0",
 	"#fef6d0",
@@ -15,6 +15,14 @@ const CARD_COLORS = [
 	"#f3eafd",
 	"#dff1ef",
 	"#efefe9",
+	"#f9dede",
+	"#fbe0c8",
+	"#e9f5c9",
+	"#d8efef",
+	"#dde4f7",
+	"#efd9f2",
+	"#ece4d4",
+	"#e6e9f0",
 ];
 
 export const LABEL_COLORS = [
@@ -26,6 +34,14 @@ export const LABEL_COLORS = [
 	"#8a5fd6",
 	"#38a3a5",
 	"#8d8d7a",
+	"#d64545",
+	"#d9c53d",
+	"#7fb648",
+	"#4fb3c9",
+	"#6a7fd6",
+	"#c75fa8",
+	"#a07850",
+	"#707a8c",
 ];
 
 const EMOJI_GROUPS: { name: string; items: { e: string; k: string }[] }[] = [
@@ -116,7 +132,7 @@ export function openColorPopup(
 ): ToolPopup {
 	haspopup(anchor, "listbox");
 	const node = document.createElement("div");
-	node.className = "cp-body";
+	node.className = "cp-body cp-picker";
 	const grid = document.createElement("div");
 	grid.className = "cp-grid";
 	grid.setAttribute("role", "listbox");
@@ -133,26 +149,347 @@ export function openColorPopup(
 		b.addEventListener("click", () => onPick(c));
 		grid.appendChild(b);
 	}
+	node.appendChild(grid);
+	// Native-picker escape hatch as its own row: inside the grid it
+	// would leave a lone cell ragged against the 8-column layout.
 	const custom = document.createElement("label");
-	custom.className = "cp-swatch cp-custom";
-	custom.setAttribute("role", "option");
-	custom.setAttribute("aria-selected", "false");
+	custom.className = "cp-customrow";
 	custom.title = t("colorCustom");
-	custom.setAttribute("aria-label", t("colorCustom"));
+	const chip = document.createElement("span");
+	chip.className = "cp-customchip";
 	const well = document.createElement("input");
 	well.type = "color";
 	well.name = "custom-color";
 	well.value = "#fdf2e0";
 	well.addEventListener("input", () => onPick(well.value));
-	custom.appendChild(well);
-	grid.appendChild(custom);
+	custom.append(chip, document.createTextNode(t("colorCustom")), well);
 	const def = document.createElement("button");
 	def.type = "button";
 	def.className = "pop-row";
 	def.textContent = t("colorDefault");
 	def.addEventListener("click", () => onPick(undefined));
-	node.append(grid, def);
+	node.append(custom, def);
 	return openToolPopup(anchor, node);
+}
+
+export function parseHexColor(s: string): string | undefined {
+	const v = s.trim().replace(/^#/, "");
+	const full = /^[0-9a-fA-F]{6}$/.test(v)
+		? v
+		: /^[0-9a-fA-F]{3}$/.test(v)
+			? [...v].map((c) => c + c).join("")
+			: null;
+	return full ? `#${full.toLowerCase()}` : undefined;
+}
+
+function hexToChannels(hex: string): [number, number, number] {
+	const n = Number.parseInt(hex.slice(1), 16);
+	return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+// r,g,b are 0..255; returns h in 0..360, s and v in 0..1.
+function rgbToHsv(r: number, g: number, b: number): [number, number, number] {
+	const rn = r / 255;
+	const gn = g / 255;
+	const bn = b / 255;
+	const max = Math.max(rn, gn, bn);
+	const min = Math.min(rn, gn, bn);
+	const d = max - min;
+	const s = max === 0 ? 0 : d / max;
+	let h = 0;
+	if (d !== 0) {
+		if (max === rn) h = 60 * (((gn - bn) / d) % 6);
+		else if (max === gn) h = 60 * ((bn - rn) / d + 2);
+		else h = 60 * ((rn - gn) / d + 4);
+	}
+	return [((h % 360) + 360) % 360, s, max];
+}
+
+function hexToHsv(hex: string): [number, number, number] {
+	const [r, g, b] = hexToChannels(hex);
+	return rgbToHsv(r, g, b);
+}
+
+function hsvToHex(h: number, s: number, v: number): string {
+	h = ((h % 360) + 360) % 360;
+	const c = v * s;
+	const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+	const m = v - c;
+	let r = 0;
+	let g = 0;
+	let b = 0;
+	if (h < 60) [r, g, b] = [c, x, 0];
+	else if (h < 120) [r, g, b] = [x, c, 0];
+	else if (h < 180) [r, g, b] = [0, c, x];
+	else if (h < 240) [r, g, b] = [0, x, c];
+	else if (h < 300) [r, g, b] = [x, 0, c];
+	else [r, g, b] = [c, 0, x];
+	const to = (n: number) =>
+		Math.round((n + m) * 255)
+			.toString(16)
+			.padStart(2, "0");
+	return `#${to(r)}${to(g)}${to(b)}`;
+}
+
+// Pointer drag on a track: fractions clamped to 0..1, move updates
+// live and the optional end callback fires once on release.
+function dragTrack(el: HTMLElement, onMove: (fx: number, fy: number) => void, onEnd?: () => void) {
+	const apply = (e: PointerEvent) => {
+		const r = el.getBoundingClientRect();
+		onMove(
+			Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)),
+			Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)),
+		);
+	};
+	el.addEventListener("pointerdown", (e) => {
+		if (e.button !== 0) return;
+		e.preventDefault();
+		el.setPointerCapture(e.pointerId);
+		apply(e);
+		const move = (ev: PointerEvent) => {
+			if (ev.pointerId === e.pointerId) apply(ev);
+		};
+		const up = (ev: PointerEvent) => {
+			if (ev.pointerId !== e.pointerId) return;
+			el.removeEventListener("pointermove", move);
+			el.removeEventListener("pointerup", up);
+			el.removeEventListener("pointercancel", up);
+			onEnd?.();
+		};
+		el.addEventListener("pointermove", move);
+		el.addEventListener("pointerup", up);
+		el.addEventListener("pointercancel", up);
+	});
+}
+
+export interface ColorPickerOpts {
+	// Preset swatches shown first; the fields below cover anything else.
+	colors: string[];
+	current?: string | undefined;
+	// Adds a "Default" row that reports undefined (clears the colour).
+	allowClear?: boolean;
+	onPick(color: string | undefined): void;
+}
+
+// Saturation/value square + hue slider + synced R/G/B and #RRGGBB
+// fields + preset swatches. Drags and field edits preview live; the
+// pick only commits on release, swatch click or field change, so each
+// gesture lands as one undo step.
+export function buildColorPicker(opts: ColorPickerOpts): HTMLElement {
+	const node = document.createElement("div");
+	node.className = "cp-body cp-picker";
+
+	let hsv = rgbToHsv(255, 255, 255);
+	const liveHex = () => hsvToHex(hsv[0], hsv[1], hsv[2]);
+	const emit = () => opts.onPick(liveHex());
+
+	const grid = document.createElement("div");
+	grid.className = "cp-grid";
+	const swatches: HTMLButtonElement[] = [];
+	for (const c of opts.colors) {
+		const b = document.createElement("button");
+		b.type = "button";
+		b.className = "cp-swatch";
+		b.style.background = c;
+		b.dataset.color = c;
+		b.title = c;
+		b.setAttribute("aria-label", c);
+		b.addEventListener("click", () => commitHex(c));
+		grid.appendChild(b);
+		swatches.push(b);
+	}
+	node.appendChild(grid);
+
+	const sv = document.createElement("div");
+	sv.className = "cp-sv";
+	sv.tabIndex = 0;
+	sv.setAttribute("role", "slider");
+	sv.setAttribute("aria-label", t("pickerField"));
+	const svDot = document.createElement("span");
+	svDot.className = "cp-sv-dot";
+	sv.appendChild(svDot);
+	node.appendChild(sv);
+
+	const hue = document.createElement("div");
+	hue.className = "cp-hue";
+	hue.tabIndex = 0;
+	hue.setAttribute("role", "slider");
+	hue.setAttribute("aria-label", t("pickerHue"));
+	const hueDot = document.createElement("span");
+	hueDot.className = "cp-hue-dot";
+	hue.appendChild(hueDot);
+	node.appendChild(hue);
+
+	const fields = document.createElement("div");
+	fields.className = "cp-fields";
+	const prev = document.createElement("span");
+	prev.className = "cp-prev";
+	fields.appendChild(prev);
+	const nums: HTMLInputElement[] = [];
+	const hexIn = document.createElement("input");
+
+	// Full visual sync from hsv; skip flags keep the field being typed
+	// in from being rewritten under the caret.
+	function render(skip?: { hex?: boolean; num?: HTMLInputElement }) {
+		const hex = liveHex();
+		const [h, s, v] = hsv;
+		sv.style.background = `linear-gradient(to top, #000, rgba(0,0,0,0)), linear-gradient(to right, #fff, rgba(255,255,255,0)), hsl(${h}, 100%, 50%)`;
+		svDot.style.left = `${s * 100}%`;
+		svDot.style.top = `${(1 - v) * 100}%`;
+		svDot.style.background = hex;
+		sv.setAttribute("aria-valuenow", String(Math.round(v * 100)));
+		sv.setAttribute("aria-valuetext", hex);
+		hueDot.style.left = `${(h / 360) * 100}%`;
+		hueDot.style.background = `hsl(${h}, 100%, 50%)`;
+		hue.setAttribute("aria-valuenow", String(Math.round(h)));
+		hue.setAttribute("aria-valuetext", hex);
+		prev.style.background = hex;
+		const [r, g, b] = hexToChannels(hex);
+		for (const [i, n] of nums.entries()) {
+			if (n !== skip?.num) n.value = String([r, g, b][i]);
+		}
+		if (!skip?.hex) hexIn.value = hex.toUpperCase();
+		for (const sw of swatches) {
+			sw.classList.toggle("cp-on", sw.dataset.color?.toLowerCase() === hex);
+		}
+	}
+	const applyHex = (hex: string, skip?: { hex?: boolean; num?: HTMLInputElement }) => {
+		hsv = hexToHsv(hex);
+		render(skip);
+	};
+	const commitHex = (hex: string) => {
+		applyHex(hex);
+		opts.onPick(hex);
+	};
+
+	dragTrack(
+		sv,
+		(fx, fy) => {
+			hsv = [hsv[0], fx, 1 - fy];
+			render();
+		},
+		emit,
+	);
+	dragTrack(
+		hue,
+		(fx) => {
+			hsv = [fx * 360, hsv[1], hsv[2]];
+			render();
+		},
+		emit,
+	);
+
+	// Arrow keys nudge saturation/value or hue; each press emits, and
+	// the consumer's colour burst folds a held key into one undo step.
+	sv.addEventListener("keydown", (e) => {
+		const step = e.shiftKey ? 0.1 : 0.02;
+		const [h, s, v] = hsv;
+		let ns = s;
+		let nv = v;
+		if (e.key === "ArrowLeft") ns = s - step;
+		else if (e.key === "ArrowRight") ns = s + step;
+		else if (e.key === "ArrowUp") nv = v + step;
+		else if (e.key === "ArrowDown") nv = v - step;
+		else return;
+		e.preventDefault();
+		hsv = [h, Math.min(1, Math.max(0, ns)), Math.min(1, Math.max(0, nv))];
+		render();
+		emit();
+	});
+	hue.addEventListener("keydown", (e) => {
+		const step = e.shiftKey ? 10 : 2;
+		const [h, s, v] = hsv;
+		let nh = h;
+		if (e.key === "ArrowLeft") nh = h - step;
+		else if (e.key === "ArrowRight") nh = h + step;
+		else if (e.key === "Home") nh = 0;
+		else if (e.key === "End") nh = 360;
+		else return;
+		e.preventDefault();
+		hsv = [((nh % 360) + 360) % 360, s, v];
+		render();
+		emit();
+	});
+
+	const rgbRow = document.createElement("div");
+	rgbRow.className = "cp-rgb";
+	for (const [i, label] of (["pickerRed", "pickerGreen", "pickerBlue"] as const).entries()) {
+		const wrap = document.createElement("label");
+		wrap.className = "cp-ch";
+		const tag = document.createElement("span");
+		tag.textContent = "RGB".charAt(i);
+		const inp = document.createElement("input");
+		inp.type = "number";
+		inp.min = "0";
+		inp.max = "255";
+		inp.inputMode = "numeric";
+		inp.setAttribute("aria-label", t(label));
+		const validChannels = () =>
+			nums.every((n) => n.value.trim() !== "" && Number.isFinite(Number(n.value)));
+		inp.addEventListener("input", () => {
+			if (!validChannels()) return;
+			const [r, g, b] = nums.map((n) => Number(n.value)) as [number, number, number];
+			hsv = rgbToHsv(r, g, b);
+			render({ num: inp });
+		});
+		inp.addEventListener("change", () => {
+			if (!validChannels()) {
+				render();
+				return;
+			}
+			const [r, g, b] = nums.map((n) => Number(n.value)) as [number, number, number];
+			hsv = rgbToHsv(r, g, b);
+			render();
+			emit();
+		});
+		inp.addEventListener("keydown", (e) => {
+			if (e.key === "Enter") (e.target as HTMLElement).blur();
+		});
+		wrap.append(tag, inp);
+		rgbRow.appendChild(wrap);
+		nums.push(inp);
+	}
+
+	const hexWrap = document.createElement("label");
+	hexWrap.className = "cp-hexwrap";
+	hexIn.type = "text";
+	hexIn.className = "cp-hex";
+	hexIn.placeholder = "#FFFFFF";
+	hexIn.autocomplete = "off";
+	hexIn.spellcheck = false;
+	hexIn.setAttribute("aria-label", t("pickerHex"));
+	hexIn.addEventListener("input", () => {
+		const c = parseHexColor(hexIn.value);
+		if (c) applyHex(c, { hex: true });
+	});
+	hexIn.addEventListener("change", () => {
+		const c = parseHexColor(hexIn.value);
+		if (c) commitHex(c);
+		else render();
+	});
+	hexIn.addEventListener("keydown", (e) => {
+		if (e.key === "Enter") (e.target as HTMLElement).blur();
+	});
+	hexWrap.appendChild(hexIn);
+	fields.appendChild(hexWrap);
+	node.append(fields, rgbRow);
+
+	if (opts.allowClear) {
+		const def = document.createElement("button");
+		def.type = "button";
+		def.className = "pop-row";
+		def.textContent = t("colorDefault");
+		def.addEventListener("click", () => opts.onPick(undefined));
+		node.appendChild(def);
+	}
+
+	applyHex(opts.current ? (parseHexColor(opts.current) ?? "#ffffff") : "#ffffff");
+	return node;
+}
+
+export function openColorPicker(anchor: HTMLElement | DOMRect, opts: ColorPickerOpts): ToolPopup {
+	haspopup(anchor, "dialog");
+	return openToolPopup(anchor, buildColorPicker(opts));
 }
 
 interface LabelsApi {
@@ -161,6 +498,7 @@ interface LabelsApi {
 	onToggle(id: ID): void;
 	onCreate(name: string): void;
 	onDelete(id: ID): void;
+	onRecolor(id: ID, color: string): void;
 }
 
 export function openLabelsPopup(anchor: HTMLElement | DOMRect, api: LabelsApi): ToolPopup {
@@ -185,9 +523,23 @@ export function openLabelsPopup(anchor: HTMLElement | DOMRect, api: LabelsApi): 
 				api.onToggle(label.id);
 				renderList();
 			});
-			const dot = document.createElement("span");
-			dot.className = "lp-dot";
+			const dot = document.createElement("button");
+			dot.type = "button";
+			dot.className = "lp-dot lp-colorbtn";
 			dot.style.background = label.color;
+			dot.title = t("recolorLabel");
+			dot.setAttribute("aria-label", `${t("recolorLabel")}: ${label.name}`);
+			dot.addEventListener("click", (e) => {
+				e.preventDefault();
+				e.stopPropagation();
+				openColorPicker(dot, {
+					colors: LABEL_COLORS,
+					current: label.color,
+					onPick: (c) => {
+						if (c) api.onRecolor(label.id, c);
+					},
+				});
+			});
 			const name = document.createElement("span");
 			name.className = "lp-name";
 			name.textContent = label.name;

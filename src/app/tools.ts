@@ -28,7 +28,7 @@ import {
 } from "../state/schema";
 import { relTime, t } from "../strings";
 import { ICONS } from "../ui/icons";
-import { type ToolId, toolMenuItems } from "../ui/rail";
+import { editToolItems, type ToolId, toolMenuItems } from "../ui/rail";
 import {
 	applyBlockStyle,
 	applyHighlight,
@@ -41,8 +41,10 @@ import {
 } from "../ui/richtext";
 import { toast } from "../ui/toast";
 import {
+	CARD_COLORS,
 	type MenuItem,
 	openCellAlignPopup,
+	openColorPicker,
 	openColorPopup,
 	openLabelsPopup,
 	openLinkInfoPopup,
@@ -73,6 +75,7 @@ export class RailTools {
 				onToggle: (lid) => this.a.labels.toggleLabel(lid),
 				onCreate: (name) => this.a.labels.createLabel(name),
 				onDelete: (lid) => this.a.labels.deleteLabel(lid),
+				onRecolor: (lid, color) => this.colorBurst(() => this.a.labels.recolorLabel(lid, color)),
 			}),
 		reactions: ({ anchor }) =>
 			openReactionsPopup(
@@ -248,6 +251,9 @@ export class RailTools {
 		const el = sel[0];
 		if (!el) return;
 		this.handlers[id]?.({ sel, el, anchor });
+		// Tool clicks keep the text selection (pointerdown is prevented),
+		// so selectionchange never fires: re-probe mark state directly.
+		this.a.editing.refreshEditGate();
 	}
 
 	private mark(kind: "bold" | "italic" | "strikeThrough" | "underline") {
@@ -283,6 +289,24 @@ export class RailTools {
 		// background path instead).
 		if ("pointerType" in e && e.pointerType === "touch") return;
 		const target = e.target as HTMLElement;
+		// Nested popups (colour, labels, submenus) re-anchor to the pointer
+		// spot: the DOMRect stays valid after the menu itself closes.
+		const rect = new DOMRect(e.clientX, e.clientY, 0, 0);
+		// Right-click on the card whose edit rail is showing offers those
+		// same tools, not the card menu.
+		const editing = this.a.editing.editingEl();
+		const editView = editing ? this.a.layer.view(editing.id) : undefined;
+		if (editing && editView?.node.contains(target)) {
+			const items = editToolItems(editing.type).map((tool) => ({
+				label: tool.label,
+				icon: tool.icon,
+				onPick: () => this.onTool(tool.id, rect),
+			}));
+			if (items.length) {
+				openMenuPopup(rect, items);
+				return;
+			}
+		}
 		let id = this.a.cardIdAt(e);
 		if (!id) {
 			const hitEl = target.closest?.(".comment-pin, svg.anno");
@@ -298,9 +322,6 @@ export class RailTools {
 		if (!this.a.sel.has(id)) this.a.selection.selectOnly(id);
 		const sel = this.a.selection.selectedEls();
 		if (!sel.length) return;
-		// Nested popups (colour, labels, submenus) re-anchor to the pointer
-		// spot: the DOMRect stays valid after the menu itself closes.
-		const rect = new DOMRect(e.clientX, e.clientY, 0, 0);
 		const items: MenuItem[] = [
 			...toolMenuItems(sel).map((tool) => ({
 				label: tool.label,
@@ -366,6 +387,24 @@ export class RailTools {
 			this.a.store.endGroup("color");
 		}, 400);
 		fn();
+	}
+
+	// Board accent well: presets plus RGB/hex fields, cleared via the
+	// Default row. colorBurst keeps a scrub of picks to one undo step.
+	openBoardColorPicker(anchor: HTMLElement | DOMRect) {
+		if (!this.a.boardId || this.a.lockedView()) return;
+		openColorPicker(anchor, {
+			colors: CARD_COLORS,
+			current: this.a.board()?.color,
+			allowClear: true,
+			onPick: (hex) => {
+				const id = this.a.boardId;
+				if (!id || this.a.lockedView()) return;
+				this.colorBurst(() =>
+					this.a.store.dispatch({ type: "board.patch", id, patch: { color: hex } }),
+				);
+			},
+		});
 	}
 
 	setColor(color: string | undefined) {

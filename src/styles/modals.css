@@ -306,28 +306,13 @@
 .rail-well {
 	width: 66px;
 	height: 44px;
-	padding: 4px;
+	padding: 0;
 	border: 1px solid var(--edge);
 	border-radius: 10px;
-	background: var(--chrome);
 	cursor: pointer;
 	overflow: hidden;
 }
 
 .rail-well:hover {
-	background: var(--card);
-}
-
-.rail-well::-webkit-color-swatch-wrapper {
-	padding: 0;
-}
-
-.rail-well::-webkit-color-swatch {
-	border: none;
-	border-radius: 6px;
-}
-
-.rail-well::-moz-color-swatch {
-	border: none;
-	border-radius: 6px;
+	filter: brightness(1.06);
 }

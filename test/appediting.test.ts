@@ -42,7 +42,7 @@ function editingApp() {
 		scheduleSave: vi.fn(),
 		render: vi.fn(),
 		requestRender: vi.fn(),
-		rail: { setDisabled: vi.fn() },
+		rail: { setDisabled: vi.fn(), setActive: vi.fn() },
 		converts: { convertToDocument: vi.fn() },
 		selection: {
 			selectOnly: vi.fn((id: ID) => sel.add(id)),

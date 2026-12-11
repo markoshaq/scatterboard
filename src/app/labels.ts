@@ -54,6 +54,12 @@ export class Labels {
 		this.a.store.dispatch({ type: "batch", actions });
 	}
 
+	recolorLabel(lid: ID, color: string) {
+		const label = this.a.doc.labels[lid];
+		if (!label || label.color === color) return;
+		this.a.store.dispatch({ type: "label.patch", id: lid, patch: { color } });
+	}
+
 	deleteLabel(lid: ID) {
 		const label = this.a.doc.labels[lid];
 		if (!label) return;

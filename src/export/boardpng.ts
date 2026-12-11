@@ -57,9 +57,12 @@ export interface FallbackCard {
 	color: string | undefined;
 }
 
+export type ShotBackdrop = "dots" | "plain" | "none";
+
 export interface ShotSpec {
 	bounds: Rect;
-	grid: boolean;
+	// Canvas backdrop: dot grid, bare background, or transparent.
+	backdrop: ShotBackdrop;
 	lines: SceneLine[];
 	// Prepared foreignObject wrapper (embedded <style> + positioned
 	// clones), or null to force the canvas fallback.
@@ -110,7 +113,10 @@ export function buildShotDom(
 	wrap.style.cssText =
 		"position:relative;overflow:hidden;" +
 		`width:${Math.round(bounds.w)}px;height:${Math.round(bounds.h)}px;` +
-		"font:14px/1.45 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";
+		"font:14px/1.45 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;" +
+		// The collected body rule paints --bg on .board-shot; the canvas
+		// already fills the backdrop, so the snapshot must stay clear.
+		"background-color:transparent";
 	const ui = getComputedStyle(document.body).getPropertyValue("--ui").trim();
 	if (ui) wrap.style.setProperty("--ui", ui);
 	const style = document.createElement("style");
@@ -224,17 +230,25 @@ async function domToRaster(
 	h: number,
 	scale: number,
 ): Promise<HTMLCanvasElement> {
-	const xml = new XMLSerializer().serializeToString(host);
+	const pxW = Math.max(1, Math.round(w * scale));
+	const pxH = Math.max(1, Math.round(h * scale));
+	// Lay the shot out at board size inside a css-scaled box: the svg
+	// stays 1:1 with the target pixels, so glyphs rasterize at the final
+	// resolution. A viewBox scale would instead upscale a 1x bitmap.
+	const box = document.createElement("div");
+	box.style.cssText = `width:${w}px;height:${h}px;transform:scale(${scale});transform-origin:0 0`;
+	box.appendChild(host);
+	const xml = new XMLSerializer().serializeToString(box);
 	const svg =
-		`<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(w * scale)}" height="${Math.round(h * scale)}" ` +
-		`viewBox="0 0 ${w} ${h}"><foreignObject x="0" y="0" width="${w}" height="${h}">${xml}</foreignObject></svg>`;
+		`<svg xmlns="http://www.w3.org/2000/svg" width="${pxW}" height="${pxH}" ` +
+		`viewBox="0 0 ${pxW} ${pxH}"><foreignObject x="0" y="0" width="${pxW}" height="${pxH}">${xml}</foreignObject></svg>`;
 	const url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 	const img = await loadImg(url);
 	const cv = document.createElement("canvas");
-	cv.width = Math.round(w * scale);
-	cv.height = Math.round(h * scale);
+	cv.width = pxW;
+	cv.height = pxH;
 	const ctx = ctx2d(cv);
-	ctx.drawImage(img, 0, 0, cv.width, cv.height);
+	ctx.drawImage(img, 0, 0);
 	// Taint check: throws SecurityError on a poisoned canvas.
 	void cv.toDataURL();
 	return cv;
@@ -413,9 +427,11 @@ export async function renderBoardShot(spec: ShotSpec, scale: number): Promise<HT
 	const ctx = ctx2d(cv);
 	ctx.scale(s, s);
 	ctx.translate(-bounds.x, -bounds.y);
-	ctx.fillStyle = canvasColors().bg;
-	ctx.fillRect(bounds.x, bounds.y, bounds.w, bounds.h);
-	if (spec.grid) drawDots(ctx, bounds);
+	if (spec.backdrop !== "none") {
+		ctx.fillStyle = canvasColors().bg;
+		ctx.fillRect(bounds.x, bounds.y, bounds.w, bounds.h);
+	}
+	if (spec.backdrop === "dots") drawDots(ctx, bounds);
 	for (const l of spec.lines) drawSceneLine(ctx, l);
 
 	let dom: HTMLCanvasElement | null = null;

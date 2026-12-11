@@ -206,6 +206,49 @@ export function blockStyleAt(root: HTMLElement): BlockStyle | null {
 	}
 }
 
+export interface MarkState {
+	bold: boolean;
+	italic: boolean;
+	underline: boolean;
+	strike: boolean;
+	code: boolean;
+	link: boolean;
+	bullet: boolean;
+	numbered: boolean;
+	center: boolean;
+}
+
+// Active-state probe for the edit rail: queryCommandState reads the
+// computed style at the caret/selection, so css-mode spans count.
+// Returns null when the selection lives outside the surface.
+export function marksAt(root: HTMLElement): MarkState | null {
+	const s = getSelection();
+	if (!s?.rangeCount) return null;
+	const r = s.getRangeAt(0);
+	if (!inRoot(root, r.commonAncestorContainer)) return null;
+	const q = (cmd: string) => {
+		try {
+			return document.queryCommandState(cmd);
+		} catch {
+			return false;
+		}
+	};
+	const blocks = selectedBlocks(root);
+	return {
+		bold: q("bold"),
+		italic: q("italic"),
+		underline: q("underline"),
+		strike: q("strikeThrough"),
+		code: !!(
+			closestWithin(root, r.startContainer, "CODE") ?? closestWithin(root, r.endContainer, "CODE")
+		),
+		link: q("createLink"),
+		bullet: q("insertUnorderedList"),
+		numbered: q("insertOrderedList"),
+		center: blocks.length > 0 && blocks.every((b) => b.style.textAlign === "center"),
+	};
+}
+
 export function execMark(
 	root: HTMLElement,
 	cmd: "bold" | "italic" | "underline" | "strikeThrough",
