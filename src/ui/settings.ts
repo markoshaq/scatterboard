@@ -121,12 +121,11 @@ export function openAgentPopup(anchor: HTMLElement, api: AgentMenuApi): ToolPopu
 	node.className = "stp-body";
 	const pop = openToolPopup(anchor, node, true);
 	// Drop the module-level agent status refs when the popup closes so a
-	// detached row and its api closure are not retained.
-	const innerClose = pop.close;
-	pop.close = () => {
+	// detached row and its api closure are not retained. onClose covers
+	// the dismiss paths that bypass close().
+	pop.onClose = () => {
 		agentStatusRow = null;
 		agentStatusSync = null;
-		innerClose();
 	};
 	// Local agent status row. Pairing only happens through an ?agent=
 	// link; this row reports the socket state and offers connect/

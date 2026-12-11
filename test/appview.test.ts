@@ -18,7 +18,16 @@ import {
 import { Store } from "../src/state/store";
 
 vi.mock("../src/cards/comment", () => ({
-	openThreadPopup: vi.fn(() => ({ close: vi.fn() })),
+	// Faithful to openToolPopup: close() runs the onClose hook, which is
+	// what fires on every real dismiss path.
+	openThreadPopup: vi.fn(() => {
+		const pop = {
+			close: vi.fn(),
+			onClose: undefined as (() => void) | undefined,
+		};
+		pop.close.mockImplementation(() => pop.onClose?.());
+		return pop;
+	}),
 }));
 const popupMock = vi.mocked(openThreadPopup);
 

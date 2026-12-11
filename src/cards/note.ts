@@ -8,6 +8,8 @@ import { cardBg } from "../ui/theme";
 export interface PopupHandle {
 	node: HTMLElement;
 	close(): void;
+	// Fires on every close path, including ones that bypass close().
+	onClose?: () => void;
 }
 
 export interface DuePopupValue {

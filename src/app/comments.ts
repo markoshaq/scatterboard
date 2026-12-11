@@ -99,10 +99,10 @@ export class Comments {
 			openToolPopup,
 		);
 		// Anchored comments with no items would linger as blank pins; when
-		// the popup closes empty, the element goes with it.
-		const close = pop.close.bind(pop);
-		pop.close = () => {
-			close();
+		// the popup closes empty, the element goes with it. onClose (not a
+		// wrapped close) so outside-pointerdown and sheet-grab dismisses,
+		// which bypass close(), still clean up.
+		pop.onClose = () => {
 			const el = this.a.doc.elements[id];
 			if (el?.anchorId !== undefined && !items().length && !this.a.lockedView()) {
 				this.a.store.dispatch({ type: "element.delete", el });

@@ -4,6 +4,9 @@ import { mobileShell } from "./util";
 export interface ToolPopup {
 	node: HTMLElement;
 	close(): void;
+	// Runs on every close path (Esc, outside pointerdown, sheet grab,
+	// programmatic), unlike a wrapped close() which those paths bypass.
+	onClose?: () => void;
 }
 
 // Keyboard-navigable children of a popup/panel: real controls and
@@ -251,7 +254,10 @@ export function openToolPopup(
 		anchor.setAttribute("aria-expanded", "true");
 	}
 
+	let closed = false;
 	function closePop(restoreFocus: boolean) {
+		if (closed) return;
+		closed = true;
 		if (current === pop) {
 			current = null;
 			currentAnchor = null;
@@ -268,6 +274,7 @@ export function openToolPopup(
 		// Esc/programmatic closes hand it back to the opener.
 		if (restoreFocus) focusBack(node, opener);
 		outro(node);
+		pop.onClose?.();
 	}
 
 	const pop: ToolPopup = {

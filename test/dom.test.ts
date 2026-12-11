@@ -31,6 +31,21 @@ describe("sanitizeHtml", () => {
 		expect(html).toContain('<a href="#/b/home">ok</a>');
 	});
 
+	it("keeps execCommand mark styles, drops hostile values", () => {
+		const out = sanitizeHtml(
+			'<p><span style="font-weight: bold">b</span>' +
+				'<span style="font-style: italic">i</span>' +
+				'<span style="text-decoration: underline line-through">u</span>' +
+				'<span style="font-weight: expression(alert(1))">x</span>' +
+				'<span style="text-decoration: url(javascript:x)">y</span></p>',
+		);
+		expect(out).toContain("font-weight: bold");
+		expect(out).toContain("font-style: italic");
+		expect(out).toContain("text-decoration: underline line-through");
+		expect(out).not.toContain("expression");
+		expect(out).not.toContain("url(");
+	});
+
 	it("strips hostile style values but keeps safe ones", () => {
 		const out = sanitizeHtml(
 			'<span style="color: #fff; background: url(javascript:x); text-align: center">s</span>',

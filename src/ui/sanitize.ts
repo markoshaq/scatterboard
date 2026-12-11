@@ -70,6 +70,12 @@ const DROP_TAGS = new Set([
 
 const SAFE_COLOR = /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,]+%?\)|[a-z]+)$/i;
 const SAFE_ALIGN = /^(left|right|center|justify|start|end)$/i;
+// execCommand marks land as css spans (styleWithCSS): keep the three
+// properties it emits, with closed value sets so nothing else slips in.
+const SAFE_FONT_WEIGHT = /^(normal|bold|bolder|lighter|[1-9]00)$/;
+const SAFE_FONT_STYLE = /^(normal|italic|oblique( \d+deg)?)$/;
+const SAFE_TEXT_DECORATION =
+	/^(none|underline|line-through|overline|blink)( (none|underline|line-through|overline|blink))*$/;
 // Only absolute external schemes and in-app anchors: a stored
 // '/path' href would navigate the app tab away from its route.
 const SAFE_URL = /^(https?:|mailto:|#)/i;
@@ -84,6 +90,15 @@ function cleanStyle(value: string): string {
 		if ((prop === "color" || prop === "background-color") && SAFE_COLOR.test(val)) {
 			kept.push(`${prop}: ${val}`);
 		} else if (prop === "text-align" && SAFE_ALIGN.test(val)) {
+			kept.push(`${prop}: ${val}`);
+		} else if (prop === "font-weight" && SAFE_FONT_WEIGHT.test(val)) {
+			kept.push(`${prop}: ${val}`);
+		} else if (prop === "font-style" && SAFE_FONT_STYLE.test(val)) {
+			kept.push(`${prop}: ${val}`);
+		} else if (
+			(prop === "text-decoration" || prop === "text-decoration-line") &&
+			SAFE_TEXT_DECORATION.test(val)
+		) {
 			kept.push(`${prop}: ${val}`);
 		}
 	}
