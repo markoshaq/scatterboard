@@ -12,9 +12,13 @@ Desktop.ini
 
 # machine-local MCP registration (written by scatterboard-mcp install / agent:setup)
 config.local.json
+mcp_config.local.json
 
 # session handoff notes (AGENTS.md policy: never committed)
 HANDOFF.md
 
 # machine-local codebase-memory graph index (regenerable)
 .codebase-memory/
+
+# local codebase tour, kept on disk only
+CODEBASE.md
