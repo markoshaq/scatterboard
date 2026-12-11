@@ -15,12 +15,14 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # bridgeagent.test.mjs spawns bridge/agent.mjs, which imports the
+      # bridge's own deps; they must exist before the test suite runs.
+      - run: npm --prefix bridge ci
       - run: npm run lint
       # prebuild runs typecheck + tests inside npm run build.
       - run: npm run build
       - run: npm run coverage
       - name: Bridge smoke
         run: |
-          npm --prefix bridge ci
           node --check bridge/agent.mjs
           node --check bridge/install.mjs

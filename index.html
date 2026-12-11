@@ -12,7 +12,7 @@
          sanitizer preserves. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'sha256-EFkeHYl+vbZhUW+by6UQMhmpzGgZ4dXoOikcagjKqKk=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://api.allorigins.win ws://127.0.0.1:* ws://localhost:* wss://127.0.0.1:*; worker-src 'self' blob:; frame-src https: blob:; media-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'self'; script-src 'self' 'sha256-UdVYHKeID345CBoHNGbflldy4N/MdhdRtN5MnNIPfyA=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://api.allorigins.win ws://127.0.0.1:* ws://localhost:* wss://127.0.0.1:*; worker-src 'self' blob:; frame-src https: blob:; media-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#f6f6f2" />
@@ -87,14 +87,14 @@
       // flashes the light background. Mirrors ui/theme.ts: an explicit
       // choice lives in localStorage, unset follows the OS.
       try {
-        var t = localStorage.getItem('scatterboard:theme') || localStorage.getItem('planboard:theme');
-        var dark = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        const t = localStorage.getItem('scatterboard:theme') || localStorage.getItem('planboard:theme');
+        const dark = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
         if (dark) {
           document.documentElement.classList.add('dark');
           document.documentElement.style.colorScheme = 'dark';
           document.querySelector('meta[name="theme-color"]').setAttribute('content', '#1d1d19');
         }
-      } catch (e) {}
+      } catch {}
     </script>
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="preload" href="./fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />

@@ -12,7 +12,7 @@
 	"linter": {
 		"enabled": true,
 		"rules": {
-			"recommended": true,
+			"preset": "recommended",
 			"suspicious": {
 				"noExplicitAny": "error"
 			},
@@ -41,6 +41,14 @@
 		}
 	],
 	"files": {
-		"includes": ["src/**", "test/**", "index.html", "vite.config.ts", "bridge/*.mjs", "!public", "!src/**/*.svg"]
+		"includes": [
+			"src/**",
+			"test/**",
+			"index.html",
+			"vite.config.ts",
+			"bridge/*.mjs",
+			"!public",
+			"!src/**/*.svg"
+		]
 	}
 }

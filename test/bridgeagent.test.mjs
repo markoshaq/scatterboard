@@ -3,7 +3,7 @@
 // HOME is redirected to a temp dir so the bridge identity config never
 // touches the developer's real ~/.config/scatterboard-agent.
 import { spawn } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -12,6 +12,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const here = fileURLToPath(new URL("..", import.meta.url));
 const AGENT = join(here, "bridge", "agent.mjs");
+// agent.mjs imports the bridge's own deps; without `npm --prefix bridge ci`
+// the spawn dies on import and the suite would only fail after the hook
+// timeout. Skip instead so a bare `npm test` stays green.
+const BRIDGE_DEPS = existsSync(join(here, "bridge", "node_modules", "ws"));
 
 function freePort() {
 	return new Promise((resolve, reject) => {
@@ -57,7 +61,10 @@ function rpc(id, method, params) {
 let home;
 let port;
 
+let errTail = "";
+
 beforeAll(async () => {
+	if (!BRIDGE_DEPS) return;
 	home = mkdtempSync(join(tmpdir(), "sb-agent-"));
 	port = await freePort();
 	proc = spawn(process.execPath, [AGENT, `--port=${port}`, "--token=testtoken"], {
@@ -78,13 +85,25 @@ beforeAll(async () => {
 			if (w) w.resolve(msg);
 		}
 	});
-	proc.stderr.on("data", () => {});
-	// Wait for the "on ws://" banner before speaking MCP.
+	proc.stderr.on("data", (d) => {
+		errTail = (errTail + d.toString("utf8")).slice(-2000);
+	});
+	// Wait for the "on ws://" banner before speaking MCP. An early exit
+	// (missing deps, bad flag) fails fast instead of burning the timeout.
 	await new Promise((resolve, reject) => {
-		const t = setTimeout(() => reject(new Error("agent.mjs did not start")), 10000);
+		const t = setTimeout(
+			() => reject(new Error(`agent.mjs did not start. stderr: ${errTail}`)),
+			10000,
+		);
+		const onExit = (code) => {
+			clearTimeout(t);
+			reject(new Error(`agent.mjs exited (${code}) before banner. stderr: ${errTail}`));
+		};
+		proc.once("exit", onExit);
 		proc.stderr.on("data", function onData(d) {
 			if (d.toString().includes("ws://127.0.0.1")) {
 				clearTimeout(t);
+				proc.removeListener("exit", onExit);
 				proc.stderr.off("data", onData);
 				resolve();
 			}
@@ -97,7 +116,7 @@ afterAll(() => {
 	if (home) rmSync(home, { recursive: true, force: true });
 });
 
-describe("agent.mjs MCP stdio server", () => {
+describe.skipIf(!BRIDGE_DEPS)("agent.mjs MCP stdio server", () => {
 	it("completes the initialize handshake", async () => {
 		const res = await rpc(1, "initialize", {
 			protocolVersion: "2025-03-26",
