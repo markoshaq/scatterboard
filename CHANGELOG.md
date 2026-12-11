@@ -2,18 +2,42 @@
 
 Notable changes per release, newest first. Sections: Added, Changed, Fixed, Removed.
 
-## [Unreleased]
+## [0.3.3] - 2026-12-11
 
-### Fixed
+A shared color picker, export background and resolution options,
+plus fixes for text marks and stray comment pins.
 
-- SVG images render in image cards, board icons and the image editor
-  instead of falling back to a placeholder.
+### Added
+
+- One color picker for card colors, label colors and the board
+  accent: preset swatches, a saturation/value square, a hue
+  slider, and synced RGB and hex fields. Both palettes grow to
+  16 colors.
+- Export menu gains Background (dot grid, plain, transparent)
+  and Resolution (1x to 4x) options.
+- Right-clicking inside a card being edited shows the edit
+  tools, and rail buttons highlight their active state (bold,
+  italic, lists, link, center).
 
 ### Changed
 
 - Drag-only handles (card resize, connect handle, table grips,
   minimap) stay out of the accessibility tree, and the rail's Trash
   button gains an accessible name.
+
+### Fixed
+
+- Bold, italic, underline and strikethrough survive leaving a
+  text edit instead of reverting to plain.
+- Closing the comment popup without adding a comment no longer
+  leaves an empty comment pin on the card.
+- PNG and PDF exports no longer paint an opaque background over
+  the canvas, so the dot grid and the transparent backdrop
+  actually show.
+- SVG images render in image cards, board icons and the image editor
+  instead of falling back to a placeholder.
+
+## [Unreleased]
 
 ## [0.3.2] - 2026-12-10
 

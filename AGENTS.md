@@ -136,10 +136,14 @@ preview fetches through a CORS proxy (see `src/ui/unfurl.ts`).
   - `popup.ts` anchored tool popups (one open, Esc/outside-down
     close; under `mobileShell()` they dock as `.sheet` bottom sheets);
     `sheetGrab` pull-to-dismiss strip, `outro` the shared exit
-    animation. `toolpopups.ts` color/labels/reactions/menu/
-    text-style/link builders + `openViewMenu` (View menu) +
-    `openMobileMenu` (phone overflow); `duepopup.ts` the due-date
-    picker.
+    animation. `onClose` fires once on every dismiss path (Esc,
+    outside-down, sheet dismiss), so cleanup like deleting empty
+    anchored comments cannot be bypassed. `toolpopups.ts`
+    color/labels/reactions/menu/text-style/link builders +
+    `openViewMenu` (View menu) + `openMobileMenu` (phone
+    overflow) + `openColorPicker`, the shared SV-square/hue/RGB/
+    hex picker used by card colors, label recolors and the board
+    accent well; `duepopup.ts` the due-date picker.
   - `panel.ts` slide-over chrome shared by Unsorted/Trash/Search/
     Boards/Due/Snapshots: `search.ts`, `boardpanel.ts` (board tree via
     `openPanel` + Recently viewed), `duepanel.ts` (dated open to-dos,
