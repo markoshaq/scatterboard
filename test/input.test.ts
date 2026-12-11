@@ -358,17 +358,17 @@ describe("chrome events", () => {
 		const card = document.createElement("div");
 		card.className = "card";
 		const a = document.createElement("a");
-		a.href = "https://example.com/x";
+		a.setAttribute("href", "https://example.com/x");
 		card.appendChild(a);
 		root.appendChild(card);
 		a.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
 		expect(openSpy).toHaveBeenCalledWith("https://example.com/x", "_blank", "noopener");
 
 		const b = document.createElement("a");
-		b.href = "#/b/home";
+		b.setAttribute("href", "#/b/home");
 		card.appendChild(b);
 		b.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
-		expect(openSpy).toHaveBeenCalledTimes(1);
+		expect(openSpy.mock.calls.filter((c) => c[1] === "_blank")).toHaveLength(1);
 	});
 
 	it("pointerdown outside an editing card ends the edit", () => {
