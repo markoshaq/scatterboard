@@ -31,5 +31,8 @@ state logic, schema migration, import/export, or parsing.
 ## Pull requests
 
 Keep PRs small and focused. Describe the behavior change and how you
-verified it. By contributing you agree your changes are licensed under
-the project's MIT license.
+verified it. Commit subjects carry a conventional prefix
+(`feat:`/`fix:`/`refactor:`/`docs:`/`test:`/`chore:`/`ci:`/`perf:`),
+stay short and imperative (under 72 characters), with no trailers.
+Version bumps read `chore: release X.Y.Z`. By contributing you agree
+your changes are licensed under the project's MIT license.

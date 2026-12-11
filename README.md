@@ -1,6 +1,12 @@
 <img src="docs/banner.png" alt="scatterboard: a note on the dot grid, labeled vanilla TypeScript and Vite" width="100%">
 
 <p align="center">
+<a href="https://github.com/markoshaq/scatterboard/actions/workflows/ci.yml"><img src="https://github.com/markoshaq/scatterboard/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+<a href="https://www.npmjs.com/package/scatterboard-mcp"><img src="https://img.shields.io/npm/v/scatterboard-mcp" alt="npm version"></a>
+<img src="https://img.shields.io/github/license/markoshaq/scatterboard" alt="MIT license">
+</p>
+
+<p align="center">
 A planning board on an infinite canvas. Notes, to-dos, tables,
 documents, drawings, embeds, files, boards inside boards.
 No accounts, no servers, no tracking.
