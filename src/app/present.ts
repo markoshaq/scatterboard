@@ -3,6 +3,7 @@ import { cardAriaLabel } from "../cards/factory";
 import type { ID, PresentOpts } from "../state/schema";
 import { closeToolPopup } from "../ui/popup";
 import { openViewMenu } from "../ui/toolpopups";
+import { must } from "../util";
 
 export class Present {
 	constructor(private a: App) {}
@@ -121,8 +122,9 @@ export class Present {
 			.sort((a, b) => a.r.y - b.r.y || a.r.x - b.r.x);
 		if (!els.length) return;
 		const i = els.findIndex((c) => this.a.sel.has(c.e.id));
-		const target =
-			els[i < 0 ? (dir === 1 ? 0 : els.length - 1) : (i + dir + els.length) % els.length]!.e;
+		const target = must(
+			els[i < 0 ? (dir === 1 ? 0 : els.length - 1) : (i + dir + els.length) % els.length],
+		).e;
 		this.a.selection.selectOnly(target.id);
 		// Pin the landing card mounted: the fit tween takes ~190ms to bring
 		// a far target on screen, and a culled view cannot take focus.

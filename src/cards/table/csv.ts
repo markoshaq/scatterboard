@@ -1,4 +1,5 @@
 import type { TableCell, TableDoc } from "../../state/schema";
+import { must } from "../../util";
 
 const MAX_CSV_CHARS = 1024 * 1024;
 const MAX_CSV_CELLS = 10000;
@@ -15,7 +16,7 @@ export function parseCsv(text: string): string[][] {
 	let cells = 0;
 
 	for (let i = 0; i < text.length; i++) {
-		const ch = text[i]!;
+		const ch = must(text[i]);
 		if (inQuotes) {
 			if (ch === '"') {
 				if (text[i + 1] === '"') {
@@ -89,7 +90,7 @@ export function serializeCsv(cells: TableCell[][]): string {
 
 export function csvToTableDoc(rows: string[][], title = ""): TableDoc {
 	let rEnd = rows.length;
-	while (rEnd > 0 && rows[rEnd - 1]!.every((v) => v === "")) rEnd--;
+	while (rEnd > 0 && must(rows[rEnd - 1]).every((v) => v === "")) rEnd--;
 	const trimmed = rows.slice(0, rEnd);
 	let cEnd = trimmed.reduce((m, r) => Math.max(m, r.length), 0);
 	while (cEnd > 0 && trimmed.every((r) => (r[cEnd - 1] ?? "") === "")) cEnd--;

@@ -10,15 +10,16 @@ import { Store } from "./state/store";
 import { t } from "./strings";
 import { waitForUnlock } from "./ui/lockscreen";
 import { choice, toast } from "./ui/toast";
+import { must } from "./util";
 
 function boardIdFromHash(): string | null {
 	const m = location.hash.match(/^#\/b\/([^/?#]+)/);
-	return m ? m[1]! : null;
+	return m ? must(m[1]) : null;
 }
 
 function editorIdFromHash(): string | null {
 	const m = location.hash.match(/^#\/e\/([^/?#]+)/);
-	return m ? m[1]! : null;
+	return m ? must(m[1]) : null;
 }
 
 export async function boot() {
@@ -36,7 +37,7 @@ export async function boot() {
 	let persisted = await adapter.load();
 	if (adapter.locked?.()) {
 		document.getElementById("boot-load")?.remove();
-		await waitForUnlock(document.getElementById("app")!, async () => {
+		await waitForUnlock(must(document.getElementById("app")), async () => {
 			localStorage.removeItem("scatterboard:lang");
 			localStorage.removeItem("scatterboard:theme");
 			await adapter.clear();
@@ -58,14 +59,14 @@ export async function boot() {
 		const { seedDoc } = await import("./seed");
 		doc = seedDoc();
 	} else {
-		doc = migrateDoc(persisted!.doc);
+		doc = migrateDoc(must(persisted).doc);
 	}
 	void (async () => {
 		const keep = await snapshotBlobRefs().catch(() => undefined);
 		await purgeOrphanBlobs(doc, keep);
 	})();
 	const store = new Store(doc);
-	const app = new App(document.getElementById("app")!, store, adapter);
+	const app = new App(must(document.getElementById("app")), store, adapter);
 	// First-paint filler served by index.html; the canvas covers it from
 	// here on, so it can go.
 	document.getElementById("boot-load")?.remove();

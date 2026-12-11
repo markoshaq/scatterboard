@@ -1,4 +1,5 @@
 import type { EmbedKind } from "../state/schema";
+import { must } from "../util";
 
 // Client-side provider URL parsing. Builds iframe embed URLs from the
 // pasted URL only; no fetching, no API keys.
@@ -34,7 +35,7 @@ function youtubeId(url: string): string | null {
 	}
 	if (hostIs(u, "youtube.com")) {
 		const m = u.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]{6,})/);
-		if (m) return m[1]!;
+		if (m) return must(m[1]);
 		const v = u.pathname === "/watch" ? u.searchParams.get("v") : null;
 		if (v && /^[\w-]{6,}$/.test(v)) return v;
 	}
@@ -68,11 +69,11 @@ function mapQuery(url: string): string | null {
 	const at = url.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
 	if (at) return `${at[1]},${at[2]}`;
 	const place = url.match(/\/maps\/place\/([^/@]+)/);
-	if (place) return safeDecode(place[1]!).replace(/\+/g, " ");
+	if (place) return safeDecode(must(place[1])).replace(/\+/g, " ");
 	const search = url.match(/\/maps\/search\/([^/@]+)/);
-	if (search) return safeDecode(search[1]!).replace(/\+/g, " ");
+	if (search) return safeDecode(must(search[1])).replace(/\+/g, " ");
 	const q = url.match(/[?&]q=([^&]+)/);
-	if (q) return safeDecode(q[1]!).replace(/\+/g, " ");
+	if (q) return safeDecode(must(q[1])).replace(/\+/g, " ");
 	return url;
 }
 
@@ -94,7 +95,7 @@ export function urlTitle(url: string): string | null {
 	const u = parseUrl(url);
 	if (!u || !isGoogleMaps(u)) return null;
 	const place = url.match(/\/maps\/(?:place|search)\/([^/@]+)/) ?? url.match(/[?&]q=([^&]+)/);
-	if (place) return safeDecode(place[1]!).replace(/\+/g, " ");
+	if (place) return safeDecode(must(place[1])).replace(/\+/g, " ");
 	const at = url.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
 	return at ? `${at[1]},${at[2]}` : null;
 }

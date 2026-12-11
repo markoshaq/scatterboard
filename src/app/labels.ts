@@ -2,6 +2,7 @@ import type { App } from "../app";
 import type { Action } from "../state/actions";
 import { createLabel, type Element, type ID, type Label } from "../state/schema";
 import { LABEL_COLORS } from "../ui/toolpopups";
+import { must } from "../util";
 
 // Label and reaction ops over the current selection: board label
 // CRUD, per-element label toggles, and the reaction emoji set shared
@@ -44,7 +45,7 @@ export class Labels {
 
 	createLabel(name: string) {
 		if (!this.a.boardId) return;
-		const color = LABEL_COLORS[this.boardLabels().length % LABEL_COLORS.length]!;
+		const color = must(LABEL_COLORS[this.boardLabels().length % LABEL_COLORS.length]);
 		const label = createLabel(this.a.boardId, name, color);
 		const actions: Action[] = [{ type: "label.create", label }];
 		for (const e of this.labelTargets()) {

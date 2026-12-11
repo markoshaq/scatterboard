@@ -44,6 +44,7 @@ import { openSnapshotsPanel } from "../ui/snapshotpanel";
 import { isDark, setTheme, setUiScale, systemDark } from "../ui/theme";
 import { choice, hint, toast } from "../ui/toast";
 import { openHelpMenu } from "../ui/toolpopups";
+import { must } from "../util";
 
 export class Preferences {
 	constructor(private a: App) {}
@@ -237,7 +238,7 @@ export class Preferences {
 				const i = order.indexOf(key);
 				const j = i + dir;
 				if (i < 0 || j < 0 || j >= order.length) return;
-				[order[i], order[j]] = [order[j]!, order[i]!];
+				[order[i], order[j]] = [must(order[j]), must(order[i])];
 				this.a.prefs.railOrder = order;
 				save();
 				this.a.requestRender();

@@ -1,7 +1,9 @@
+import { sel } from "../dom";
 import { copyTextToClipboard } from "../persist/blobs";
 import type { Element } from "../state/schema";
 import { swatchDoc } from "../state/schema";
 import { t } from "../strings";
+import { must } from "../util";
 import type { CardCtx } from "./factory";
 import type { CardView } from "./note";
 
@@ -62,11 +64,11 @@ function hexToHsl(hex: string): { h: number; s: number; l: number } {
 function colorName(hex: string): string {
 	const { h, s, l } = hexToHsl(hex);
 	if (s < 0.16) {
-		let best = ACHROMATIC[0]!;
+		let best = must(ACHROMATIC[0]);
 		for (const e of ACHROMATIC) if (Math.abs(e.l - l) < Math.abs(best.l - l)) best = e;
 		return best.n;
 	}
-	let best = CHROMATIC[0]!;
+	let best = must(CHROMATIC[0]);
 	let bestD = Infinity;
 	for (const e of CHROMATIC) {
 		const dh = Math.min(Math.abs(h - e.h), 360 - Math.abs(h - e.h)) / 180;
@@ -234,7 +236,7 @@ export class SwatchCard implements CardView {
 		this.node.classList.add("editing");
 		this.captionEl.contentEditable = "true";
 		this.captionEl.focus();
-		getSelection()!.selectAllChildren(this.captionEl);
+		sel().selectAllChildren(this.captionEl);
 	}
 
 	endEdit(): string {

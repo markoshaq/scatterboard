@@ -32,6 +32,7 @@ import {
 	uid,
 } from "../state/schema";
 import { t } from "../strings";
+import { must } from "../util";
 import type { AgentHost } from "./api";
 import {
 	type Dict,
@@ -133,7 +134,7 @@ function cellRef(ref: string): { r: number; c: number } {
 	const m = /^([A-Za-z]{1,2})([1-9][0-9]{0,2})$/.exec(ref);
 	if (!m) fail("bad_field", `bad cell ref ${ref}`);
 	let c = 0;
-	for (const ch of m[1]!.toUpperCase()) c = c * 26 + ch.charCodeAt(0) - 64;
+	for (const ch of must(m[1]).toUpperCase()) c = c * 26 + ch.charCodeAt(0) - 64;
 	const out = { r: Number(m[2]) - 1, c: c - 1 };
 	if (out.r >= MAX_CELL_ROW || out.c >= MAX_CELL_COL)
 		fail("too_large", `cell ref ${ref} out of range`);
@@ -148,9 +149,10 @@ function mergeCells(cur: TableCell[][], v: unknown): TableCell[][] {
 	for (const [ref, raw] of Object.entries(vObj(v, "cells"))) {
 		const { r, c } = cellRef(ref);
 		while (cells.length <= r)
-			cells.push(Array.from({ length: cells[0]!.length }, () => ({ text: "" })));
+			cells.push(Array.from({ length: must(cells[0]).length }, () => ({ text: "" })));
 		for (const row of cells) while (row.length <= c) row.push({ text: "" });
-		cells[r]![c] = { ...cells[r]![c]!, ...vCell(raw) };
+		const growRow = must(cells[r]);
+		growRow[c] = { ...must(growRow[c]), ...vCell(raw) };
 	}
 	return cells;
 }
@@ -233,7 +235,7 @@ export function mergeContent(
 			// 'text' names the thread's first comment, matching create.
 			const text = vStr(p.text, "text", 8192);
 			items = items.length
-				? [{ ...items[0]!, text }, ...items.slice(1)]
+				? [{ ...must(items[0]), text }, ...items.slice(1)]
 				: [{ id: uid(), text, createdAt: Date.now() }];
 		}
 		const top: ElementPatch = {};
@@ -462,5 +464,8 @@ export function buildElement(
 	if (p.labels !== undefined) el.labels = vLabels(d, p.labels, boardId);
 	if (p.reactions !== undefined) el.reactions = vStrArray(p.reactions, "reactions", 32);
 	actions.push({ type: "element.create", el });
-	return { id: el.id, action: actions.length > 1 ? { type: "batch", actions } : actions[0]! };
+	return {
+		id: el.id,
+		action: actions.length > 1 ? { type: "batch", actions } : must(actions[0]),
+	};
 }

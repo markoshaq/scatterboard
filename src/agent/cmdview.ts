@@ -1,4 +1,5 @@
 import type { PresentOpts } from "../state/schema";
+import { must } from "../util";
 import type { CmdCtx } from "./cmdctx";
 import { type Dict, fail, vBool, vBoolOpt, vElId, vEnum, vNum, vNumOpt, vObj } from "./validate";
 
@@ -94,9 +95,9 @@ export function prefs({ app, guard }: CmdCtx, params: unknown) {
 	const writes: [string, unknown][] = [];
 	for (const [k, v] of Object.entries(set)) {
 		if (PREF_BOOLS.has(k)) writes.push([k, vBool(v, `prefs.${k}`)]);
-		else if (PREF_ENUMS[k]) writes.push([k, vEnum(v, `prefs.${k}`, PREF_ENUMS[k]!)]);
+		else if (PREF_ENUMS[k]) writes.push([k, vEnum(v, `prefs.${k}`, must(PREF_ENUMS[k]))]);
 		else if (PREF_NUMS[k]) {
-			const [lo, hi] = PREF_NUMS[k]!;
+			const [lo, hi] = must(PREF_NUMS[k]);
 			writes.push([k, Math.min(hi, Math.max(lo, vNum(v, `prefs.${k}`)))]);
 		} else fail("bad_field", `unknown pref ${k}`);
 	}

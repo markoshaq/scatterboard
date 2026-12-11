@@ -1,5 +1,6 @@
 import type { Doc, ID } from "../state/schema";
 import { blobRefOf, iconBlobRef } from "../state/schema";
+import { must } from "../util";
 import { type CryptoBox, getBox, isSealedBlob } from "./crypto";
 
 // Binary assets live in IndexedDB, outside the doc JSON. blobRefs are
@@ -253,7 +254,7 @@ function cachedUrl(
 			const u = URL.createObjectURL(b);
 			cache.set(id, u);
 			if (cache.size > URL_CAP) {
-				const [oldest, ou] = cache.entries().next().value!;
+				const [oldest, ou] = must(cache.entries().next().value);
 				cache.delete(oldest);
 				URL.revokeObjectURL(ou);
 			}

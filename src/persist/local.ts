@@ -1,3 +1,4 @@
+import { must } from "../util";
 import { locked, pack, unpack } from "./envelope";
 import type { PersistedWorkspace, StorageAdapter } from "./storage";
 
@@ -65,7 +66,7 @@ export class LocalStorageAdapter implements StorageAdapter {
 				if (!k?.startsWith(POS_PREFIX)) continue;
 				const b = w.doc.boards[k.slice(POS_PREFIX.length)];
 				try {
-					const p = JSON.parse(localStorage.getItem(k)!) as {
+					const p = JSON.parse(must(localStorage.getItem(k))) as {
 						x?: unknown;
 						y?: unknown;
 						z?: unknown;

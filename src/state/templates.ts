@@ -1,3 +1,4 @@
+import { must } from "../util";
 import type { Action } from "./actions";
 import { remapElements } from "./clone";
 import {
@@ -81,7 +82,7 @@ export function builtinTemplates(): Template[] {
 			},
 		}),
 	]);
-	sprint.elements[4]!.parentId = "s-c1";
+	must(sprint.elements[4]).parentId = "s-c1";
 
 	const mood = tpl("builtin:mood", "Moodboard", [
 		el("m-h", "heading", 0, 0, 300, { heading: { text: "Moodboard", level: 1 } }),
@@ -109,8 +110,8 @@ export function builtinTemplates(): Template[] {
 		el("r-q2", "note", 0, 0, undefined, { note: { text: "What would change our mind?" } }),
 		el("r-n", "note", 660, 80, 240, { note: { text: "Paste links and sources as you find them" } }),
 	]);
-	research.elements[3]!.parentId = "r-c";
-	research.elements[4]!.parentId = "r-c";
+	must(research.elements[3]).parentId = "r-c";
+	must(research.elements[4]).parentId = "r-c";
 
 	const week = tpl("builtin:week", "Week planner", [
 		el("w-h", "heading", 0, 0, 300, { heading: { text: "This week", level: 1 } }),

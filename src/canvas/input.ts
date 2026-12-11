@@ -1,6 +1,7 @@
 import type { App } from "../app";
 import { boardRefOf, type ID } from "../state/schema";
 import { releaseGuard } from "../ui/util";
+import { must } from "../util";
 import type { LineHit } from "./lines";
 
 const DRAG_SLOP = 3;
@@ -71,7 +72,7 @@ export function attachPointer(root: HTMLElement, app: App) {
 			// `touches`, so re-add it to keep the tracked pair intact.
 			if (activePointer !== null) {
 				const firstId = activePointer;
-				const firstPos = touches.get(firstId)!;
+				const firstPos = must(touches.get(firstId));
 				window.dispatchEvent(
 					new PointerEvent("pointercancel", { pointerId: firstId, pointerType: "touch" }),
 				);

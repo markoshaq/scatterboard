@@ -1,3 +1,4 @@
+import { sel as getSel } from "../dom";
 import type { Element } from "../state/schema";
 import { headingDoc } from "../state/schema";
 import { t } from "../strings";
@@ -109,7 +110,7 @@ export class HeadingCard implements CardView {
 		}
 		this.textEl.contentEditable = "true";
 		this.textEl.focus();
-		const sel = getSelection()!;
+		const sel = getSel();
 		sel.selectAllChildren(this.textEl);
 		sel.collapseToEnd();
 	}

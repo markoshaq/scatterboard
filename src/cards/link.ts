@@ -1,3 +1,4 @@
+import { sel as getSel } from "../dom";
 import { parseUrlText } from "../ingest/files";
 import { EMBED_ALLOW, embedSrc, hostOf, providerOf, urlTitle } from "../net/embeds";
 import { isSafeUrl } from "../state/sane";
@@ -6,6 +7,7 @@ import { embedDoc } from "../state/schema";
 import { t } from "../strings";
 import { ICONS } from "../ui/icons";
 import { cardBg } from "../ui/theme";
+import { must } from "../util";
 import type { CardCtx } from "./factory";
 import type { CardView } from "./note";
 
@@ -206,7 +208,9 @@ export class LinkCard implements CardView {
 		const el = this.ctx.doc.elements[this.id];
 		if (!el) return;
 		const content: TypeContent =
-			"link" in el.content ? { link: { ...patch } } : { embed: { kind: this.kind!, ...patch } };
+			"link" in el.content
+				? { link: { ...patch } }
+				: { embed: { kind: must(this.kind), ...patch } };
 		this.ctx.events.onContent(this.id, content);
 	}
 
@@ -220,7 +224,7 @@ export class LinkCard implements CardView {
 			if (this.editing) this.ctx.events.onEditEnd(this.id);
 			return;
 		}
-		this.dispatch({ ...c!, url, title: urlTitle(url) ?? hostOf(url) });
+		this.dispatch({ ...must(c), url, title: urlTitle(url) ?? hostOf(url) });
 		this.urlInput.value = "";
 		if (this.editing) this.ctx.events.onEditEnd(this.id);
 	}
@@ -403,7 +407,7 @@ export class LinkCard implements CardView {
 		const target = field === "caption" ? this.capEl : this.titleEl;
 		target.contentEditable = "true";
 		target.focus();
-		const sel = getSelection()!;
+		const sel = getSel();
 		sel.selectAllChildren(target);
 		sel.collapseToEnd();
 	}

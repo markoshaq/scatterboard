@@ -2,6 +2,7 @@ import type { App } from "../app";
 import { normRect, rectsIntersect } from "../canvas/hit";
 import { cardAriaLabel } from "../cards/factory";
 import type { Element, ID } from "../state/schema";
+import { must } from "../util";
 
 export class Selection {
 	constructor(private a: App) {}
@@ -101,7 +102,7 @@ export class Selection {
 			const vr = this.a.vp.viewRect();
 			const cx = vr.x + vr.w / 2;
 			const cy = vr.y + vr.h / 2;
-			let best = els[0]!;
+			let best = must(els[0]);
 			let bd = Infinity;
 			for (const c of els) {
 				const d = (c.r.x + c.r.w / 2 - cx) ** 2 + (c.r.y + c.r.h / 2 - cy) ** 2;
@@ -120,8 +121,9 @@ export class Selection {
 			const i = els.findIndex((c) => c.e.id === cur);
 			// No focused card: step in from the reading-order edge, same
 			// as present.step, instead of modulo-wrapping to len-2.
-			target =
-				els[i < 0 ? (dir === 1 ? 0 : els.length - 1) : (i + dir + els.length) % els.length]!.e;
+			target = must(
+				els[i < 0 ? (dir === 1 ? 0 : els.length - 1) : (i + dir + els.length) % els.length],
+			).e;
 		}
 		const r = this.a.layer.rectOf(target);
 		if (!rectsIntersect(r, this.a.vp.viewRect())) this.a.view.centerOn(r);

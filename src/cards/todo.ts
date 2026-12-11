@@ -1,9 +1,11 @@
+import { sel } from "../dom";
 import { doneWithRecur } from "../state/recur";
 import type { Element, TodoDoc, TodoItem } from "../state/schema";
 import { NOTE_MAX_W, todoDoc, uid } from "../state/schema";
 import { relDue, t } from "../strings";
 import { ICONS } from "../ui/icons";
 import { cardBg } from "../ui/theme";
+import { must } from "../util";
 import type { CardCtx } from "./factory";
 import type { CardView, DuePopupValue, PopupHandle } from "./note";
 
@@ -77,7 +79,7 @@ export class TodoCard implements CardView {
 		this.itemsEl.addEventListener("input", (e) => {
 			const rowEl = (e.target as HTMLElement).closest(".todo-item") as HTMLElement | null;
 			if (!rowEl || !(e.target as HTMLElement).classList.contains("todo-text")) return;
-			this.pushItemText(rowEl.dataset.iid!, this.readItemText(e.target as HTMLElement));
+			this.pushItemText(must(rowEl.dataset.iid), this.readItemText(e.target as HTMLElement));
 		});
 		this.itemsEl.addEventListener("keydown", (e) => this.onItemKeydown(e));
 		this.itemsEl.addEventListener("pointerdown", (e) => {
@@ -92,11 +94,11 @@ export class TodoCard implements CardView {
 			if (!rowEl) return;
 			if (Math.hypot(e.clientX - this.downAt.x, e.clientY - this.downAt.y) > 4) return;
 			if (target.closest(".todo-check")) {
-				this.toggleDone(rowEl.dataset.iid!);
+				this.toggleDone(must(rowEl.dataset.iid));
 			} else if (target.closest(".todo-react-btn")) {
-				this.openReacts(rowEl.dataset.iid!);
+				this.openReacts(must(rowEl.dataset.iid));
 			} else if (target.closest(".todo-due")) {
-				this.openDue(rowEl.dataset.iid!);
+				this.openDue(must(rowEl.dataset.iid));
 			}
 		});
 
@@ -303,9 +305,9 @@ export class TodoCard implements CardView {
 		const row = this.rows.get(iid);
 		if (!row) return;
 		row.text.focus();
-		const sel = getSelection()!;
-		sel.selectAllChildren(row.text);
-		sel.collapseToEnd();
+		const s = sel();
+		s.selectAllChildren(row.text);
+		s.collapseToEnd();
 	}
 
 	private makeRow(item: TodoItem): Row {
@@ -405,11 +407,11 @@ export class TodoCard implements CardView {
 				hasDue &&
 				!item.done &&
 				(item.dueTime
-					? item.dueAt! < now
-					: new Date(item.dueAt!).setHours(0, 0, 0, 0) < new Date(now).setHours(0, 0, 0, 0));
+					? must(item.dueAt) < now
+					: new Date(must(item.dueAt)).setHours(0, 0, 0, 0) < new Date(now).setHours(0, 0, 0, 0));
 			r.due.classList.toggle("has-due", hasDue);
 			r.due.classList.toggle("overdue", late);
-			const base = hasDue ? relDue(item.dueAt!, item.dueTime === true) : "";
+			const base = hasDue ? relDue(must(item.dueAt), item.dueTime === true) : "";
 			const label = hasDue ? (item.recur ? `${base} ↻` : base) : CAL_ICON;
 			if (r.due.dataset.lbl !== label) {
 				r.due.dataset.lbl = label;
@@ -426,9 +428,9 @@ export class TodoCard implements CardView {
 			this.pendingFocus = null;
 			if (pf === "title") {
 				this.titleEl.focus();
-				const sel = getSelection()!;
-				sel.selectAllChildren(this.titleEl);
-				sel.collapseToEnd();
+				const s = sel();
+				s.selectAllChildren(this.titleEl);
+				s.collapseToEnd();
 			} else {
 				this.focusItem(pf);
 			}
@@ -459,14 +461,14 @@ export class TodoCard implements CardView {
 					"offsetNode" in range ? (range as { offsetNode: Node }).offsetNode : range.startContainer;
 				const hostEl = node instanceof HTMLElement ? node : node.parentElement;
 				if (hostEl && this.node.contains(node) && hostEl.closest(".todo-text, .todo-title")) {
-					const sel = getSelection()!;
-					sel.removeAllRanges();
+					const s = sel();
+					s.removeAllRanges();
 					const r = document.createRange();
 					const offset =
 						"offsetNode" in range ? (range as { offset: number }).offset : range.startOffset;
 					r.setStart(node, offset);
 					r.collapse(true);
-					sel.addRange(r);
+					s.addRange(r);
 					return;
 				}
 			}

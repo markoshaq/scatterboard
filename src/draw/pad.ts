@@ -3,6 +3,7 @@ import { t } from "../strings";
 import { ICONS } from "../ui/icons";
 import { openToolPopup } from "../ui/popup";
 import { mkToolbarBtn } from "../ui/toolbar";
+import { must } from "../util";
 import {
 	cloneStrokes,
 	hitStroke,
@@ -41,8 +42,8 @@ function inkWidths(s: Stroke, pressures: number[], times: number[]): number[] {
 			f = 0.3 + p * 1.5;
 		} else {
 			const i0 = Math.max(0, i - 1);
-			const [px, py] = s.pts[i]!;
-			const [px0, py0] = s.pts[i0]!;
+			const [px, py] = must(s.pts[i]);
+			const [px0, py0] = must(s.pts[i0]);
 			const dist = Math.hypot(px - px0, py - py0);
 			const dt = Math.max(4, (times[i] ?? 0) - (times[i0] ?? 0));
 			const v = dist / dt; // px per ms
@@ -87,8 +88,8 @@ export class DrawPad {
 	private past: Stroke[][] = [];
 	private future: Stroke[][] = [];
 	private tool: Tool = "pen";
-	private color = DRAW_COLORS[0]!;
-	private prevColor = DRAW_COLORS[1]!;
+	private color = must(DRAW_COLORS[0]);
+	private prevColor = must(DRAW_COLORS[1]);
 	private sizeIdx = 1;
 	private sel = -1;
 	private opts: DrawPadOpts;
@@ -311,7 +312,7 @@ export class DrawPad {
 
 	private cycleColor() {
 		const i = DRAW_COLORS.indexOf(this.color);
-		this.setColor(DRAW_COLORS[(i + 1) % DRAW_COLORS.length]!);
+		this.setColor(must(DRAW_COLORS[(i + 1) % DRAW_COLORS.length]));
 	}
 
 	private setTool(tool: Tool) {
@@ -388,7 +389,7 @@ export class DrawPad {
 		const project = this.project;
 		if (!surface || !project) return;
 		const before = cloneStrokes(this.strokes);
-		const size = DRAW_SIZES[this.sizeIdx]!;
+		const size = must(DRAW_SIZES[this.sizeIdx]);
 		const stroke: Stroke = { pts: [[p.x, p.y]], color: this.color, size };
 		this.sel = -1;
 		this.live = strokePathEl(stroke);

@@ -12,6 +12,7 @@ import {
 	UNSORTED,
 } from "../state/schema";
 import { sanitizeHtml, scrubContent } from "../ui/sanitize";
+import { must } from "../util";
 
 // One agent command payload may not exceed this per string.
 const MAX_STR = 100 * 1024;
@@ -178,7 +179,7 @@ export function vLineEnd(doc: Doc, v: unknown, name: string, boardId?: ID): Line
 	const end: LineEnd = { x: vNum(o.x, `${name}.x`), y: vNum(o.y, `${name}.y`) };
 	if (o.el !== undefined) {
 		const id = vElId(doc, o.el, `${name}.el`);
-		const target = doc.elements[id]!;
+		const target = must(doc.elements[id]);
 		// Anchored ends must be cards on the line's own board; lines,
 		// annotations and comments can never be endpoints.
 		if (boardId !== undefined && target.boardId !== boardId) {

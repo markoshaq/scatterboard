@@ -1,5 +1,6 @@
 import { DrawPad } from "../../draw/pad";
 import type { Stroke } from "../../state/schema";
+import { must } from "../../util";
 import { fitScale } from "./shared";
 import type { ImgModeCtx } from "./types";
 
@@ -12,7 +13,7 @@ export function mountDraw(m: ImgModeCtx): () => void {
 	stage.style.width = `${m.natW * s}px`;
 	stage.style.height = `${m.natH * s}px`;
 	const img = document.createElement("img");
-	img.src = m.url!;
+	img.src = must(m.url);
 	img.draggable = false;
 	img.alt = "";
 	stage.appendChild(img);

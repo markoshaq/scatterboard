@@ -1,3 +1,4 @@
+import { must } from "../util";
 import {
 	type Action,
 	applyAction,
@@ -107,7 +108,7 @@ export class Store {
 			const key = coalesceKey(inv);
 			const idx = key !== null ? g.undoIdx.get(key) : undefined;
 			if (key !== null && idx !== undefined) {
-				g.undo[idx] = mergePatch(inv, g.undo[idx]!);
+				g.undo[idx] = mergePatch(inv, must(g.undo[idx]));
 			} else {
 				kept.push(inv);
 			}
@@ -125,7 +126,7 @@ export class Store {
 			const key = coalesceKey(leaf);
 			const idx = key !== null ? g.redoIdx.get(key) : undefined;
 			if (key !== null && idx !== undefined) {
-				g.redo[idx] = mergePatch(g.redo[idx]!, leaf);
+				g.redo[idx] = mergePatch(must(g.redo[idx]), leaf);
 			} else {
 				if (key !== null) g.redoIdx.set(key, g.redo.length);
 				g.redo.push(leaf);

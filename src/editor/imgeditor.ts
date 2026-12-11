@@ -2,6 +2,7 @@ import { imageBlob } from "../persist/blobs";
 import type { Element, ImageDoc } from "../state/schema";
 import { imageDoc } from "../state/schema";
 import { t } from "../strings";
+import { must } from "../util";
 import type { EditorHandle } from "./doceditor";
 import { mountBg } from "./img/bgmode";
 import { mountDraw } from "./img/drawmode";
@@ -96,12 +97,12 @@ export function openImageEditor(el: Element, mode: ImgMode, ctx: ImgEditorCtx): 
 				return;
 			}
 			mctx.url = URL.createObjectURL(blob);
-			mctx.natW = c0.natW ?? mctx.bmp!.width;
-			mctx.natH = c0.natH ?? mctx.bmp!.height;
+			mctx.natW = c0.natW ?? must(mctx.bmp).width;
+			mctx.natH = c0.natH ?? must(mctx.bmp).height;
 			if (closed) {
 				URL.revokeObjectURL(mctx.url);
 				mctx.url = null;
-				mctx.bmp!.close();
+				must(mctx.bmp).close();
 				mctx.bmp = null;
 				return;
 			}

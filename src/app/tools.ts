@@ -1,6 +1,7 @@
 import type { App } from "../app";
 import { asTableEditing, asTodoEditing, type TableEditing } from "../cards/caps";
 import { serializeCsv } from "../cards/table/csv";
+import { ctx2d } from "../dom";
 import { downloadTextFile } from "../draw/strokes";
 import { type ImgMode, imgModeParam } from "../editor/imgmode";
 import { canvasBlob } from "../editor/imgops";
@@ -657,7 +658,7 @@ export class RailTools {
 					const cv = document.createElement("canvas");
 					cv.width = c.natW || img.naturalWidth || 300;
 					cv.height = c.natH || img.naturalHeight || 150;
-					cv.getContext("2d")!.drawImage(img, 0, 0, cv.width, cv.height);
+					ctx2d(cv).drawImage(img, 0, 0, cv.width, cv.height);
 					const png = await canvasBlob(cv, true);
 					if (!png) {
 						toast(t("copyFail"), "err");

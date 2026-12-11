@@ -4,6 +4,7 @@ import type { Element } from "../state/schema";
 import { fileDoc } from "../state/schema";
 import { ICONS } from "../ui/icons";
 import { cardBg } from "../ui/theme";
+import { must } from "../util";
 import type { CardCtx } from "./factory";
 import type { CardView } from "./note";
 
@@ -99,7 +100,7 @@ export class FileCard implements CardView {
 				this.previewEl.appendChild(f);
 				this.node.insertBefore(this.previewEl, this.node.firstChild);
 			}
-			const f = this.previewEl.querySelector("iframe")!;
+			const f = must(this.previewEl.querySelector("iframe"));
 			f.removeAttribute("src");
 			const ref = c.blobRef;
 			void blobUrl(ref).then((u) => {

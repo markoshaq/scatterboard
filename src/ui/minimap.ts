@@ -1,5 +1,6 @@
 import type { App } from "../app";
 import { unionRect } from "../canvas/hit";
+import { must } from "../util";
 import { cardBg, isDark } from "./theme";
 
 const MAP_W = 180;
@@ -88,8 +89,8 @@ export class Minimap {
 		}
 		// The view rect joins the bounds so it can never slide off-map.
 		const view = { x: -vp.x / vp.z, y: -vp.y / vp.z, w: vp.vw / vp.z, h: vp.vh / vp.z };
-		const cards = unionRect(els.map((e) => this.a.layer.rectOf(e)))!;
-		const u = unionRect([cards, view])!;
+		const cards = must(unionRect(els.map((e) => this.a.layer.rectOf(e))));
+		const u = must(unionRect([cards, view]));
 		const pad = 6;
 		this.scale = Math.min(
 			(MAP_W - pad * 2) / Math.max(u.w, 1),

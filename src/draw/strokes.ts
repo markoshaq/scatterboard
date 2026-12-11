@@ -1,5 +1,6 @@
 import type { Stroke } from "../state/schema";
 import { strokesBBox } from "../state/schema";
+import { must } from "../util";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -14,7 +15,7 @@ export function cloneStrokes(strokes: Stroke[]): Stroke[] {
 export function strokeD(s: Stroke): string {
 	if (!s.pts.length) return "";
 	if (s.pts.length === 1) {
-		const [x, y] = s.pts[0]!;
+		const [x, y] = must(s.pts[0]);
 		return `M ${x} ${y} L ${x + 0.01} ${y + 0.01}`;
 	}
 	let d = `M ${s.pts[0]?.[0]} ${s.pts[0]?.[1]}`;
@@ -28,17 +29,17 @@ export function strokeOutlineD(s: Stroke): string {
 	const w = s.widths;
 	if (!w || !s.pts.length) return strokeD(s);
 	if (s.pts.length === 1) {
-		const [x, y] = s.pts[0]!;
-		const r = Math.max(0.4, w[0]! / 2);
+		const [x, y] = must(s.pts[0]);
+		const r = Math.max(0.4, must(w[0]) / 2);
 		return `M ${x - r} ${y} a ${r} ${r} 0 1 0 ${2 * r} 0 a ${r} ${r} 0 1 0 ${-2 * r} 0 Z`;
 	}
 	const n = s.pts.length;
 	const left: [number, number][] = [];
 	const right: [number, number][] = [];
 	for (let i = 0; i < n; i++) {
-		const [x, y] = s.pts[i]!;
-		const [px, py] = s.pts[Math.max(0, i - 1)]!;
-		const [nx, ny] = s.pts[Math.min(n - 1, i + 1)]!;
+		const [x, y] = must(s.pts[i]);
+		const [px, py] = must(s.pts[Math.max(0, i - 1)]);
+		const [nx, ny] = must(s.pts[Math.min(n - 1, i + 1)]);
 		let dx = nx - px;
 		let dy = ny - py;
 		const len = Math.hypot(dx, dy) || 1;
@@ -82,13 +83,15 @@ function segDist(px: number, py: number, ax: number, ay: number, bx: number, by:
 // Distance from a point to the stroke polyline; Infinity for empty strokes.
 function strokeDist(s: Stroke, x: number, y: number): number {
 	if (!s.pts.length) return Infinity;
-	if (s.pts.length === 1) return Math.hypot(x - s.pts[0]![0], y - s.pts[0]![1]);
+	if (s.pts.length === 1) {
+		const [sx, sy] = must(s.pts[0]);
+		return Math.hypot(x - sx, y - sy);
+	}
 	let best = Infinity;
 	for (let i = 0; i + 1 < s.pts.length; i++) {
-		best = Math.min(
-			best,
-			segDist(x, y, s.pts[i]![0], s.pts[i]![1], s.pts[i + 1]![0], s.pts[i + 1]![1]),
-		);
+		const a = must(s.pts[i]);
+		const b = must(s.pts[i + 1]);
+		best = Math.min(best, segDist(x, y, a[0], a[1], b[0], b[1]));
 	}
 	return best;
 }
@@ -96,11 +99,11 @@ function strokeDist(s: Stroke, x: number, y: number): number {
 // Topmost stroke whose line passes within tol of (x, y).
 export function hitStroke(strokes: Stroke[], x: number, y: number, tol: number): number {
 	for (let i = strokes.length - 1; i >= 0; i--) {
-		const s = strokes[i]!;
+		const s = must(strokes[i]);
 		// Loop, not a spread: a >65k-point stroke would throw a RangeError.
 		let w = s.size;
 		if (s.widths?.length) {
-			w = s.widths[0]!;
+			w = must(s.widths[0]);
 			for (const ww of s.widths) if (ww > w) w = ww;
 		}
 		if (strokeDist(s, x, y) <= w / 2 + tol) return i;

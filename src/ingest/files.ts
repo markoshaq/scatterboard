@@ -1,4 +1,5 @@
 import { csvToTableDoc, parseCsv } from "../cards/table/csv";
+import { ctx2d } from "../dom";
 import { neutralizeScriptType, putBlob } from "../persist/blobs";
 import type { Action } from "../state/actions";
 import {
@@ -12,6 +13,7 @@ import {
 } from "../state/schema";
 import { t } from "../strings";
 import { toast } from "../ui/toast";
+import { must } from "../util";
 
 export interface IngestApi {
 	doc: Doc;
@@ -88,7 +90,7 @@ export async function prepareImage(file: Blob): Promise<PreparedImage> {
 		const cv = document.createElement("canvas");
 		cv.width = w;
 		cv.height = h;
-		const ctx = cv.getContext("2d")!;
+		const ctx = ctx2d(cv);
 		ctx.drawImage(bmp, 0, 0, w, h);
 		const jpeg = await toBlob(cv, "image/jpeg", JPEG_Q);
 		let best = jpeg;
@@ -144,7 +146,7 @@ export async function ingestFiles(
 				const rows = parseCsv(await file.text());
 				const title = file.name.replace(/\.csv$/i, "");
 				const table = csvToTableDoc(rows, title);
-				if (table.cells.length > 0 && table.cells[0]!.length > 0) {
+				if (table.cells.length > 0 && must(table.cells[0]).length > 0) {
 					const el = createTable(api.doc, api.boardId, pt.x, pt.y);
 					el.content = { table };
 					el.parentId = parentId;

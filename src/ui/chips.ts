@@ -1,5 +1,6 @@
 import type { Rect } from "../canvas/viewport";
 import type { Doc, Element, ID } from "../state/schema";
+import { must } from "../util";
 
 interface ChipsEvents {
 	onChip(id: ID, kind: "label" | "reaction", chip: HTMLElement): void;
@@ -51,7 +52,8 @@ export class ChipsLayer {
 						: chip.closest(".chip-react")
 							? "reaction"
 							: null;
-					if (kind && row!.dataset.id) this.events.onChip(row!.dataset.id, kind, chip);
+					const id = must(row).dataset.id;
+					if (kind && id) this.events.onChip(id, kind, chip);
 				});
 				this.rows.set(el.id, row);
 			}

@@ -1,3 +1,4 @@
+import { sel } from "../dom";
 import { strokePathEl } from "../draw/strokes";
 import { imageBlobUrl } from "../persist/blobs";
 import type { Element, Stroke } from "../state/schema";
@@ -189,7 +190,7 @@ export class ImageCard implements CardView {
 		if (field !== "caption") return;
 		this.capEl.contentEditable = "true";
 		this.capEl.focus();
-		getSelection()!.selectAllChildren(this.capEl);
+		sel().selectAllChildren(this.capEl);
 	}
 
 	endEdit(): string {

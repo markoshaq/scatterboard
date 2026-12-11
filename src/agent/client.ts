@@ -1,5 +1,6 @@
 import { t } from "../strings";
 import { toast } from "../ui/toast";
+import { must } from "../util";
 import type { AgentApi, AgentHost } from "./api";
 import { AgentError, type Dict } from "./validate";
 
@@ -82,7 +83,7 @@ export function startClient(
 		}
 		ws = new WebSocket(`ws://127.0.0.1:${port}`);
 		ws.onopen = () => {
-			ws!.send(JSON.stringify({ type: "hello", role: "app" }));
+			must(ws).send(JSON.stringify({ type: "hello", role: "app" }));
 		};
 		ws.onmessage = (ev) => {
 			let msg: Dict;
@@ -114,10 +115,10 @@ export function startClient(
 			try {
 				if (bridge) {
 					auth.bridgeId = bridge.id;
-					auth.mac = await hmacHex(bridge.key, nonce!);
+					auth.mac = await hmacHex(bridge.key, must(nonce));
 					authedSecret = bridge.key;
 				} else if (opts.token) {
-					auth.tokenMac = await hmacHex(opts.token, nonce!);
+					auth.tokenMac = await hmacHex(opts.token, must(nonce));
 					authedSecret = opts.token;
 				} else {
 					// Nothing to prove with: stay enabled so a later pairing URL

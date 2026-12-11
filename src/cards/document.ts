@@ -1,3 +1,4 @@
+import { sel as getSel } from "../dom";
 import type { Element } from "../state/schema";
 import { documentDoc, wordCount } from "../state/schema";
 import { t, wordsText } from "../strings";
@@ -163,7 +164,7 @@ export class DocumentCard implements CardView {
 		const target = field === "caption" && c?.displayMode === "detail" ? this.capEl : this.titleEl;
 		target.contentEditable = "true";
 		target.focus();
-		const sel = getSelection()!;
+		const sel = getSel();
 		sel.selectAllChildren(target);
 		sel.collapseToEnd();
 	}

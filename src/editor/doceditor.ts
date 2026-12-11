@@ -1,3 +1,4 @@
+import { sel as getSel } from "../dom";
 import { downloadTextFile } from "../draw/strokes";
 import { slugFileName } from "../export/download";
 import type { Board, DocumentDoc, Element, ID } from "../state/schema";
@@ -138,7 +139,7 @@ export function openDocumentEditor(_el: Element, ctx: DocEditorCtx): EditorHandl
 		if (e.key === "Enter") {
 			e.preventDefault();
 			body.focus();
-			const sel = getSelection()!;
+			const sel = getSel();
 			sel.selectAllChildren(body);
 			sel.collapseToStart();
 		}
@@ -146,7 +147,7 @@ export function openDocumentEditor(_el: Element, ctx: DocEditorCtx): EditorHandl
 
 	const insertNode = (node: Node) => {
 		body.focus();
-		const sel = getSelection()!;
+		const sel = getSel();
 		if (!sel.rangeCount || !body.contains(sel.anchorNode)) {
 			sel.selectAllChildren(body);
 			sel.collapseToEnd();
@@ -163,7 +164,7 @@ export function openDocumentEditor(_el: Element, ctx: DocEditorCtx): EditorHandl
 
 	const insertHr = () => {
 		body.focus();
-		const sel = getSelection()!;
+		const sel = getSel();
 		if (!sel.rangeCount || !body.contains(sel.anchorNode)) {
 			sel.selectAllChildren(body);
 			sel.collapseToEnd();
@@ -341,7 +342,7 @@ export function openDocumentEditor(_el: Element, ctx: DocEditorCtx): EditorHandl
 	window.addEventListener("keydown", onKey, true);
 
 	body.focus();
-	const sel = getSelection()!;
+	const sel = getSel();
 	sel.selectAllChildren(body);
 	sel.collapseToStart();
 

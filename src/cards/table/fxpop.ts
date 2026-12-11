@@ -1,3 +1,4 @@
+import { sel as getSel } from "../../dom";
 import type { CardCtx } from "../factory";
 import { FORMULA_NAMES } from "../formula";
 import type { PopupHandle } from "../note";
@@ -76,7 +77,7 @@ export class TableFx {
 		el.textContent = `=${name}(`;
 		this.host.pushCell(el);
 		el.focus();
-		const sel = getSelection()!;
+		const sel = getSel();
 		sel.selectAllChildren(el);
 		sel.collapseToEnd();
 	}

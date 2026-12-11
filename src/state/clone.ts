@@ -1,3 +1,4 @@
+import { must } from "../util";
 import type { Doc, Element, ID, LineEnd } from "./schema";
 import { nextZ, uid } from "./schema";
 
@@ -32,7 +33,8 @@ export function remapElements(
 	// New z values follow the sources' stacking order, not input order
 	// (selection order is click order; doc order is insertion order).
 	const zs = new Array<number>(els.length);
-	for (const i of els.map((_, i) => i).sort((a, b) => els[a]!.z - els[b]!.z)) zs[i] = nextZ(doc);
+	for (const i of els.map((_, i) => i).sort((a, b) => must(els[a]).z - must(els[b]).z))
+		zs[i] = nextZ(doc);
 	const now = Date.now();
 	const labelId =
 		opts.labelId ?? ((lid: ID, bid: ID) => (doc.labels[lid]?.boardId === bid ? lid : null));
@@ -40,17 +42,17 @@ export function remapElements(
 		const boardId = targetBoard(e);
 		const clone: Element = {
 			...e,
-			id: newIds[i]!,
+			id: must(newIds[i]),
 			boardId,
 			x: e.x + dx,
 			y: e.y + dy,
-			z: zs[i]!,
+			z: must(zs[i]),
 			labels: e.labels.map((l) => labelId(l, boardId)).filter((l): l is ID => !!l),
 			createdAt: now,
 			modifiedAt: now,
 			content: structuredClone(e.content),
 		};
-		clone.parentId = e.parentId && idMap.has(e.parentId) ? idMap.get(e.parentId)! : null;
+		clone.parentId = e.parentId && idMap.has(e.parentId) ? must(idMap.get(e.parentId)) : null;
 		// A clone always lands filed (canvas or column), never in
 		// Unsorted, so a copied unsortedAt would be a stale stamp.
 		delete clone.unsortedAt;
@@ -63,7 +65,8 @@ export function remapElements(
 		if ("line" in clone.content && "line" in e.content) {
 			const l = e.content.line;
 			const remapEnd = (end: LineEnd, which: "from" | "to"): LineEnd => {
-				if (end.el !== undefined && idMap.has(end.el)) return { ...end, el: idMap.get(end.el)! };
+				if (end.el !== undefined && idMap.has(end.el))
+					return { ...end, el: must(idMap.get(end.el)) };
 				const p = opts.resolveEnd?.(e, which);
 				return p
 					? { x: Math.round(p.x + dx), y: Math.round(p.y + dy) }

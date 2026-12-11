@@ -12,6 +12,7 @@ import {
 import { relTime, t } from "../strings";
 import { ICONS } from "../ui/icons";
 import { dayGroupLabel, panelEmpty } from "../ui/panel";
+import { must } from "../util";
 
 // Trash rows render newest-deleted first, grouped by day below; the
 // shift-click range select reads the same order.
@@ -177,7 +178,7 @@ export class Trash {
 		const actions: Action[] = [];
 		const created: ID[] = [];
 		for (const [id, entry] of entries) {
-			const boardId = target.get(id)!;
+			const boardId = must(target.get(id));
 			let parentId: ID | null = null;
 			const p = entry.el.parentId;
 			if (p !== null && p !== UNSORTED) {

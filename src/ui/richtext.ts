@@ -3,6 +3,9 @@
 // class (small, callout, checkbox), inline code, palette colour clearing and
 // markdown autoformat are hand-rolled.
 
+import { sel } from "../dom";
+import { must } from "../util";
+
 export type BlockStyle = "h2" | "h3" | "p" | "small" | "code" | "callout" | "quote";
 
 export const TEXT_COLORS: (string | null)[] = [
@@ -22,7 +25,7 @@ export const HIGHLIGHTS: (string | null)[] = [
 	"#d5d8da",
 ];
 
-let lastHighlight = HIGHLIGHTS[1]!;
+let lastHighlight = must(HIGHLIGHTS[1]);
 
 const BLOCK_TAG: Record<BlockStyle, string> = {
 	h2: "h2",
@@ -151,7 +154,7 @@ export function ensureBlockChildren(root: HTMLElement) {
 	const flush = () => {
 		if (!run.length) return;
 		const p = document.createElement("p");
-		root.insertBefore(p, run[0]!);
+		root.insertBefore(p, must(run[0]));
 		for (const n of run) p.appendChild(n);
 		run = [];
 	};
@@ -317,7 +320,7 @@ export function applyLink(root: HTMLElement, url: string, range: Range) {
 	const href = safeHref(url);
 	if (!href) return;
 	ensureCssMode();
-	const s = getSelection()!;
+	const s = sel();
 	s.removeAllRanges();
 	s.addRange(range);
 	document.execCommand("createLink", false, href);

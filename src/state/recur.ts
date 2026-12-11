@@ -1,3 +1,4 @@
+import { must } from "../util";
 import { type RecurRule, type TodoItem, uid } from "./schema";
 
 function stepOnce(ts: number, rule: RecurRule): number {
@@ -46,7 +47,7 @@ export function nextOccurrence(dueAt: number, rule: RecurRule, now = Date.now())
 export function doneWithRecur(items: TodoItem[], iid: string, now = Date.now()): TodoItem[] {
 	const idx = items.findIndex((i) => i.id === iid);
 	if (idx < 0) return items;
-	const item = items[idx]!;
+	const item = must(items[idx]);
 	if (item.done) {
 		return items.map((i, k) => (k === idx ? { ...i, done: false } : i));
 	}

@@ -1,5 +1,7 @@
+import { ctx2d } from "../../dom";
 import { t } from "../../strings";
 import { ICONS } from "../../ui/icons";
+import { must } from "../../util";
 import { type CropRect, cropImage, oriented } from "../imgops";
 import { bakeAndPatch, mkAct, mkBar, mkBtn, mkSep, stageMax } from "./shared";
 import type { ImgModeCtx } from "./types";
@@ -12,7 +14,7 @@ export function mountEdit(m: ImgModeCtx): () => void {
 	let flipV = false;
 	let crop: CropRect | null = null;
 	let cropping = false;
-	let stage = oriented(m.bmp!, 0, false, false);
+	let stage = oriented(must(m.bmp), 0, false, false);
 
 	const wrap = document.createElement("div");
 	wrap.className = "im-edit-stage";
@@ -30,7 +32,7 @@ export function mountEdit(m: ImgModeCtx): () => void {
 		cv.height = stage.height;
 		cv.style.width = `${stage.width * scale}px`;
 		cv.style.height = `${stage.height * scale}px`;
-		cv.getContext("2d")!.drawImage(stage, 0, 0);
+		ctx2d(cv).drawImage(stage, 0, 0);
 		if (crop && crop.w >= 4 && crop.h >= 4) {
 			cropEl.style.display = "";
 			cropEl.style.left = `${crop.x * scale}px`;
@@ -43,7 +45,7 @@ export function mountEdit(m: ImgModeCtx): () => void {
 	}
 
 	function rebuild() {
-		stage = oriented(m.bmp!, rotQ, flipH, flipV);
+		stage = oriented(must(m.bmp), rotQ, flipH, flipV);
 		crop = null;
 		render();
 	}

@@ -1,6 +1,7 @@
 import type { Element, ElementType, EmbedKind } from "../state/schema";
 import { documentDoc } from "../state/schema";
 import { t } from "../strings";
+import { must } from "../util";
 import { ICONS } from "./icons";
 import { bindVvh, haspopup, openToolPopup, type ToolPopup } from "./popup";
 import { DROP_EXCLUDE, dragGhost, mobileShell } from "./util";
@@ -280,7 +281,7 @@ export function editRailType(type: ElementType): boolean {
 }
 
 function toolsFor(sel: Element[]): ToolId[] {
-	if (sel.length === 1) return singleTools(sel[0]!);
+	if (sel.length === 1) return singleTools(must(sel[0]));
 	const tools: ToolId[] = ["color", "align"];
 	if (sel.filter((e) => e.type !== "line" && e.parentId === null).length >= 3)
 		tools.push("distribute");
@@ -293,7 +294,7 @@ function toolsFor(sel: Element[]): ToolId[] {
 // for document the displayMode swaps the whole tool set.
 function sigFor(sel: Element[]): string {
 	if (sel.length !== 1) return "";
-	const el = sel[0]!;
+	const el = must(sel[0]);
 	if (el.type === "link" || el.type === "embed") return linkUrl(el) ? ":u" : ":e";
 	if (el.type === "document") return documentDoc(el)?.displayMode === "detail" ? ":d" : ":i";
 	return "";
@@ -418,7 +419,7 @@ export class Rail {
 				: items
 					? `c${this.palette.sig}${this.undo.show ? ":u" : ""}`
 					: sel.length === 1
-						? `t:${sel[0]!.type}${sigFor(sel)}`
+						? `t:${must(sel[0]).type}${sigFor(sel)}`
 						: `m:${toolsFor(sel).join(".")}`);
 		if (sig === this.signature) return;
 		this.signature = sig;
@@ -431,7 +432,7 @@ export class Rail {
 		this.undoBtn = null;
 		this.redoBtn = null;
 		if (edit) {
-			for (const id of EDIT_TOOLS[edit.type]!) this.itemsEl.appendChild(this.toolButton(id));
+			for (const id of must(EDIT_TOOLS[edit.type])) this.itemsEl.appendChild(this.toolButton(id));
 		} else if (items) {
 			if (mob) {
 				// Phone idle bar: '+' opens the create palette as a sheet; the
@@ -540,7 +541,7 @@ export class Rail {
 				() => {
 					const g = document.createElement("div");
 					g.innerHTML = `${item.icon}<span></span>`;
-					g.querySelector("span")!.textContent = item.label;
+					must(g.querySelector("span")).textContent = item.label;
 					return g;
 				},
 				(ev, moved) => {

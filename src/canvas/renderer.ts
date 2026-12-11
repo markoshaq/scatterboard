@@ -1,3 +1,4 @@
+import { ctx2d } from "../dom";
 import {
 	DEFAULT_LINE_WEIGHT,
 	type Element,
@@ -7,6 +8,7 @@ import {
 	lineDoc,
 } from "../state/schema";
 import { type CanvasColors, canvasColors } from "../ui/theme";
+import { must } from "../util";
 import type { Pt } from "./lines";
 import type { Rect, Viewport } from "./viewport";
 
@@ -80,9 +82,9 @@ export class Renderer {
 
 	constructor(canvas: HTMLCanvasElement, chromeEl: HTMLCanvasElement, vp: Viewport) {
 		this.canvas = canvas;
-		this.ctx = canvas.getContext("2d")!;
+		this.ctx = ctx2d(canvas);
 		this.chromeEl = chromeEl;
-		this.chrome = chromeEl.getContext("2d")!;
+		this.chrome = ctx2d(chromeEl);
 		this.vp = vp;
 	}
 
@@ -203,10 +205,15 @@ export class Renderer {
 		const w = LINE_W[c.weight ?? DEFAULT_LINE_WEIGHT];
 		const ink = l.el.color ?? this.cc.ink;
 		const pts = l.pts;
+		const p0 = must(pts[0]);
+		const pend = must(pts[pts.length - 1]);
 		const stroke = () => {
 			ctx.beginPath();
-			ctx.moveTo(pts[0]!.x, pts[0]!.y);
-			for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i]!.x, pts[i]!.y);
+			ctx.moveTo(p0.x, p0.y);
+			for (let i = 1; i < pts.length; i++) {
+				const p = must(pts[i]);
+				ctx.lineTo(p.x, p.y);
+			}
 			ctx.stroke();
 		};
 		if (l.selected) {
@@ -221,12 +228,10 @@ export class Renderer {
 		ctx.setLineDash([]);
 		ctx.fillStyle = ink;
 		// Markers follow the terminal segment, not the endpoint chord.
-		const p1 = pts[0]!;
 		const p2 = pts[1] ?? { x: l.x2, y: l.y2 };
-		const pa = pts[pts.length - 1]!;
 		const pb = pts[pts.length - 2] ?? { x: l.x1, y: l.y1 };
-		this.drawMarker(l.x1, l.y1, Math.atan2(p1.y - p2.y, p1.x - p2.x), c.fromMarker, w);
-		this.drawMarker(l.x2, l.y2, Math.atan2(pa.y - pb.y, pa.x - pb.x), c.toMarker, w);
+		this.drawMarker(l.x1, l.y1, Math.atan2(p0.y - p2.y, p0.x - p2.x), c.fromMarker, w);
+		this.drawMarker(l.x2, l.y2, Math.atan2(pend.y - pb.y, pend.x - pb.x), c.toMarker, w);
 		ctx.globalAlpha = 1;
 	}
 

@@ -1,9 +1,11 @@
+import { numAttr, sel } from "../dom";
 import { fmtCurrency, fmtDate, fmtNumber, localeTag } from "../locale";
 import type { CellType, Element, TableCell, TableDoc } from "../state/schema";
 import { tableDoc, UNSORTED } from "../state/schema";
 import { t } from "../strings";
 import { ensureBlockChildren, isBlankSurface, richKeydown } from "../ui/richtext";
 import { cardBg } from "../ui/theme";
+import { must } from "../util";
 import type { CardCtx } from "./factory";
 import { evalFormula, isFormula, remapCells } from "./formula";
 import { COL_PAD } from "./measure";
@@ -116,13 +118,13 @@ export class TableCard implements CardView, GripHost, FxHost {
 			if (Math.hypot(e.clientX - this.downAt.x, e.clientY - this.downAt.y) > 4) return;
 			const cellEl = (e.target as HTMLElement).closest(".tb-cell") as HTMLElement | null;
 			if (!cellEl || (e.target as HTMLElement).closest("[data-noclick]")) return;
-			this.focusCell(+cellEl.dataset.r!, +cellEl.dataset.c!, false);
+			this.focusCell(numAttr(cellEl, "r"), numAttr(cellEl, "c"), false);
 		});
 		this.gridEl.addEventListener("dblclick", (e) => {
 			if (!this.editing) return;
 			e.stopPropagation();
 			const cellEl = (e.target as HTMLElement).closest(".tb-cell") as HTMLElement | null;
-			if (cellEl) this.focusCell(+cellEl.dataset.r!, +cellEl.dataset.c!, true);
+			if (cellEl) this.focusCell(numAttr(cellEl, "r"), numAttr(cellEl, "c"), true);
 		});
 		this.gridEl.addEventListener("keydown", (e) => this.onCellKeydown(e));
 		this.gridEl.addEventListener("input", (e) => {
@@ -135,8 +137,8 @@ export class TableCard implements CardView, GripHost, FxHost {
 			const input = e.target as HTMLInputElement;
 			const cellEl = input.closest(".tb-cell") as HTMLElement | null;
 			if (input.type === "checkbox" && cellEl) {
-				this.setCellText(+cellEl.dataset.r!, +cellEl.dataset.c!, input.checked ? "1" : "0");
-				if (this.editing) this.focusCell(+cellEl.dataset.r!, +cellEl.dataset.c!, false);
+				this.setCellText(numAttr(cellEl, "r"), numAttr(cellEl, "c"), input.checked ? "1" : "0");
+				if (this.editing) this.focusCell(numAttr(cellEl, "r"), numAttr(cellEl, "c"), false);
 			}
 		});
 
@@ -235,9 +237,9 @@ export class TableCard implements CardView, GripHost, FxHost {
 			for (const el of row) el.classList.remove("focused");
 		}
 		this.fieldEl.focus();
-		const sel = getSelection()!;
-		sel.selectAllChildren(this.fieldEl);
-		sel.collapseToEnd();
+		const s = sel();
+		s.selectAllChildren(this.fieldEl);
+		s.collapseToEnd();
 		this.ctx.events.onCellFocus?.(this.id);
 	}
 
@@ -256,9 +258,9 @@ export class TableCard implements CardView, GripHost, FxHost {
 			if (el) {
 				el.focus();
 				if (this.editingCell) {
-					const sel = getSelection()!;
-					sel.selectAllChildren(el);
-					sel.collapseToEnd();
+					const s = sel();
+					s.selectAllChildren(el);
+					s.collapseToEnd();
 				}
 			}
 		}
@@ -267,7 +269,7 @@ export class TableCard implements CardView, GripHost, FxHost {
 	// Swap the display render for the raw editable text/html.
 	private makeEditable(el: HTMLElement) {
 		if (el.contentEditable === "true") return;
-		const cell = this.cellAt(+el.dataset.r!, +el.dataset.c!);
+		const cell = this.cellAt(numAttr(el, "r"), numAttr(el, "c"));
 		if (!cell) return;
 		// Clearing the children drops a checkbox input; reset kind so
 		// syncCell rebuilds it when the text edit ends.
@@ -288,8 +290,8 @@ export class TableCard implements CardView, GripHost, FxHost {
 		if (!cellEl || !this.focus) return;
 		const editingThis =
 			this.editingCell &&
-			+cellEl.dataset.r! === this.focus.r &&
-			+cellEl.dataset.c! === this.focus.c;
+			numAttr(cellEl, "r") === this.focus.r &&
+			numAttr(cellEl, "c") === this.focus.c;
 		const meta = e.metaKey || e.ctrlKey;
 		if (e.altKey && !meta && e.key.startsWith("Arrow")) {
 			e.preventDefault();
@@ -300,7 +302,7 @@ export class TableCard implements CardView, GripHost, FxHost {
 		if (editingThis) {
 			this.editKeydown(e, cellEl);
 		} else {
-			this.focusKeydown(e, +cellEl.dataset.r!, +cellEl.dataset.c!);
+			this.focusKeydown(e, numAttr(cellEl, "r"), numAttr(cellEl, "c"));
 		}
 	}
 
@@ -401,7 +403,7 @@ export class TableCard implements CardView, GripHost, FxHost {
 			if (el) {
 				// Type-to-overwrite: keep the cell fully selected so the first
 				// char replaces its contents instead of appending.
-				getSelection()!.selectAllChildren(el);
+				sel().selectAllChildren(el);
 				document.execCommand("insertText", false, e.key);
 			}
 		}
@@ -434,8 +436,8 @@ export class TableCard implements CardView, GripHost, FxHost {
 	pushCell(cellEl: HTMLElement) {
 		const c = this.content();
 		if (!c) return;
-		const r = +cellEl.dataset.r!;
-		const col = +cellEl.dataset.c!;
+		const r = numAttr(cellEl, "r");
+		const col = numAttr(cellEl, "c");
 		const cell = c.cells[r]?.[col];
 		if (!cell) return;
 		if (isBlankSurface(cellEl)) cellEl.innerHTML = "";
@@ -716,9 +718,9 @@ export class TableCard implements CardView, GripHost, FxHost {
 		if (!isFormula(text)) {
 			el.textContent = `=${text}`;
 			this.pushCell(el);
-			const sel = getSelection()!;
-			sel.selectAllChildren(el);
-			sel.collapseToEnd();
+			const s = sel();
+			s.selectAllChildren(el);
+			s.collapseToEnd();
 		}
 		this.fxCtl.open(el);
 	}
@@ -843,7 +845,7 @@ export class TableCard implements CardView, GripHost, FxHost {
 			el.classList.remove("tb-num");
 			if (el.dataset.shown !== cell.html) {
 				el.dataset.shown = cell.html;
-				el.innerHTML = cell.html!;
+				el.innerHTML = must(cell.html);
 			}
 		} else {
 			const shown = displayOf(cell, doc.cells);
@@ -899,7 +901,7 @@ export class TableCard implements CardView, GripHost, FxHost {
 		const cellEl =
 			target instanceof HTMLElement ? (target.closest(".tb-cell") as HTMLElement | null) : null;
 		if (cellEl && this.gridEl.contains(cellEl)) {
-			this.focusCell(+cellEl.dataset.r!, +cellEl.dataset.c!, field === "cell-edit");
+			this.focusCell(numAttr(cellEl, "r"), numAttr(cellEl, "c"), field === "cell-edit");
 			return;
 		}
 		const f = this.focus ?? { r: 0, c: 0 };

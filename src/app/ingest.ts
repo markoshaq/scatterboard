@@ -21,6 +21,7 @@ import {
 import { t } from "../strings";
 import { toast } from "../ui/toast";
 import { DROP_EXCLUDE } from "../ui/util";
+import { must } from "../util";
 
 export class Ingest {
 	constructor(private a: App) {}
@@ -54,7 +55,7 @@ export class Ingest {
 	}
 
 	private ingestApi(): IngestApi {
-		const boardId = this.a.boardId!;
+		const boardId = must(this.a.boardId);
 		return {
 			doc: this.a.doc,
 			boardId,
@@ -202,7 +203,7 @@ export class Ingest {
 	// the card instead of dropping a new one.
 	private repointSelectedLink(url: string): boolean {
 		if (this.a.sel.size !== 1) return false;
-		const el = this.a.doc.elements[[...this.a.sel][0]!];
+		const el = this.a.doc.elements[must([...this.a.sel][0])];
 		const c = el?.content;
 		if (!el || !c) return false;
 		if ("link" in c) {
@@ -253,7 +254,7 @@ export class Ingest {
 	private createLinkAt(pt: { x: number; y: number }, url: string) {
 		if (!this.a.boardId) return;
 		const el = createLink(this.a.doc, this.a.boardId, Math.round(pt.x), Math.round(pt.y));
-		const c = linkDoc(el)!;
+		const c = must(linkDoc(el));
 		el.content = { link: { ...c, url, title: urlTitle(url) ?? hostOf(url) } };
 		this.a.creation.stampBoardColor(el);
 		this.a.store.dispatch({ type: "element.create", el });

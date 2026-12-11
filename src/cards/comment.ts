@@ -1,3 +1,4 @@
+import { sel as getSel } from "../dom";
 import type { CommentItem, Element } from "../state/schema";
 import { commentDoc, uid } from "../state/schema";
 import { relTime, t } from "../strings";
@@ -101,7 +102,7 @@ class CommentThread {
 				text.contentEditable = "true";
 				text.classList.add("editing");
 				text.focus();
-				const sel = getSelection()!;
+				const sel = getSel();
 				sel.selectAllChildren(text);
 				sel.collapseToEnd();
 			});

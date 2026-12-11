@@ -4,6 +4,7 @@ import type { Action } from "../state/actions";
 import { remapElements } from "../state/clone";
 import type { Board, Doc, Element, ID } from "../state/schema";
 import { cardsCount, t } from "../strings";
+import { must } from "../util";
 import { mountBoardIcon } from "./boardicons";
 import { ICONS, typeIcon } from "./icons";
 import { openPanel, type PanelHandle, panelEmpty, panelRow } from "./panel";
@@ -37,7 +38,7 @@ export function restoreSnapshotCardActions(
 	const dx = Math.round(spot.x - el.x);
 	const dy = Math.round(spot.y - el.y);
 	const { clones } = remapElements(liveDoc, [el], () => hostBoardId, dx, dy);
-	const clone = clones[0]!;
+	const clone = must(clones[0]);
 	delete clone.syncGroup;
 	return { actions: [{ type: "element.create", el: clone }], id: clone.id };
 }

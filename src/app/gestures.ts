@@ -14,6 +14,7 @@ import {
 	nextZ,
 } from "../state/schema";
 import { releaseGuard } from "../ui/util";
+import { must } from "../util";
 
 // Edge-pan dwell: the pointer must sit in the margin this long before
 // the view starts scrolling, so a drag passing over an edge (or aiming
@@ -161,7 +162,7 @@ export class Gestures {
 	) {
 		if (this.a.lockedView()) return;
 		this.dragging = true;
-		this.armEdgePan(ev, () => this.dragMove(ids, origins, start, this.edgePan.ev!));
+		this.armEdgePan(ev, () => this.dragMove(ids, origins, start, must(this.edgePan.ev)));
 		// A mid-gesture delete (shortcut undo, Backspace) drops elements
 		// out from under the drag; skip them instead of crashing on x/y.
 		ids = ids.filter((id) => this.a.doc.elements[id] && origins.has(id));
@@ -221,7 +222,7 @@ export class Gestures {
 				? [{ x: o.x, y: o.y, w: el.w ?? defaultWidth(el), h: this.a.layer.heightOf(el) }]
 				: [];
 		});
-		const union = unionRect(rects)!;
+		const union = must(unionRect(rects));
 		// Exclude only the dragged cards: a selected-but-locked card does
 		// not move, so it stays a valid snap target.
 		const statics = this.a.layer
@@ -241,7 +242,10 @@ export class Gestures {
 			actions: ids.map((id) => ({
 				type: "element.patch" as const,
 				id,
-				patch: { x: Math.round(origins.get(id)!.x + dx), y: Math.round(origins.get(id)!.y + dy) },
+				patch: {
+					x: Math.round(must(origins.get(id)).x + dx),
+					y: Math.round(must(origins.get(id)).y + dy),
+				},
 			})),
 		});
 		// Ring only what the drop can delete: annotations and other
@@ -344,7 +348,7 @@ export class Gestures {
 			.filter((m) => m.type !== "line" && m.type !== "annotation" && !exclude.includes(m.id));
 		let insert = others.length;
 		for (let i = 0; i < others.length; i++) {
-			const r = this.a.layer.rectOf(others[i]!);
+			const r = this.a.layer.rectOf(must(others[i]));
 			if (pt.y < r.y + r.h / 2) {
 				insert = i;
 				break;

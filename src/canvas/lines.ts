@@ -1,5 +1,6 @@
 import type { Doc, Element, ID, LineEnd, LineRoute } from "../state/schema";
 import { DEFAULT_LINE_WEIGHT, lineDoc } from "../state/schema";
+import { must } from "../util";
 import { LINE_W } from "./renderer";
 import type { Rect } from "./viewport";
 
@@ -41,7 +42,7 @@ function resolveEnd(
 				{ pt: { x: r.x, y: r.y + r.h / 2 }, side: "left" },
 				{ pt: { x: r.x + r.w, y: r.y + r.h / 2 }, side: "right" },
 			];
-			let best = mids[0]!;
+			let best = must(mids[0]);
 			let bestD = Infinity;
 			for (const m of mids) {
 				const d = (m.pt.x - other.x) * (m.pt.x - other.x) + (m.pt.y - other.y) * (m.pt.y - other.y);
@@ -176,7 +177,7 @@ function collapsePts(pts: Pt[]): Pt[] {
 		}
 		out.push(p);
 	}
-	if (out.length < 2) out.push({ ...out[0]! });
+	if (out.length < 2) out.push({ ...must(out[0]) });
 	return out;
 }
 
@@ -214,9 +215,9 @@ function segDist(px: number, py: number, x1: number, y1: number, x2: number, y2:
 export function midpoint(l: ResolvedLine): Pt {
 	const pts = l.pts;
 	const n = pts.length;
-	if (n % 2 === 1) return pts[(n - 1) / 2]!;
-	const a = pts[n / 2 - 1]!;
-	const b = pts[n / 2]!;
+	if (n % 2 === 1) return must(pts[(n - 1) / 2]);
+	const a = must(pts[n / 2 - 1]);
+	const b = must(pts[n / 2]);
 	return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
 }
 
@@ -250,7 +251,9 @@ export function hitLines(
 		const tol = Math.max(6 / zoom, w / 2);
 		const pts = l.pts;
 		for (let i = 0; i + 1 < pts.length; i++) {
-			if (segDist(pt.x, pt.y, pts[i]!.x, pts[i]!.y, pts[i + 1]!.x, pts[i + 1]!.y) <= tol) {
+			const a = must(pts[i]);
+			const b = must(pts[i + 1]);
+			if (segDist(pt.x, pt.y, a.x, a.y, b.x, b.y) <= tol) {
 				return { kind: "body", id: l.el.id };
 			}
 		}

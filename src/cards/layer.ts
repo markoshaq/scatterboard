@@ -3,6 +3,7 @@ import { lineRect, resolveLine } from "../canvas/lines";
 import type { Rect, Viewport } from "../canvas/viewport";
 import type { Doc, Element as El, ID } from "../state/schema";
 import { defaultWidth, UNSORTED } from "../state/schema";
+import { must } from "../util";
 import { BoardIndex } from "./boardindex";
 import { ColumnCard } from "./column";
 import { type CardCtx, createCard } from "./factory";
@@ -276,7 +277,7 @@ export class CardsLayer {
 			const queue = [...dirty];
 			const seen = new Set(dirty);
 			for (let i = 0; i < queue.length; i++) {
-				const p = this.doc.elements[queue[i]!]?.parentId;
+				const p = this.doc.elements[must(queue[i])]?.parentId;
 				if (p && !seen.has(p)) {
 					seen.add(p);
 					d.add(p);
@@ -357,7 +358,7 @@ export class CardsLayer {
 				if (born) view.node.classList.add("card-in");
 			}
 			const ed = !!view.editing;
-			let need = all || !!d!.has(el.id) || ed || this.editMark.get(el.id) !== ed;
+			let need = all || !!d?.has(el.id) || ed || this.editMark.get(el.id) !== ed;
 			if (el.type === "column") {
 				const sig = this.memberSig(el.id);
 				if (sig !== this.memberSigs.get(el.id)) {
@@ -385,7 +386,7 @@ export class CardsLayer {
 		let prev: Node | null = null;
 		for (const el of els) {
 			if (!wanted.has(el.id)) continue;
-			const node = this.views.get(el.id)!.node;
+			const node = must(this.views.get(el.id)).node;
 			let sib: Node | null = prev ? prev.nextSibling : this.node.firstChild;
 			while (sib && !(sib instanceof Element && sib.classList.contains("card")))
 				sib = sib.nextSibling;

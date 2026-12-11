@@ -1,6 +1,7 @@
 import type { Doc, ID } from "../state/schema";
 import { UNSORTED } from "../state/schema";
 import { t } from "../strings";
+import { must } from "../util";
 import { mountBoardIcon } from "./boardicons";
 import { typeIcon } from "./icons";
 import { openPanel, type PanelHandle, panelEmpty, panelRow } from "./panel";
@@ -86,8 +87,8 @@ export function searchBoard(doc: Doc, boardId: ID, query: string): SearchHit[] {
 					onBoardId: boardId,
 					icon: typeIcon("board"),
 					snippet: s,
-					modifiedAt: board!.modifiedAt,
-					boardTitle: board!.title,
+					modifiedAt: must(board).modifiedAt,
+					boardTitle: must(board).title,
 				});
 			}
 			continue;
@@ -318,7 +319,7 @@ export function openSearchPanel(opts: {
 		rows.forEach((r, i) => {
 			r.classList.toggle("nav", i === navIdx);
 		});
-		rows[navIdx]!.scrollIntoView({ block: "nearest" });
+		must(rows[navIdx]).scrollIntoView({ block: "nearest" });
 	};
 	input.addEventListener("keydown", (e) => {
 		e.stopPropagation();

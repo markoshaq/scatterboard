@@ -1,5 +1,6 @@
 import { localeTag } from "../locale";
 import type { TableCell } from "../state/schema";
+import { must } from "../util";
 
 // Tiny formula evaluator: =NAME(args) where args are numbers, A1-style
 // cell refs, or A1:B3 ranges. SUM/MIN/MAX/COUNT/AVERAGE fold over the
@@ -41,7 +42,7 @@ function colName(c: number): string {
 function refOf(s: string): { r: number; c: number } | null {
 	const m = REF.exec(s.trim());
 	if (!m) return null;
-	return { r: parseInt(m[2]!, 10) - 1, c: colOf(m[1]!) };
+	return { r: parseInt(must(m[2]), 10) - 1, c: colOf(must(m[1])) };
 }
 
 // Args never nest calls, so splitting on commas outside quotes suffices.
@@ -117,8 +118,8 @@ function cellNum(cells: TableCell[][], r: number, c: number, st: St): number {
 function valuesOf(arg: string, cells: TableCell[][], st: St): number[] {
 	const rm = /^(.+?)\s*:\s*(.+)$/.exec(arg);
 	if (rm) {
-		const a = refOf(rm[1]!);
-		const b = refOf(rm[2]!);
+		const a = refOf(must(rm[1]));
+		const b = refOf(must(rm[2]));
 		if (a && b) {
 			const span = (Math.abs(a.r - b.r) + 1) * (Math.abs(a.c - b.c) + 1);
 			if (span > MAX_RANGE) {
@@ -144,7 +145,7 @@ function valuesOf(arg: string, cells: TableCell[][], st: St): number[] {
 // IF operands: number, cell ref, or quoted string literal.
 function operand(arg: string, cells: TableCell[][], st: St): Val {
 	const q = QUOTED.exec(arg);
-	if (q) return q[2]!;
+	if (q) return must(q[2]);
 	const ref = refOf(arg);
 	if (ref) return cellVal(cells, ref.r, ref.c, st);
 	if (NUM.test(arg)) return parseFloat(arg);
@@ -155,7 +156,7 @@ const OPS = [">=", "<=", "!=", ">", "<", "="] as const;
 
 function evalIf(args: string[], cells: TableCell[][], st: St): Val | null {
 	if (args.length !== 3) return null;
-	const cond = args[0]!;
+	const cond = must(args[0]);
 	for (const op of OPS) {
 		const i = cond.indexOf(op);
 		if (i < 0) continue;
@@ -181,7 +182,7 @@ function evalIf(args: string[], cells: TableCell[][], st: St): Val | null {
 		} else {
 			return null;
 		}
-		return operand(args[pass ? 1 : 2]!, cells, st);
+		return operand(must(args[pass ? 1 : 2]), cells, st);
 	}
 	return null;
 }
@@ -189,8 +190,8 @@ function evalIf(args: string[], cells: TableCell[][], st: St): Val | null {
 function evalCall(src: string, cells: TableCell[][], st: St): Val | null {
 	const m = CALL.exec(src.trim());
 	if (!m) return null;
-	const name = m[1]!.toUpperCase();
-	const args = splitArgs(m[2]!);
+	const name = must(m[1]).toUpperCase();
+	const args = splitArgs(must(m[2]));
 	if (name === "IF") return evalIf(args, cells, st);
 	const nums = args.flatMap((a) => valuesOf(a, cells, st)).filter(Number.isFinite);
 	switch (name) {

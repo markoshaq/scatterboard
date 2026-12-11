@@ -1,5 +1,6 @@
 import type { ID } from "../state/schema";
 import { t } from "../strings";
+import { must } from "../util";
 import { mountBoardIcon } from "./boardicons";
 import { ICONS } from "./icons";
 import { haspopup } from "./popup";
@@ -251,7 +252,7 @@ export class Topbar {
 						// Restore the label even when the rename re-renders: a
 						// no-change signature would leave the input orphaned.
 						input.replaceWith(txt);
-						if (commit && v && v !== c.title) this.events.onCrumbRename!(c.id, v);
+						if (commit && v && v !== c.title) must(this.events.onCrumbRename)(c.id, v);
 					};
 					input.addEventListener("keydown", (ev) => {
 						ev.stopPropagation();
@@ -323,7 +324,7 @@ export class Topbar {
 	setUnsorted(n: number) {
 		if (n === this.lastUnsorted) return;
 		this.lastUnsorted = n;
-		this.unsortedEl.lastElementChild!.textContent = `${n} ${t("unsortedTitle")}`;
+		must(this.unsortedEl.lastElementChild).textContent = `${n} ${t("unsortedTitle")}`;
 	}
 
 	private lastDue = 0;
@@ -333,7 +334,7 @@ export class Topbar {
 		if (n === this.lastDue) return;
 		this.lastDue = n;
 		this.dueEl.style.display = n ? "" : "none";
-		this.dueEl.lastElementChild!.textContent = `${n} ${t("dueTitle")}`;
+		must(this.dueEl.lastElementChild).textContent = `${n} ${t("dueTitle")}`;
 	}
 
 	// Save chip pops bottom-left while a save runs, flashes 'Saved' and

@@ -13,6 +13,7 @@ import {
 } from "../state/schema";
 import { t } from "../strings";
 import type { MenuItem } from "../ui/toolpopups";
+import { must } from "../util";
 
 // Operations the rail tools and context menu dispatch onto: selection
 // layout (lock, z-order, align, distribute, connect), line styling
@@ -56,9 +57,9 @@ export class CardOps {
 		const els = this.a.selection.movableCards().filter((e) => !e.locked);
 		if (els.length < 2) return;
 		const rects = new Map(els.map((e) => [e.id, this.a.layer.rectOf(e)]));
-		const u = unionRect([...rects.values()])!;
+		const u = must(unionRect([...rects.values()]));
 		const actions: Action[] = els.map((e) => {
-			const r = rects.get(e.id)!;
+			const r = must(rects.get(e.id));
 			const patch =
 				mode === "left"
 					? { x: Math.round(u.x) }
@@ -81,21 +82,21 @@ export class CardOps {
 		if (els.length < 3) return;
 		const rects = new Map(els.map((e) => [e.id, this.a.layer.rectOf(e)]));
 		const sorted = [...els].sort((a, b) => {
-			const ra = rects.get(a.id)!;
-			const rb = rects.get(b.id)!;
+			const ra = must(rects.get(a.id));
+			const rb = must(rects.get(b.id));
 			return axis === "h" ? ra.x - rb.x : ra.y - rb.y;
 		});
-		const u = unionRect([...rects.values()])!;
+		const u = must(unionRect([...rects.values()]));
 		const span = axis === "h" ? u.w : u.h;
 		const total = sorted.reduce(
-			(n, e) => n + (axis === "h" ? rects.get(e.id)!.w : rects.get(e.id)!.h),
+			(n, e) => n + (axis === "h" ? must(rects.get(e.id)).w : must(rects.get(e.id)).h),
 			0,
 		);
 		const gap = (span - total) / (sorted.length - 1);
 		let pos = axis === "h" ? u.x : u.y;
 		const actions: Action[] = [];
 		for (const e of sorted) {
-			const r = rects.get(e.id)!;
+			const r = must(rects.get(e.id));
 			actions.push({
 				type: "element.patch",
 				id: e.id,
@@ -112,13 +113,15 @@ export class CardOps {
 		const sorted = [...els].sort((a, b) => (a.x === b.x ? a.y - b.y : a.x - b.x));
 		const actions: Action[] = [];
 		for (let i = 0; i + 1 < sorted.length; i++) {
-			const ra = this.a.layer.rectOf(sorted[i]!);
-			const rb = this.a.layer.rectOf(sorted[i + 1]!);
+			const a = must(sorted[i]);
+			const b = must(sorted[i + 1]);
+			const ra = this.a.layer.rectOf(a);
+			const rb = this.a.layer.rectOf(b);
 			const line = createLine(
 				this.a.doc,
 				this.a.boardId,
-				{ el: sorted[i]!.id, x: ra.x + ra.w / 2, y: ra.y + ra.h / 2 },
-				{ el: sorted[i + 1]!.id, x: rb.x + rb.w / 2, y: rb.y + rb.h / 2 },
+				{ el: a.id, x: ra.x + ra.w / 2, y: ra.y + ra.h / 2 },
+				{ el: b.id, x: rb.x + rb.w / 2, y: rb.y + rb.h / 2 },
 			);
 			actions.push({ type: "element.create", el: line });
 		}

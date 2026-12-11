@@ -50,9 +50,11 @@ export class Clipboard {
 		const top = clones.filter((c) => c.parentId === null);
 		this.a.selection.setSelection((top.length ? top : clones).map((c) => c.id));
 		this.a.editing.offerSyncCopies(
-			src
-				.map((s) => ({ src: s, clone: this.a.doc.elements[idMap.get(s.id)!]! }))
-				.filter((p) => !!p.clone),
+			src.flatMap((s) => {
+				const nid = idMap.get(s.id);
+				const clone = nid ? this.a.doc.elements[nid] : undefined;
+				return clone ? [{ src: s, clone }] : [];
+			}),
 		);
 	}
 
@@ -93,9 +95,11 @@ export class Clipboard {
 		const top = clones.filter((c) => c.parentId === null);
 		this.a.selection.setSelection((top.length ? top : clones).map((c) => c.id));
 		this.a.editing.offerSyncCopies(
-			src
-				.map((s) => ({ src: s, clone: this.a.doc.elements[idMap.get(s.id)!]! }))
-				.filter((p) => !!p.clone),
+			src.flatMap((s) => {
+				const nid = idMap.get(s.id);
+				const clone = nid ? this.a.doc.elements[nid] : undefined;
+				return clone ? [{ src: s, clone }] : [];
+			}),
 		);
 	}
 

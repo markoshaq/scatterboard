@@ -1,5 +1,6 @@
 import type { Action, ElementPatch } from "../state/actions";
 import { createLine, type Element, type ElementType, type LineEnd, nextZ } from "../state/schema";
+import { must } from "../util";
 import { buildElement, mergeContent } from "./build";
 import type { CmdCtx } from "./cmdctx";
 import { ELEMENT_TYPES, scrubMove } from "./vaction";
@@ -131,7 +132,7 @@ export function patch({ doc, dispatch, guard, moveExtras }: CmdCtx, params: unkn
 			extra.push(...moveExtras(cur, patch.boardId));
 		}
 		const actions: Action[] = [{ type: "element.patch", id, patch }, ...extra];
-		dispatch(actions.length > 1 ? { type: "batch", actions } : actions[0]!);
+		dispatch(actions.length > 1 ? { type: "batch", actions } : must(actions[0]));
 		return { ok: true };
 	};
 }
@@ -154,8 +155,8 @@ export function connect({ app, doc, dispatch, guard }: CmdCtx, params: unknown) 
 	const o = vObj(params, "params");
 	const from = vElId(doc(), o.from, "from");
 	const to = vElId(doc(), o.to, "to");
-	const fa = doc().elements[from]!;
-	const ta = doc().elements[to]!;
+	const fa = must(doc().elements[from]);
+	const ta = must(doc().elements[to]);
 	// Same endpoint rules as vLineEnd on the create path: lines,
 	// annotations and comments can never anchor a line end.
 	const badEnd = (e: Element) =>
@@ -225,7 +226,7 @@ export function restore({ app, doc, dispatch, guard }: CmdCtx, params: unknown) 
 	if (!doc().trash[id]) fail("not_found", `no trash entry ${id}`);
 	const boardId =
 		o.boardId === undefined
-			? (app.boardId ?? doc().trash[id]!.el.boardId)
+			? (app.boardId ?? must(doc().trash[id]).el.boardId)
 			: vBoardId(doc(), o.boardId);
 	if (!doc().boards[boardId]) fail("not_found", `no board ${boardId}`);
 	const x = vNumOpt(o.x, "x");

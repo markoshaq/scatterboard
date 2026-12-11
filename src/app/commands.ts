@@ -1,6 +1,7 @@
 import type { App } from "../app";
 import type { StringKey } from "../strings";
 import { ICONS } from "../ui/icons";
+import { must } from "../util";
 
 // Declarative command registry behind the Cmd+K palette. Future
 // actions are one entry here; the palette renders whatever it finds.
@@ -150,10 +151,10 @@ export function fuzzyScore(target: string, query: string): number {
 	let score = 0;
 	let prev = -2;
 	for (let qi = 0; qi < q.length; qi++) {
-		const found = t.indexOf(q[qi]!, ti);
+		const found = t.indexOf(must(q[qi]), ti);
 		if (found < 0) return -1;
 		score += found === prev + 1 ? 3 : 1;
-		if (found === 0 || /[^a-z0-9]/.test(t[found - 1]!)) score += 4;
+		if (found === 0 || /[^a-z0-9]/.test(must(t[found - 1]))) score += 4;
 		prev = found;
 		ti = found + 1;
 	}

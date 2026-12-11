@@ -5,6 +5,7 @@ import { midpoint } from "../canvas/lines";
 import type { SceneLine } from "../canvas/renderer";
 import type { Rect } from "../canvas/viewport";
 import { asColumnOverlay } from "../cards/caps";
+import { sel } from "../dom";
 import {
 	annotationDoc,
 	commentDoc,
@@ -19,6 +20,7 @@ import { t } from "../strings";
 import { AnnotationLayer } from "../ui/annotations";
 import { ChipsLayer } from "../ui/chips";
 import { CommentPins } from "../ui/pins";
+import { must } from "../util";
 
 // Overlay cull pads in board units: cards cull at 240 but affordances
 // anchored near the view edge can afford a tighter pad.
@@ -143,9 +145,9 @@ export class Overlays {
 					pill.contentEditable = "true";
 					pill.classList.add("editing");
 					pill.focus();
-					const sel = getSelection()!;
-					sel.selectAllChildren(pill);
-					sel.collapseToEnd();
+					const s = sel();
+					s.selectAllChildren(pill);
+					s.collapseToEnd();
 				}
 			} else {
 				if (pill.contentEditable === "true") {
@@ -360,11 +362,11 @@ export class Overlays {
 			let hi = els.length;
 			while (lo < hi) {
 				const mid = (lo + hi) >> 1;
-				if (els[mid]!.z <= el.z) lo = mid + 1;
+				if (must(els[mid]).z <= el.z) lo = mid + 1;
 				else hi = mid;
 			}
 			for (let i = lo; i < els.length; i++) {
-				const e = els[i]!;
+				const e = must(els[i]);
 				if (e.type === "line" || e.type === "annotation") continue;
 				if (e.type === "comment" && e.anchorId !== undefined) continue;
 				const v = this.a.layer.view(e.id);
@@ -382,7 +384,7 @@ export class Overlays {
 	// --- connect handle + occlusion ---
 
 	syncConnectHandle() {
-		const id = this.a.sel.size === 1 ? [...this.a.sel][0]! : null;
+		const id = this.a.sel.size === 1 ? must([...this.a.sel][0]) : null;
 		const el = id ? this.a.doc.elements[id] : undefined;
 		if (
 			!el ||

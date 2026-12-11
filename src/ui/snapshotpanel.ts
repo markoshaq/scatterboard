@@ -1,6 +1,7 @@
 import { fmtDate } from "../locale";
 import type { SnapshotMeta } from "../persist/snapshots";
 import { relTime, t } from "../strings";
+import { must } from "../util";
 import { ICONS } from "./icons";
 import { openPanel, type PanelHandle, panelEmpty, panelRow } from "./panel";
 
@@ -47,7 +48,7 @@ export function openSnapshotsPanel(api: SnapApi): PanelHandle {
 				browse.setAttribute("aria-label", t("snapBrowse"));
 				browse.addEventListener("click", (e) => {
 					e.stopPropagation();
-					api.onBrowse!(s.id);
+					must(api.onBrowse)(s.id);
 				});
 				row.appendChild(browse);
 			}

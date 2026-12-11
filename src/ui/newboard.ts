@@ -1,5 +1,6 @@
 import type { Template } from "../state/schema";
 import { t } from "../strings";
+import { must } from "../util";
 import { ICONS } from "./icons";
 import { haspopup, openToolPopup, type ToolPopup } from "./popup";
 
@@ -58,7 +59,7 @@ export function openNewBoardPicker(anchor: HTMLElement | DOMRect, api: NewBoardA
 				const wrap = document.createElement("div");
 				wrap.className = "nbp-row";
 				const pick = row(ICONS.board, "", () => api.onPick(tp));
-				const name = pick.querySelector(".pop-label")!;
+				const name = must(pick.querySelector(".pop-label"));
 				name.textContent = tp.name;
 				const edit = document.createElement("button");
 				edit.type = "button";

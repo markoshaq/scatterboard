@@ -11,6 +11,7 @@ import { openPanel, type PanelHandle, panelEmpty, panelRow } from "../ui/panel";
 import { openSearchPanel, type SearchHit, searchBoard, searchDoc } from "../ui/search";
 import { toast } from "../ui/toast";
 import { DROP_EXCLUDE, dragGhost, selectWrap } from "../ui/util";
+import { must } from "../util";
 
 // Side-panel chrome and the panels that are not the trash or the board
 // tree: lifecycle (open/close/take), Unsorted, Search and Due. Trash
@@ -249,7 +250,7 @@ export class Panels {
 	applyRouteFilter() {
 		if (!this.a.boardId) return;
 		const m = location.hash.match(/^#\/b\/[^?#]+\?([^#]*)$/);
-		const params = m ? new URLSearchParams(m[1]!) : null;
+		const params = m ? new URLSearchParams(must(m[1])) : null;
 		const fid = params?.get("filter_ids");
 		const q = params?.get("filter_query") ?? "";
 		let hits: Element[] = [];
@@ -276,7 +277,7 @@ export class Panels {
 		this.a.filterIds = new Set(hits.map((e) => e.id));
 		this.a.sel = new Set(hits.map((e) => e.id));
 		this.a.render();
-		this.a.view.centerOn(this.a.layer.rectOf(hits[0]!));
+		this.a.view.centerOn(this.a.layer.rectOf(must(hits[0])));
 	}
 
 	snippetFor(el: Element): string {
@@ -327,7 +328,7 @@ export class Panels {
 				() => {
 					const g = document.createElement("div");
 					g.innerHTML = `${typeIcon(el.type)}<span></span>`;
-					g.querySelector("span")!.textContent = this.snippetFor(el).slice(0, 30);
+					must(g.querySelector("span")).textContent = this.snippetFor(el).slice(0, 30);
 					return g;
 				},
 				(ev, moved) => {

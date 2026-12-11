@@ -1,6 +1,7 @@
 import { midpoint } from "../canvas/lines";
 import { LINE_W, type SceneLine } from "../canvas/renderer";
 import type { Rect } from "../canvas/viewport";
+import { ctx2d } from "../dom";
 import {
 	DEFAULT_LINE_WEIGHT,
 	type Element,
@@ -10,6 +11,7 @@ import {
 	type Stroke,
 } from "../state/schema";
 import { canvasColors, cardBg } from "../ui/theme";
+import { must } from "../util";
 
 // Board raster export: dot-grid backdrop + canvas line pass + the DOM
 // card layer flattened through an svg foreignObject snapshot. When the
@@ -231,7 +233,7 @@ async function domToRaster(
 	const cv = document.createElement("canvas");
 	cv.width = Math.round(w * scale);
 	cv.height = Math.round(h * scale);
-	const ctx = cv.getContext("2d")!;
+	const ctx = ctx2d(cv);
 	ctx.drawImage(img, 0, 0, cv.width, cv.height);
 	// Taint check: throws SecurityError on a poisoned canvas.
 	void cv.toDataURL();
@@ -287,23 +289,21 @@ function drawSceneLine(ctx: CanvasRenderingContext2D, l: SceneLine) {
 	ctx.lineWidth = w;
 	ctx.setLineDash(c.dashed ? [5, 5] : []);
 	const pts = l.pts;
+	const p0 = must(pts[0]);
+	const pend = must(pts[pts.length - 1]);
 	ctx.beginPath();
-	ctx.moveTo(pts[0]!.x, pts[0]!.y);
-	for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i]!.x, pts[i]!.y);
+	ctx.moveTo(p0.x, p0.y);
+	for (let i = 1; i < pts.length; i++) {
+		const p = must(pts[i]);
+		ctx.lineTo(p.x, p.y);
+	}
 	ctx.stroke();
 	ctx.setLineDash([]);
 	ctx.fillStyle = ink;
 	const p2 = pts[1] ?? { x: l.x2, y: l.y2 };
 	const pb = pts[pts.length - 2] ?? { x: l.x1, y: l.y1 };
-	drawMarker(ctx, l.x1, l.y1, Math.atan2(pts[0]!.y - p2.y, pts[0]!.x - p2.x), c.fromMarker, w);
-	drawMarker(
-		ctx,
-		l.x2,
-		l.y2,
-		Math.atan2(pts[pts.length - 1]!.y - pb.y, pts[pts.length - 1]!.x - pb.x),
-		c.toMarker,
-		w,
-	);
+	drawMarker(ctx, l.x1, l.y1, Math.atan2(p0.y - p2.y, p0.x - p2.x), c.fromMarker, w);
+	drawMarker(ctx, l.x2, l.y2, Math.atan2(pend.y - pb.y, pend.x - pb.x), c.toMarker, w);
 }
 
 // Default card surface for the canvas fallback: the --card css var the
@@ -375,8 +375,12 @@ function drawStrokes(ctx: CanvasRenderingContext2D, strokes: Stroke[], ox: numbe
 		ctx.strokeStyle = s.color;
 		ctx.lineWidth = s.size;
 		ctx.beginPath();
-		ctx.moveTo(ox + s.pts[0]![0], oy + s.pts[0]![1]);
-		for (let i = 1; i < s.pts.length; i++) ctx.lineTo(ox + s.pts[i]![0], oy + s.pts[i]![1]);
+		const p0 = must(s.pts[0]);
+		ctx.moveTo(ox + p0[0], oy + p0[1]);
+		for (let i = 1; i < s.pts.length; i++) {
+			const p = must(s.pts[i]);
+			ctx.lineTo(ox + p[0], oy + p[1]);
+		}
 		ctx.stroke();
 	}
 }
@@ -406,7 +410,7 @@ export async function renderBoardShot(spec: ShotSpec, scale: number): Promise<HT
 	const cv = document.createElement("canvas");
 	cv.width = Math.max(1, Math.round(bounds.w * s));
 	cv.height = Math.max(1, Math.round(bounds.h * s));
-	const ctx = cv.getContext("2d")!;
+	const ctx = ctx2d(cv);
 	ctx.scale(s, s);
 	ctx.translate(-bounds.x, -bounds.y);
 	ctx.fillStyle = canvasColors().bg;

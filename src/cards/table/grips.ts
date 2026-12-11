@@ -1,5 +1,6 @@
 import type { Element, TableDoc } from "../../state/schema";
 import { t } from "../../strings";
+import { must } from "../../util";
 import type { CardCtx } from "../factory";
 
 // What the grip layer reads or mutates on the card.
@@ -75,7 +76,7 @@ export class TableGrips {
 		this.grips.textContent = "";
 		const h = this.host.gridEl.offsetHeight;
 		for (let ci = 0; ci < cols; ci++) {
-			const cell = row0[ci]!;
+			const cell = must(row0[ci]);
 			const x = cell.offsetLeft;
 			const w = cell.offsetWidth;
 
@@ -135,7 +136,7 @@ export class TableGrips {
 			this.gripDrag = true;
 			const pid = e.pointerId;
 			const centers = this.host.cellEls.map((row) => {
-				const r = row[0]!.getBoundingClientRect();
+				const r = must(row[0]).getBoundingClientRect();
 				return r.top + r.height / 2;
 			});
 			let raw = ri;

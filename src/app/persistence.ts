@@ -5,6 +5,7 @@ import type { PersistedWorkspace } from "../persist/storage";
 import { initTabSync } from "../persist/tabs";
 import { t } from "../strings";
 import { choice, toast } from "../ui/toast";
+import { must } from "../util";
 
 const SAVE_DEBOUNCE = 700;
 
@@ -118,7 +119,7 @@ export class Saver {
 		if (board) board.position = this.a.vp.snapshot();
 		try {
 			if (kind === 1) {
-				if (board) await this.a.adapter.saveBoardPos(board.id, board.position!);
+				if (board) await this.a.adapter.saveBoardPos(board.id, must(board.position));
 			} else {
 				const w = { version: 1, doc: this.a.doc, savedAt: Date.now(), prefs: this.a.prefs };
 				await this.a.adapter.save(w);

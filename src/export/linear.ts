@@ -2,6 +2,7 @@ import { evalFormula, isFormula } from "../cards/formula";
 import { fmtCurrency, fmtDate, fmtNumber } from "../locale";
 import type { Doc, Element, ID, TableCell } from "../state/schema";
 import { boardElements, columnMembers } from "../state/schema";
+import { must } from "../util";
 
 // Board -> linear document. Top-level cards sort into rough reading
 // rows by (y, x); each type emits plain-text items rendered to
@@ -25,7 +26,7 @@ function readingOrder(els: Element[]): Element[] {
 	for (const el of sorted) {
 		if (el.y - rowY > ROW_TOL) rows.push([]);
 		rowY = Math.max(rowY, el.y);
-		rows[rows.length - 1]!.push(el);
+		must(rows[rows.length - 1]).push(el);
 	}
 	return rows.flatMap((row) => row.sort((a, b) => a.x - b.x));
 }

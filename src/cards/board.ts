@@ -1,3 +1,4 @@
+import { sel } from "../dom";
 import type { Element, ID } from "../state/schema";
 import { boardCardCount, boardRefOf } from "../state/schema";
 import { cardsCount, t } from "../strings";
@@ -101,7 +102,7 @@ export class BoardCard implements CardView {
 		if (!this.board()?.title) this.titleEl.textContent = "";
 		this.titleEl.contentEditable = "true";
 		this.titleEl.focus();
-		getSelection()!.selectAllChildren(this.titleEl);
+		sel().selectAllChildren(this.titleEl);
 	}
 
 	endEdit(): string {

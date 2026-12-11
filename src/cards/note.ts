@@ -1,3 +1,4 @@
+import { sel as getSel } from "../dom";
 import type { Element, RecurRule, TypeContent } from "../state/schema";
 import { noteText } from "../state/schema";
 import { t } from "../strings";
@@ -217,7 +218,7 @@ export class NoteCard implements CardView {
 				// A click on padding or the handle resolves to a caret outside
 				// the text surface; only plant it inside.
 				if (this.textEl.contains(p.offsetNode)) {
-					const sel = getSelection()!;
+					const sel = getSel();
 					sel.removeAllRanges();
 					const r = document.createRange();
 					r.setStart(p.offsetNode, p.offset);
@@ -227,7 +228,7 @@ export class NoteCard implements CardView {
 				}
 			}
 		}
-		const sel = getSelection()!;
+		const sel = getSel();
 		sel.selectAllChildren(this.textEl);
 		sel.collapseToEnd();
 	}

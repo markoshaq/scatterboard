@@ -1,5 +1,7 @@
+import { ctx2d } from "../../dom";
 import { t } from "../../strings";
 import { ICONS } from "../../ui/icons";
+import { must } from "../../util";
 import { removeBackground } from "../imgops";
 import { bakeAndPatch, fitScale, mkAct, mkBar, mkSep } from "./shared";
 import type { ImgModeCtx } from "./types";
@@ -11,7 +13,7 @@ export function mountBg(m: ImgModeCtx): () => void {
 	const wrap = document.createElement("div");
 	wrap.className = "im-checker";
 	const img = document.createElement("img");
-	img.src = m.url!;
+	img.src = must(m.url);
 	img.draggable = false;
 	img.alt = "";
 	img.style.width = `${m.natW * s}px`;
@@ -43,7 +45,7 @@ export function mountBg(m: ImgModeCtx): () => void {
 			cutout = removeBackground(m.bmp);
 			outCv.width = cutout.width;
 			outCv.height = cutout.height;
-			outCv.getContext("2d")!.drawImage(cutout, 0, 0);
+			ctx2d(outCv).drawImage(cutout, 0, 0);
 		}
 		on = !on;
 		box.classList.toggle("on", on);

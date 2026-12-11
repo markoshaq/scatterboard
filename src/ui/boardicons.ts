@@ -1,5 +1,6 @@
 import { imageBlobUrl } from "../persist/blobs";
 import { iconBlobRef } from "../state/schema";
+import { must } from "../util";
 import archive from "./boardicons/archive.svg?raw";
 import bell from "./boardicons/bell.svg?raw";
 import bolt from "./boardicons/bolt.svg?raw";
@@ -181,7 +182,7 @@ export function letterIcons(title: string): string[] {
 	const words = title.trim().split(/\s+/).filter(Boolean);
 	const out: string[] = [];
 	// First char by code point: w[0]/charAt(0) halve a surrogate pair.
-	const first = (w: string) => String.fromCodePoint(w.codePointAt(0)!).toUpperCase();
+	const first = (w: string) => String.fromCodePoint(must(w.codePointAt(0))).toUpperCase();
 	if (words.length) {
 		const mono = words.slice(0, 2).map(first).join("");
 		if (mono) out.push(mono);

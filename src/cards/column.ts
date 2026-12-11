@@ -1,10 +1,12 @@
 import { clipSeg, pointInRect } from "../canvas/hit";
 import { LINE_W, type SceneLine } from "../canvas/renderer";
 import type { Rect } from "../canvas/viewport";
+import { sel } from "../dom";
 import type { Element, ID } from "../state/schema";
 import { columnMembers, columnTitle, DEFAULT_LINE_WEIGHT, lineDoc } from "../state/schema";
 import { memberCount, t } from "../strings";
 import { canvasColors, cardBg } from "../ui/theme";
+import { must } from "../util";
 import type { CardCtx } from "./factory";
 import { COL_CHIPS, memberChipPad } from "./measure";
 import type { CardView } from "./note";
@@ -184,8 +186,8 @@ export class ColumnCard implements CardView {
 			const ink = l.el.color ?? cc.ink;
 			const pts = l.pts;
 			for (let i = 0; i + 1 < pts.length; i++) {
-				const a = pts[i]!;
-				const b = pts[i + 1]!;
+				const a = must(pts[i]);
+				const b = must(pts[i + 1]);
 				const t = clipSeg(a.x, a.y, b.x, b.y, rect);
 				if (!t) continue;
 				const seg = document.createElementNS(NS, "line");
@@ -221,9 +223,10 @@ export class ColumnCard implements CardView {
 			};
 			const p2 = pts[1] ?? { x: l.x2, y: l.y2 };
 			const pb = pts[pts.length - 2] ?? { x: l.x1, y: l.y1 };
-			const pa = pts[pts.length - 1]!;
+			const p0 = must(pts[0]);
+			const pa = must(pts[pts.length - 1]);
 			if (pointInRect(l.x1, l.y1, rect))
-				mk(X(l.x1), Y(l.y1), Math.atan2(pts[0]!.y - p2.y, pts[0]!.x - p2.x), c.fromMarker);
+				mk(X(l.x1), Y(l.y1), Math.atan2(p0.y - p2.y, p0.x - p2.x), c.fromMarker);
 			if (pointInRect(l.x2, l.y2, rect))
 				mk(X(l.x2), Y(l.y2), Math.atan2(pa.y - pb.y, pa.x - pb.x), c.toMarker);
 		}
@@ -242,9 +245,9 @@ export class ColumnCard implements CardView {
 		this.node.classList.add("editing");
 		this.titleEl.contentEditable = "true";
 		this.titleEl.focus();
-		const sel = getSelection()!;
-		sel.selectAllChildren(this.titleEl);
-		sel.collapseToEnd();
+		const s = sel();
+		s.selectAllChildren(this.titleEl);
+		s.collapseToEnd();
 	}
 
 	endEdit(): string {

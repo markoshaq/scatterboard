@@ -1,3 +1,4 @@
+import { must } from "../util";
 import { mobileShell } from "./util";
 
 export interface ToolPopup {
@@ -50,7 +51,7 @@ export function cycleKeys(e: KeyboardEvent, root: HTMLElement) {
 	if (next === -1) return;
 	e.preventDefault();
 	e.stopPropagation();
-	items[next]!.focus();
+	must(items[next]).focus();
 }
 
 // Move focus into a freshly opened surface, unless a caller already

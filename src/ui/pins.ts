@@ -1,6 +1,7 @@
 import type { Rect } from "../canvas/viewport";
 import type { ID } from "../state/schema";
 import { t } from "../strings";
+import { must } from "../util";
 import { ICONS } from "./icons";
 import { cardBg } from "./theme";
 import { tip } from "./tip";
@@ -46,13 +47,13 @@ export class CommentPins {
 				});
 				pin.addEventListener("click", (e) => {
 					e.stopPropagation();
-					this.onPin(cid, pin!);
+					this.onPin(cid, must(pin));
 				});
 				pin.addEventListener("keydown", (e) => {
 					if (e.key !== "Enter" && e.key !== " ") return;
 					e.preventDefault();
 					e.stopPropagation();
-					this.onPin(cid, pin!);
+					this.onPin(cid, must(pin));
 				});
 				pin.addEventListener("dblclick", (e) => e.stopPropagation());
 				this.pins.set(id, pin);

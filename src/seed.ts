@@ -26,6 +26,7 @@ import {
 	uid,
 } from "./state/schema";
 import { t } from "./strings";
+import { must } from "./util";
 
 function circlePts(cx: number, cy: number, r: number, n = 48, from = 0): [number, number][] {
 	const pts: [number, number][] = [];
@@ -338,7 +339,7 @@ export function seedDoc(): Doc {
 		{ el: tip.id, x: tip.x, y: tip.y },
 		{ el: heroImg.id, x: heroImg.x, y: heroImg.y },
 	);
-	lineTip.content = { line: { ...lineDoc(lineTip)!, label: "like this" } };
+	lineTip.content = { line: { ...must(lineDoc(lineTip)), label: "like this" } };
 	put(lineTip);
 
 	// --- 1. Meet the cards: the writing surfaces ---
@@ -697,7 +698,7 @@ export function seedDoc(): Doc {
 	);
 	lineSync.content = {
 		line: {
-			...lineDoc(lineSync)!,
+			...must(lineDoc(lineSync)),
 			label: "synced",
 			dashed: true,
 			weight: "thin",
@@ -750,14 +751,20 @@ export function seedDoc(): Doc {
 	};
 
 	const sl1 = createLine(doc, bid, { x: X0, y: 2460 }, { x: -420, y: 2420 });
-	sl1.content = { line: { ...lineDoc(sl1)!, label: "thick", weight: "thick" } };
+	sl1.content = { line: { ...must(lineDoc(sl1)), label: "thick", weight: "thick" } };
 	put(sl1);
 	const sl2 = createLine(doc, bid, { x: X0, y: 2520 }, { x: -420, y: 2480 });
-	sl2.content = { line: { ...lineDoc(sl2)!, label: "dashed", dashed: true } };
+	sl2.content = { line: { ...must(lineDoc(sl2)), label: "dashed", dashed: true } };
 	put(sl2);
 	const sl3 = createLine(doc, bid, { x: X0, y: 2580 }, { x: -420, y: 2540 });
 	sl3.content = {
-		line: { ...lineDoc(sl3)!, label: "dots", weight: "thin", fromMarker: "dot", toMarker: "dot" },
+		line: {
+			...must(lineDoc(sl3)),
+			label: "dots",
+			weight: "thin",
+			fromMarker: "dot",
+			toMarker: "dot",
+		},
 	};
 	put(sl3);
 
@@ -808,7 +815,7 @@ export function seedDoc(): Doc {
 		tplEls.push(c);
 		const m = createNote(doc, "tpl-retro", 0, 0, "First card here");
 		m.parentId = c.id;
-		m.labels = [tplLabels[i]!.id];
+		m.labels = [must(tplLabels[i]).id];
 		tplEls.push(m);
 	});
 	doc.templates["tpl-retro"] = {
@@ -856,13 +863,13 @@ export function seedPerfDoc(notes = 1600): Doc {
 		(e) => e.type === "note" && e.parentId === null,
 	);
 	for (let i = 0; i < 150; i++) {
-		const a = canvasNotes[i % canvasNotes.length]!;
-		const b = canvasNotes[(i * 7 + 13) % canvasNotes.length]!;
+		const a = must(canvasNotes[i % canvasNotes.length]);
+		const b = must(canvasNotes[(i * 7 + 13) % canvasNotes.length]);
 		put(createLine(doc, bid, { el: a.id, x: a.x, y: a.y }, { el: b.id, x: b.x, y: b.y }));
 	}
 
 	for (let i = 0; i < 60; i++) {
-		const anchor = canvasNotes[(i * 11 + 5) % canvasNotes.length]!;
+		const anchor = must(canvasNotes[(i * 11 + 5) % canvasNotes.length]);
 		put(createComment(doc, bid, 0, 0, anchor.id));
 	}
 

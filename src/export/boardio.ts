@@ -3,6 +3,7 @@ import { CONTENT_KEY, isSafeUrl, saneContent } from "../state/sane";
 import type { Board, Doc, Element, ID, Label, LineEnd } from "../state/schema";
 import { createBoardCard, NOTE_MAX_W, NOTE_MIN_W, nextZ, UNSORTED, uid } from "../state/schema";
 import { sanitizeHtml } from "../ui/sanitize";
+import { must } from "../util";
 
 // Full-board JSON export/import. The format carries the board subtree
 // (board records, their elements and labels) under version 1.
@@ -129,11 +130,11 @@ export function importActions(
 		lIds.set(l, id);
 		if (!lmap.has(l.id)) lmap.set(l.id, id);
 	}
-	const rootId = bmap.get(data.board) ?? bmap.get(data.boards[0]!.id)!;
+	const rootId = bmap.get(data.board) ?? must(bmap.get(must(data.boards[0]).id));
 
 	const boards: Board[] = data.boards.map((b) => ({
 		...structuredClone(b),
-		id: bIds.get(b)!,
+		id: must(bIds.get(b)),
 		parentId: b.id === data.board ? hostId : (b.parentId && bmap.get(b.parentId)) || hostId,
 	}));
 
@@ -199,9 +200,9 @@ export function importActions(
 		if ("document" in clone.content) scrub(clone.content.document);
 		if ("table" in clone.content)
 			for (const row of clone.content.table.cells) for (const cell of row) scrub(cell);
-		clone.id = eIds.get(e)!;
+		clone.id = must(eIds.get(e));
 		clone.boardId = bid;
-		clone.z = zs.get(e)!;
+		clone.z = must(zs.get(e));
 		// Scalar fields aren't shape-checked at parse: coerce non-finite
 		// positions rather than land a card with NaN geometry.
 		if (!Number.isFinite(clone.x)) clone.x = 0;
@@ -229,7 +230,7 @@ export function importActions(
 			const p = typeof e.parentId === "string" ? byId.get(e.parentId) : undefined;
 			clone.parentId =
 				p && p.boardId === e.boardId && p.type === "column" && created.has(p.id)
-					? emap.get(p.id)!
+					? must(emap.get(p.id))
 					: null;
 		}
 		if (e.anchorId !== undefined) {
@@ -246,13 +247,14 @@ export function importActions(
 			if (!Array.isArray(clone.reactions)) delete clone.reactions;
 			else clone.reactions = clone.reactions.filter((r) => typeof r === "string");
 		}
-		if ("boardRef" in clone.content) clone.content.boardRef = bmap.get(clone.content.boardRef)!;
+		if ("boardRef" in clone.content)
+			clone.content.boardRef = must(bmap.get(clone.content.boardRef));
 		if ("line" in clone.content) {
 			const lc = clone.content.line;
 			if (!lc || typeof lc !== "object" || !lc.from || !lc.to) continue;
 			const remap = (end: LineEnd): LineEnd =>
 				end.el !== undefined && created.has(end.el)
-					? { ...end, el: emap.get(end.el)! }
+					? { ...end, el: must(emap.get(end.el)) }
 					: { x: end.x, y: end.y };
 			clone.content.line = { ...lc, from: remap(lc.from), to: remap(lc.to) };
 		}
@@ -261,7 +263,11 @@ export function importActions(
 
 	const labels: Label[] = data.labels
 		.filter((l) => labelIds.has(l.id))
-		.map((l) => ({ ...structuredClone(l), id: lIds.get(l)!, boardId: bmap.get(l.boardId)! }));
+		.map((l) => ({
+			...structuredClone(l),
+			id: must(lIds.get(l)),
+			boardId: must(bmap.get(l.boardId)),
+		}));
 
 	// Host card sits below existing content (or at origin on an empty board).
 	let spot = { x: 80, y: 80 };

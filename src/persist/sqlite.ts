@@ -1,3 +1,4 @@
+import { must } from "../util";
 import { locked, pack, unpack } from "./envelope";
 import type { LocalStorageAdapter } from "./local";
 import type { DocStorage, PersistedWorkspace } from "./storage";
@@ -214,7 +215,7 @@ export class SqliteAdapter implements DocStorage {
 	}
 
 	private async get(key: string): Promise<string | null> {
-		const rows = await this.db!.exec(this.dbId, "SELECT value FROM kv WHERE key = ?", [key]);
+		const rows = await must(this.db).exec(this.dbId, "SELECT value FROM kv WHERE key = ?", [key]);
 		return (rows[0]?.value as string) ?? null;
 	}
 
@@ -224,10 +225,11 @@ export class SqliteAdapter implements DocStorage {
 		// moving so later puts are not wedged by the rejection.
 		const task = this.queue.then(async () => {
 			try {
-				await this.db!.exec(this.dbId, "INSERT OR REPLACE INTO kv (key, value) VALUES (?, ?)", [
-					key,
-					value,
-				]);
+				await must(this.db).exec(
+					this.dbId,
+					"INSERT OR REPLACE INTO kv (key, value) VALUES (?, ?)",
+					[key, value],
+				);
 			} catch (e) {
 				if (!this.broken) this.onDegraded?.();
 				this.broken = true;
@@ -243,19 +245,20 @@ export class SqliteAdapter implements DocStorage {
 	// check doubles as the "was it there" test and close(unlink) drops
 	// the phantom either way.
 	private async inheritOldDb() {
-		const open = await this.db!.call("open", { filename: OLD_DB_FILE }).catch(() => null);
+		const db = must(this.db);
+		const open = await db.call("open", { filename: OLD_DB_FILE }).catch(() => null);
 		const oldId = open?.dbId;
 		if (!oldId) return;
 		try {
-			const has = await this.db!.exec(oldId, "SELECT name FROM sqlite_master WHERE name = 'kv'");
+			const has = await db.exec(oldId, "SELECT name FROM sqlite_master WHERE name = 'kv'");
 			if (has.length) {
-				const rows = await this.db!.exec(oldId, "SELECT key, value FROM kv");
+				const rows = await db.exec(oldId, "SELECT key, value FROM kv");
 				for (const r of rows) await this.put(String(r.key), String(r.value));
 			}
 		} catch {
 			// Unreadable old file: nothing to inherit.
 		} finally {
-			await this.db!.call("close", { unlink: true }, oldId).catch(() => {});
+			await db.call("close", { unlink: true }, oldId).catch(() => {});
 		}
 	}
 
@@ -330,7 +333,11 @@ export class SqliteAdapter implements DocStorage {
 					try {
 						this.pos.set(
 							k.slice(LS_POS.length),
-							JSON.parse(localStorage.getItem(k)!) as { x: number; y: number; z: number },
+							JSON.parse(must(localStorage.getItem(k))) as {
+								x: number;
+								y: number;
+								z: number;
+							},
 						);
 					} catch {
 						// Bad row: ignored.
@@ -404,7 +411,7 @@ export class SqliteAdapter implements DocStorage {
 
 	async clear() {
 		try {
-			await this.db!.exec(this.dbId, "DELETE FROM kv");
+			await must(this.db).exec(this.dbId, "DELETE FROM kv");
 		} catch {
 			this.broken = true;
 		}

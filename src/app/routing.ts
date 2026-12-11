@@ -16,6 +16,7 @@ import { t } from "../strings";
 import { closeToolPopup } from "../ui/popup";
 import { scrubContent } from "../ui/sanitize";
 import type { Crumb } from "../ui/topbar";
+import { must } from "../util";
 
 // Hash routing (#/b/<board>, #/e/<element>) plus the overlay editors it
 // mounts: document/sketch/image editors and board draw mode. Owns the
@@ -118,7 +119,7 @@ export class Routing {
 	applyRoute() {
 		const em = location.hash.match(/^#\/e\/([^/?#]+)/);
 		if (em) {
-			const el = this.a.doc.elements[em[1]!];
+			const el = this.a.doc.elements[must(em[1])];
 			if (el && EDITOR_TYPES.has(el.type)) {
 				void this.openElementEditor(el);
 				return;
@@ -130,7 +131,7 @@ export class Routing {
 		if (em && this.a.boardId) history.replaceState(null, "", `#/b/${this.a.boardId}`);
 		const bm = location.hash.match(/^#\/b\/([^/?#]+)/);
 		if (bm && bm[1] !== this.a.boardId) {
-			this.openBoard(bm[1]!);
+			this.openBoard(must(bm[1]));
 			this.a.panels.applyRouteFilter();
 			return;
 		}

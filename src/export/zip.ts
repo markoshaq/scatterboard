@@ -1,6 +1,8 @@
 // Minimal ZIP writer, store-only (no compression): local file headers,
 // central directory, EOCD. Enough for 'Download all files'.
 
+import { must } from "../util";
+
 export interface ZipEntry {
 	name: string;
 	data: Uint8Array;
@@ -22,7 +24,7 @@ function table(): Uint32Array {
 function crc32(data: Uint8Array): number {
 	const t = table();
 	let c = 0xffffffff;
-	for (let i = 0; i < data.length; i++) c = t[(c ^ data[i]!) & 0xff]! ^ (c >>> 8);
+	for (let i = 0; i < data.length; i++) c = must(t[(c ^ must(data[i])) & 0xff]) ^ (c >>> 8);
 	return (c ^ 0xffffffff) >>> 0;
 }
 

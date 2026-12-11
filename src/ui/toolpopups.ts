@@ -1,5 +1,6 @@
 import type { ID, Label, PresentOpts } from "../state/schema";
 import { t } from "../strings";
+import { must } from "../util";
 import { ICONS } from "./icons";
 import { closeToolPopup, haspopup, openToolPopup, type ToolPopup } from "./popup";
 import { type BlockStyle, HIGHLIGHTS, TEXT_COLORS } from "./richtext";
@@ -801,7 +802,11 @@ export function openHelpMenu(anchor: HTMLElement, api: HelpApi): ToolPopup {
 		{ label: t("shortcutsTitle"), hint: "/", icon: ICONS.kbd, onPick: () => api.onShortcuts() },
 	];
 	if (api.canInstall?.())
-		items.push({ label: t("installApp"), icon: ICONS.download, onPick: () => api.onInstall!() });
+		items.push({
+			label: t("installApp"),
+			icon: ICONS.download,
+			onPick: () => must(api.onInstall)(),
+		});
 	items.push(
 		{
 			label: t("helpIssue"),
