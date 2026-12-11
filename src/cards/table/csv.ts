@@ -106,6 +106,7 @@ export function compareCells(a: TableCell, b: TableCell, locale = "en", sign = 1
 	// make cmp(a,b) disagree with -cmp(b,a) in mixed-type columns.
 	const ta = a.type && a.type !== "auto" ? a.type : undefined;
 	const tb = b.type && b.type !== "auto" ? b.type : undefined;
+	// biome-ignore lint/complexity/useMathMinMax: type names are strings; Math.min would coerce them to NaN
 	const type = ta && tb ? (ta <= tb ? ta : tb) : (ta ?? tb ?? "auto");
 	if (type === "checkbox") {
 		const va = a.text === "1" ? 1 : 0;
