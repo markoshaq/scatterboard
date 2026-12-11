@@ -1,4 +1,6 @@
+import { ctx2d } from "../dom";
 import { imageBlob } from "../persist/blobs";
+import { must } from "../util";
 
 export interface CropRect {
 	x: number;
@@ -28,7 +30,7 @@ export async function decodeBitmap(blob: Blob, w = 0, h = 0): Promise<ImageBitma
 		const cv = document.createElement("canvas");
 		cv.width = cw;
 		cv.height = ch;
-		cv.getContext("2d")!.drawImage(img, 0, 0, cw, ch);
+		ctx2d(cv).drawImage(img, 0, 0, cw, ch);
 		return await createImageBitmap(cv);
 	} catch {
 		return null;
@@ -57,7 +59,7 @@ export function oriented(
 	const cv = document.createElement("canvas");
 	cv.width = swap ? h : w;
 	cv.height = swap ? w : h;
-	const ctx = cv.getContext("2d")!;
+	const ctx = ctx2d(cv);
 	ctx.translate(cv.width / 2, cv.height / 2);
 	ctx.rotate((-rotQ * Math.PI) / 2);
 	ctx.scale(flipH ? -1 : 1, flipV ? -1 : 1);
@@ -71,7 +73,7 @@ export function cropImage(src: RasterSrc, r: CropRect): HTMLCanvasElement {
 	const cv = document.createElement("canvas");
 	cv.width = w;
 	cv.height = h;
-	cv.getContext("2d")!.drawImage(src, r.x, r.y, r.w, r.h, 0, 0, w, h);
+	ctx2d(cv).drawImage(src, r.x, r.y, r.w, r.h, 0, 0, w, h);
 	return cv;
 }
 
@@ -85,6 +87,79 @@ const BG_MAX_EDGE = 512;
 const BG_DIST = 36;
 const BG_SOFT_A = 150;
 
+// Background mask over an RGBA pixel buffer (row-major, 4 bytes per
+// pixel). `bg` marks pixels flooded inward from every edge through
+// low-contrast neighbours; `soft` marks kept pixels touching the cut
+// so their alpha can be reduced without a hard halo.
+export function backgroundMask(
+	px: Uint8ClampedArray,
+	w: number,
+	h: number,
+): { bg: Uint8Array; soft: Uint8Array } {
+	// Region growing: a neighbour joins the background when it is close
+	// to the pixel it grows from AND close to that region's edge seed
+	// colour (bounded drift so gradients flood but runaway blends stop).
+	const bg = new Uint8Array(w * h);
+	const seedAt = new Int32Array(w * h).fill(-1);
+	const queue = new Int32Array(w * h);
+	let qt = 0;
+	const THR2 = BG_DIST * BG_DIST;
+	const dist2 = (a: number, b: number) => {
+		const dr = must(px[a]) - must(px[b]);
+		const dg = must(px[a + 1]) - must(px[b + 1]);
+		const db = must(px[a + 2]) - must(px[b + 2]);
+		return dr * dr + dg * dg + db * db;
+	};
+	const grow = (i: number, seed: number) => {
+		if (bg[i]) return;
+		bg[i] = 1;
+		seedAt[i] = seed;
+		queue[qt++] = i;
+	};
+	for (let x = 0; x < w; x++) {
+		grow(x, x);
+		grow((h - 1) * w + x, (h - 1) * w + x);
+	}
+	for (let y = 0; y < h; y++) {
+		grow(y * w, y * w);
+		grow(y * w + w - 1, y * w + w - 1);
+	}
+	for (let qh = 0; qh < qt; qh++) {
+		const i = must(queue[qh]);
+		const x = i % w;
+		const y = (i / w) | 0;
+		const seed = must(seedAt[i]) * 4;
+		const join = (n: number) => {
+			if (bg[n]) return;
+			const a = n * 4;
+			if (must(px[a + 3]) < 16 || (dist2(a, i * 4) <= THR2 && dist2(a, seed) <= THR2 * 4))
+				grow(n, must(seedAt[i]));
+		};
+		if (x > 0) join(i - 1);
+		if (x < w - 1) join(i + 1);
+		if (y > 0) join(i - w);
+		if (y + 1 < h) join(i + w);
+	}
+
+	// Kept pixels touching the cut get partial alpha so edges don't halo.
+	const soft = new Uint8Array(w * h);
+	for (let y = 0; y < h; y++) {
+		for (let x = 0; x < w; x++) {
+			const i = y * w + x;
+			if (bg[i]) continue;
+			if (
+				(x > 0 && bg[i - 1]) ||
+				(x < w - 1 && bg[i + 1]) ||
+				(y > 0 && bg[i - w]) ||
+				(y + 1 < h && bg[i + w])
+			) {
+				soft[i] = 1;
+			}
+		}
+	}
+	return { bg, soft };
+}
+
 // Client-side background cutout: downscale to <=512px, flood fill inward from
 // every edge pixel through low-contrast neighbours, then knock the
 // marked pixels out at full resolution with a 1px edge soften.
@@ -97,76 +172,15 @@ export function removeBackground(src: RasterSrc): HTMLCanvasElement {
 	const small = document.createElement("canvas");
 	small.width = sw;
 	small.height = sh;
-	const sctx = small.getContext("2d", { willReadFrequently: true })!;
+	const sctx = ctx2d(small, { willReadFrequently: true });
 	sctx.drawImage(src, 0, 0, sw, sh);
 	const px = sctx.getImageData(0, 0, sw, sh).data;
-
-	// Region growing: a neighbour joins the background when it is close
-	// to the pixel it grows from AND close to that region's edge seed
-	// colour (bounded drift so gradients flood but runaway blends stop).
-	const bg = new Uint8Array(sw * sh);
-	const seedAt = new Int32Array(sw * sh).fill(-1);
-	const queue = new Int32Array(sw * sh);
-	let qt = 0;
-	const THR2 = BG_DIST * BG_DIST;
-	const dist2 = (a: number, b: number) => {
-		const dr = px[a]! - px[b]!;
-		const dg = px[a + 1]! - px[b + 1]!;
-		const db = px[a + 2]! - px[b + 2]!;
-		return dr * dr + dg * dg + db * db;
-	};
-	const grow = (i: number, seed: number) => {
-		if (bg[i]) return;
-		bg[i] = 1;
-		seedAt[i] = seed;
-		queue[qt++] = i;
-	};
-	for (let x = 0; x < sw; x++) {
-		grow(x, x);
-		grow((sh - 1) * sw + x, (sh - 1) * sw + x);
-	}
-	for (let y = 0; y < sh; y++) {
-		grow(y * sw, y * sw);
-		grow(y * sw + sw - 1, y * sw + sw - 1);
-	}
-	for (let qh = 0; qh < qt; qh++) {
-		const i = queue[qh]!;
-		const x = i % sw;
-		const y = (i / sw) | 0;
-		const seed = seedAt[i]! * 4;
-		const join = (n: number) => {
-			if (bg[n]) return;
-			const a = n * 4;
-			if (px[a + 3]! < 16 || (dist2(a, i * 4) <= THR2 && dist2(a, seed) <= THR2 * 4))
-				grow(n, seedAt[i]!);
-		};
-		if (x > 0) join(i - 1);
-		if (x < sw - 1) join(i + 1);
-		if (y > 0) join(i - sw);
-		if (y + 1 < sh) join(i + sw);
-	}
-
-	// Kept pixels touching the cut get partial alpha so edges don't halo.
-	const soft = new Uint8Array(sw * sh);
-	for (let y = 0; y < sh; y++) {
-		for (let x = 0; x < sw; x++) {
-			const i = y * sw + x;
-			if (bg[i]) continue;
-			if (
-				(x > 0 && bg[i - 1]) ||
-				(x < sw - 1 && bg[i + 1]) ||
-				(y > 0 && bg[i - sw]) ||
-				(y + 1 < sh && bg[i + sw])
-			) {
-				soft[i] = 1;
-			}
-		}
-	}
+	const { bg, soft } = backgroundMask(px, sw, sh);
 
 	const out = document.createElement("canvas");
 	out.width = w;
 	out.height = h;
-	const octx = out.getContext("2d")!;
+	const octx = ctx2d(out);
 	octx.drawImage(src, 0, 0);
 	const img = octx.getImageData(0, 0, w, h);
 	const d = img.data;
@@ -176,7 +190,7 @@ export function removeBackground(src: RasterSrc): HTMLCanvasElement {
 			const m = sy * sw + Math.min(sw - 1, (x * s) | 0);
 			const a = (y * w + x) * 4 + 3;
 			if (bg[m]) d[a] = 0;
-			else if (soft[m]) d[a] = Math.min(d[a]!, BG_SOFT_A);
+			else if (soft[m]) d[a] = Math.min(must(d[a]), BG_SOFT_A);
 		}
 	}
 	octx.putImageData(img, 0, 0);
