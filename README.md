@@ -1,6 +1,5 @@
 <img src="docs/banner.png" alt="scatterboard: a note on the dot grid, labeled vanilla TypeScript and Vite" width="100%">
 
-<br>
 <p align="center">
 A local-first planning board on an infinite canvas: notes,
 to-dos, tables, documents, drawings, embeds, files, and boards
@@ -37,6 +36,10 @@ or
 
 <p align="center">
 <img src="docs/screenshot.png" alt="Scatterboard: cards, columns, and drawings on the dot grid" width="85%">
+</p>
+
+<p align="center">
+<img src="docs/demo.gif" alt="Scatterboard demo: zooming out from notes to the full board, diving into a nested board, and selecting a card" width="720">
 </p>
 
 ## Quick start
