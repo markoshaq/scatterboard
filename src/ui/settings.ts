@@ -2,6 +2,7 @@ import { fmtSize } from "../ingest/files";
 import { fmtDate } from "../locale";
 import type { Currency, Lang } from "../persist/storage";
 import { LANGS, t } from "../strings";
+import { must } from "../util";
 import { ICONS } from "./icons";
 import { inStandalone, isIos } from "./install";
 import { haspopup, openToolPopup, type ToolPopup } from "./popup";
@@ -58,7 +59,7 @@ interface SettingsApi {
 
 export const SCALE_MIN = 0.75;
 export const SCALE_MAX = 1.25;
-export const SCALE_STEP = 0.05;
+const SCALE_STEP = 0.05;
 export const SCALE_KEY_STEP = 0.1;
 const CURRENCIES: Currency[] = ["USD", "EUR", "GBP", "JPY"];
 
@@ -163,7 +164,7 @@ export function openAgentPopup(anchor: HTMLElement, api: AgentMenuApi): ToolPopu
 		const paired = api.agentPaired();
 		const enabled = api.flag("agent");
 		const on = api.agentStatus();
-		agentStatusRow!.textContent = "";
+		must(agentStatusRow).textContent = "";
 		// Top line: label + dot + state on the left, action button pushed
 		// to the right. Same layout for on/off/waiting.
 		const top = document.createElement("div");
@@ -198,14 +199,14 @@ export function openAgentPopup(anchor: HTMLElement, api: AgentMenuApi): ToolPopu
 			});
 			top.appendChild(btn);
 		}
-		agentStatusRow!.appendChild(top);
+		must(agentStatusRow).appendChild(top);
 		// Second line: the waiting note only when enabled but not yet
 		// connected. Every other state fits on the top line.
 		if (enabled && !on) {
 			const note = document.createElement("div");
 			note.className = "agent-row-note";
 			note.textContent = t("agentWaiting");
-			agentStatusRow!.appendChild(note);
+			must(agentStatusRow).appendChild(note);
 		}
 		agentSetup.style.display = paired ? "none" : "";
 	};

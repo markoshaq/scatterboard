@@ -1,4 +1,5 @@
 import type { Lang } from "./persist/storage";
+import { must } from "./util";
 
 const en = {
 	appName: "Scatterboard",
@@ -254,7 +255,6 @@ const en = {
 	sortAsc: "Sort A to Z",
 	sortDesc: "Sort Z to A",
 	csvDownload: "Download CSV",
-	csvFail: "Could not read CSV file",
 	alignCenter: "Center",
 	alignMiddle: "Middle",
 	alignHGroup: "Horizontal",
@@ -328,11 +328,6 @@ const en = {
 	setStorage: "Storage",
 	storageLoading: "Checking...",
 	storageLine: "{doc} board data, {media} media",
-	welcomeNote1: "Double-click anywhere to drop a note",
-	welcomeNote2: "Drag cards in from the left rail",
-	welcomeNote3: "Hold Space and drag to pan. Press / for every shortcut",
-	welcomeChild1: "Boards nest as deep as you need",
-	welcomeChild2: "Use the crumbs up top to find your way back",
 	welcomeToast: "Tip: press / anytime to see every shortcut",
 	setLanguage: "Language",
 	setAuto: "Auto",
@@ -392,7 +387,6 @@ const en = {
 	snapBrowse: "Browse snapshot",
 	snapRestoreBoard: "Restore board",
 	snapRestored: "Restored from snapshot",
-	snapCards: "Cards",
 	snapBack: "All boards",
 	snapDelete: "Delete snapshot",
 	snapFail: "Snapshot could not be restored",
@@ -618,7 +612,7 @@ export function bootLang(): Lang {
 				? navigator.languages
 				: [navigator.language];
 	for (const tag of navs) {
-		const base = (tag ?? "").split("-")[0]!.toLowerCase();
+		const base = must((tag ?? "").split("-")[0]).toLowerCase();
 		if (base in LANG_TAGS) return base as Lang;
 	}
 	return "en";

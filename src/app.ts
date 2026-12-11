@@ -44,6 +44,7 @@ import { attachShortcuts } from "./ui/shortcuts";
 import { openMobileMenu } from "./ui/toolpopups";
 import { Topbar } from "./ui/topbar";
 import { mobileShell } from "./ui/util";
+import { must } from "./util";
 
 export class App {
 	readonly exporter = new BoardExport(this);
@@ -266,8 +267,9 @@ export class App {
 			onTrash: () => this.onRailTrash(),
 			onBoardColor: (hex) => {
 				if (this.boardId && !this.lockedView()) {
+					const bid = this.boardId;
 					this.tools.colorBurst(() =>
-						this.store.dispatch({ type: "board.patch", id: this.boardId!, patch: { color: hex } }),
+						this.store.dispatch({ type: "board.patch", id: bid, patch: { color: hex } }),
 					);
 				}
 			},
@@ -528,8 +530,8 @@ export class App {
 				);
 		this.emptyEl.style.display = empty ? "" : "none";
 		if (empty) {
-			this.emptyEl.querySelector<HTMLElement>(".be-title")!.textContent = t("emptyBoardTitle");
-			this.emptyEl.querySelector<HTMLElement>(".be-hint")!.textContent = t(
+			must(this.emptyEl.querySelector<HTMLElement>(".be-title")).textContent = t("emptyBoardTitle");
+			must(this.emptyEl.querySelector<HTMLElement>(".be-hint")).textContent = t(
 				mobileShell() ? "emptyBoardHintMob" : "emptyBoardHint",
 			);
 		}
@@ -615,11 +617,6 @@ export class App {
 		return hitLines(this.resolvedLines(), this.sel, pt, this.vp.z);
 	}
 
-	setGuides(g: Guide[]) {
-		this.guides = g;
-		this.requestRender();
-	}
-
 	boardPoint(e: { clientX: number; clientY: number }) {
 		return this.vp.toBoard(e.clientX, e.clientY);
 	}
@@ -680,7 +677,7 @@ export class App {
 			window as unknown as { EyeDropper?: new () => { open(): Promise<{ sRGBHex: string }> } }
 		).EyeDropper;
 		if (!EyeDropperCtor) return;
-		const id = [...this.sel][0]!;
+		const id = must([...this.sel][0]);
 		new EyeDropperCtor()
 			.open()
 			.then(({ sRGBHex }) => {
