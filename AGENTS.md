@@ -422,11 +422,13 @@ fetches through a CORS proxy (see `src/ui/unfurl.ts`).
   are `calc(Npx * var(--ui))`, board-space sizes stay px.
 - No AI attribution anywhere: no "Generated with", "Co-Authored-By",
   or tool references in commit messages, tags, PRs, code, or comments.
-- Commit only when the user asks. Subjects carry a conventional
-  prefix (`feat:`/`fix:`/`refactor:`/`docs:`/`test:`/`chore:`/`ci:`/
-  `perf:`), stay imperative and under 72 characters, with no
-  trailers or boilerplate. Version bumps read `chore: release X.Y.Z`;
-  merge and Dependabot commits keep their stock subjects.
+- Commit completed work without asking, split by concern (one logical
+  change per commit); never push, tag, or open PRs unless asked.
+  Subjects carry a conventional prefix (`feat:`/`fix:`/`refactor:`/
+  `docs:`/`test:`/`chore:`/`ci:`/`perf:`), lowercase imperative after
+  the colon, no scope, under 72 characters, with no trailers or
+  boilerplate. Version bumps read `chore: release X.Y.Z`; merge and
+  Dependabot commits keep their stock subjects.
 
 ## Session handoff
 
